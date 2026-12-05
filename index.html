@@ -167,6 +167,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .umark{width:1.35em;height:1.35em;flex:none}
 .usign{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
 .usign b{color:#ff2a3d}
+.capt{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px;cursor:pointer}
+.capt input{width:18px;height:18px;margin-top:2px;accent-color:#ff2a3d;flex:none}
 .home .usign{font-size:19px;gap:10px;margin-top:6px}
 .home .usign .umark{width:34px;height:34px}
 .home .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -300,7 +302,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
   </div>
   <div id="lp-emb" class="emb" hidden>
     <div class="panel card"><div class="hd"><h3>Título</h3><span class="muted" style="font-size:14px">Até 70 caracteres para não cortar no celular</span></div><div id="eTitles" style="display:grid;gap:8px"></div></div>
-    <div class="panel card"><div class="hd"><h3>Descrição</h3><button class="btn sm" type="button" id="cpDesc">Copiar descrição</button></div><textarea class="desc" id="eDesc" aria-label="Descrição do vídeo"></textarea><p class="muted" style="font-size:14px">As 2 primeiras linhas aparecem antes do "mais": são elas que fazem clicar. Pode editar aqui antes de copiar.</p></div>
+    <div class="panel card"><div class="hd"><h3>Descrição</h3><button class="btn sm" type="button" id="cpDesc">Copiar descrição</button></div><textarea class="desc" id="eDesc" aria-label="Descrição do vídeo"></textarea><label class="capt" id="eCapL"><input type="checkbox" id="eCap"> <span><b>Incluir capítulos na descrição</b><br><span class="muted">Os tempos (0:00, 2:09…) viram capítulos no YouTube: a barra do vídeo fica dividida em partes com nome, quem assiste pula direto para a parte que quer, e o Google pode mostrar essas partes na busca. Bom para vídeos longos; desmarque se preferir a descrição limpa.</span></span></label><p class="muted" style="font-size:14px">As 2 primeiras linhas aparecem antes do "mais": são elas que fazem clicar. Pode editar aqui antes de copiar.</p></div>
     <div class="panel card"><div class="hd"><h3>Tags</h3><button class="btn sm" type="button" id="cpTags">Copiar tags</button></div><div class="tags" id="eTags"></div></div>
     <div class="panel card" id="eThumbCard"><div class="hd"><h3>Thumbnail no tamanho real</h3></div><div id="eThumb"></div></div>
   </div>
@@ -606,9 +608,15 @@ CRITÉRIOS (nota de 0 a 100 em cada um; seja exigente: 70 é "bom o bastante par
 
 EMBALAGEM (na língua do vídeo)
 - titulos: 3 versões que mudam POUCO o título da modelagem (mantenha a ideia e as palavras-chave que fizeram ele estourar), cada uma com até 70 caracteres, com o motivo da mudança.
-- descricao: pronta para colar. 2 primeiras linhas = gancho forte (aparecem antes do "mais"); depois um resumo curto sem entregar o final; depois os capítulos com tempos reais do vídeo, começando em 0:00, um por linha "0:00 Nome"; depois a linha "Créditos:" ${ctx.cred ? 'com este texto: ' + JSON.stringify(ctx.cred) : 'só se houver algo a creditar'}; por fim até 3 hashtags.
+- descricao: pronta para colar, bonita e fácil de ler no celular, SEM capítulos e SEM tempos (os capítulos vão separados). Estrutura, com uma linha em branco entre os blocos:
+  1) 2 linhas de gancho (aparecem antes do "mais"): uma pergunta ou promessa forte que faz clicar, cada linha começando com 1 emoji que combine com o tom do vídeo (ex.: terror 👁️🚪🩸🌑, animais 🐾🦁, história 📜, empresas 💼📈).
+  2) 2 ou 3 parágrafos curtos (1 a 2 frases cada) que deixam curioso sem contar o final nem as reviravoltas; no máximo 1 emoji por parágrafo.
+  3) uma chamada para comentar ligada ao vídeo (ex.: "💬 E você, abriria a porta? Conta aqui embaixo.") e uma para se inscrever/ativar o sininho (🔔), cada uma numa linha.
+  4) ${ctx.cred ? 'a linha "Créditos:" com este texto: ' + JSON.stringify(ctx.cred) : 'a linha "Créditos:" só se houver algo a creditar'}.
+  5) por fim 3 hashtags numa linha só.
+  Tom natural de criador brasileiro (ou nativo da língua do vídeo), nada de texto robótico, sem palavras-chave repetidas, sem "neste vídeo".
 - tags: até 15, do mais específico ao mais amplo.
-- capitulos: os mesmos da descrição.
+- capitulos: de 4 a 8 capítulos com os tempos REAIS do vídeo, o primeiro em 0:00, pelo menos 10 s entre um e outro; nomes curtos que deixam curioso sem entregar o final.
 ${ctx.thumb ? '- thumb: nota 0-100 e um comentário curto sobre como ela funciona pequena no celular e se combina com o título.' : ''}
 
 RESPONDA SOMENTE com JSON válido, sem markdown, neste formato:
@@ -722,7 +730,11 @@ function renderLaudo(L){
   // embalagem
   const tl = t => `<span class="len">${[...t].length} caracteres</span>`;
   $('eTitles').innerHTML = `<div class="tt orig"><span class="tx">${esc(L.titulo)}</span><button class="btn sm cp" type="button" data-cp="${esc(L.titulo)}">Copiar</button><span class="why">Título da modelagem · ${tl(L.titulo)}</span></div>` + L.titulos.map(t => `<div class="tt"><span class="tx">${esc(t.titulo)}</span><button class="btn sm cp" type="button" data-cp="${esc(t.titulo)}">Copiar</button><span class="why">${esc(t.porque)} · ${tl(t.titulo||'')}</span></div>`).join('');
+  if (!L.descricao.includes('⏱️ Capítulos') && /(^|\n)0:00 /.test(L.descricao)) L.descricao = L.descricao.replace(/(^|\n)0:00 /, '$1⏱️ Capítulos\n0:00 ');
   $('eDesc').value = L.descricao;
+  const temCap = (L.capitulos||[]).length >= 3;
+  $('eCapL').hidden = !temCap; $('eCap').checked = temCap && capBloco(L.descricao) !== null;
+  if (temCap && L.capOn === undefined) { $('eCap').checked = true; setCap(true); }
   $('eTags').innerHTML = L.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('') || '<span class="muted">—</span>';
   const thumbSrc = tUrl && curVideoName === L.video ? tUrl : null;
   $('eThumbCard').hidden = !thumbSrc && !L.thumb;
@@ -731,6 +743,20 @@ function renderLaudo(L){
 }
 $('lProbs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; const s = toSec(b.dataset.t); const v = $('lVideo'); if (s == null || v.hidden) { toast('Abra o vídeo de novo para ir até ' + b.dataset.t); return; } v.currentTime = s; v.play().catch(()=>{}); v.scrollIntoView({behavior:'smooth', block:'center'}); });
 $('eTitles').addEventListener('click', e => { const b = e.target.closest('[data-cp]'); if (b) copy(b.dataset.cp, 'Título copiado'); });
+const CAPH = '⏱️ Capítulos';
+const capBloco = d => { const i = d.indexOf(CAPH); if (i < 0) return null; const e = d.indexOf('\n\n', i); return [i, e < 0 ? d.length : e]; };
+function setCap(on){
+  const L = curLaudo; if (!L) return; let d = $('eDesc').value; const b = capBloco(d);
+  if (b) d = (d.slice(0, b[0]).replace(/\n+$/,'') + '\n\n' + d.slice(b[1]).replace(/^\n+/,'')).trim();
+  if (on) {
+    const bloco = CAPH + '\n' + L.capitulos.map(c => `${c.t} ${c.titulo}`).join('\n');
+    const ls = d.split('\n'); let k = ls.length; while (k > 0 && /^\s*(#|Créditos:)/i.test(ls[k-1] || '')) k--; while (k > 0 && !ls[k-1].trim()) k--;
+    d = (ls.slice(0,k).join('\n') + '\n\n' + bloco + (k < ls.length ? '\n\n' + ls.slice(k).join('\n').trim() : '')).trim();
+  }
+  $('eDesc').value = d; L.capOn = on; L.descricao = d;
+  if (!DEMO) { const all = store.get('laudos', []); const i = all.findIndex(x => x.id === L.id); if (i >= 0) { all[i].descricao = d; all[i].capOn = on; store.set('laudos', all); } }
+}
+$('eCap').addEventListener('change', e => setCap(e.target.checked));
 $('cpDesc').addEventListener('click', () => copy($('eDesc').value, 'Descrição copiada'));
 $('eDesc').addEventListener('change', () => { if (!curLaudo) return; curLaudo.descricao = $('eDesc').value; const all = store.get('laudos', []); const i = all.findIndex(x => x.id === curLaudo.id); if (i >= 0) { all[i].descricao = curLaudo.descricao; store.set('laudos', all); } });
 $('cpTags').addEventListener('click', () => curLaudo && copy(curLaudo.tags.join(', '), 'Tags copiadas'));
@@ -762,7 +788,7 @@ const dl = (id, canalId, titulo, notas, dias, extra) => { const sc = Math.round(
   problemas:[{t:'3:42',criterio:'ritmo',gravidade:'alta',problema:'A mesma cena fica 11 s parada.',correcao:'Cortar para 4 s ou trocar por duas imagens.'},{t:'7:10',criterio:'som',gravidade:'media',problema:'A música cobre a última fala.',correcao:'Baixar a música 6 dB nesse trecho.'},{t:'0:18',criterio:'gancho',gravidade:'baixa',problema:'O logo do canal aparece antes da primeira fala.',correcao:'Tirar o logo da abertura.'}],
   bons:['Gancho forte nos primeiros 10 s','Vozes com emoção','Final que pede o próximo episódio'], sintetico:{precisa:false},
   titulos:[{titulo:titulo+' (Parte 1)',porque:'avisa que é série'},{titulo:titulo.toUpperCase().slice(0,60),porque:'mais chamativo'},{titulo:'NUNCA '+titulo.toLowerCase().slice(0,50),porque:'curiosidade'}],
-  descricao:'Exemplo de descrição: as duas primeiras linhas fazem clicar.\nInscreva-se para o próximo episódio.\n\n0:00 Abertura\n2:09 Parte 2\n4:05 Parte 3\n\n#exemplo #minos', tags:['exemplo','terror','minos'], capitulos:[], thumb:null, med:{dur:534,w:1920,h:1080,cutsMin:14.2,lufs:-14.3,silences:1,blackSec:0}, video:'' }, extra||{}); };
+  descricao:'🚪 Ela bateu na porta às 3 da manhã. Com a voz da sua melhor amiga.\n👁️ Você abriria?\n\nNuma escola do interior, uma coisa vive no forro e repete tudo o que já ouviu.\n\nQuando o celular vibra, a mensagem não faz sentido… 🌑\n\n💬 E você, abriria a porta? Conta aqui embaixo.\n🔔 Ativa o sininho para não perder o episódio 2.\n\n#terror #relatos #historiasdeterror', tags:['exemplo','terror','minos'], capitulos:[{t:'0:00',titulo:'A ligação'},{t:'2:09',titulo:'O forro'},{t:'4:05',titulo:'A voz no corredor'},{t:'5:54',titulo:'Não abre'}], thumb:null, med:{dur:534,w:1920,h:1080,cutsMin:14.2,lufs:-14.3,silences:1,blackSec:0}, video:'' }, extra||{}); };
 const DEMO_L = [
   dl('x1','d-relatos','Mesmo que seja a voz dela',{gancho:88,ritmo:82,sentido:90,som:80,imagem:78,politicas:85},1),
   dl('x2','d-animais','Os 10 piores vizinhos do reino animal',{gancho:74,ritmo:66,sentido:78,som:72,imagem:70,politicas:80},2),
