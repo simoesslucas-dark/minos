@@ -83,7 +83,7 @@ label.f{display:grid;gap:6px;font-size:14px;color:var(--muted)}
 .pgTot{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .pgTot b{font-family:var(--title);font-weight:500;font-size:clamp(44px,5vw,68px);line-height:1;font-variant-numeric:tabular-nums}
 .pgTot span{font-size:clamp(16px,1.4vw,19px);font-variant-numeric:tabular-nums}
-.bar.big{height:12px;margin:0}
+.pbar.big{height:12px;margin:0}
 .progv .st{font-size:clamp(16px,1.35vw,19px);grid-template-columns:32px minmax(0,1fr) auto;gap:12px}
 .progv .st i{width:26px;height:26px}
 .progv .st small{font-size:clamp(14px,1.1vw,16px)}
@@ -209,7 +209,28 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:15px}
 .opt:has(input:checked){border-color:rgba(255,42,61,.55);background:rgba(255,42,61,.05)}
 .opt input{width:18px;height:18px;margin-top:2px;accent-color:#ff2a3d;flex:none}
-.bar{height:8px;border-radius:99px;background:rgba(236,230,243,.08);overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;width:0;background:#ff2a3d;transition:width .2s}
+.pbar{height:8px;border-radius:99px;background:rgba(236,230,243,.08);overflow:hidden;margin-top:14px}.pbar i{display:block;height:100%;width:0;background:#ff2a3d;transition:width .2s}
+.cform{display:grid;gap:18px}
+.cintro{max-width:760px;margin-top:10px}
+.cbox{display:grid;gap:14px}
+.csteps{display:grid;gap:10px}
+.chist{display:grid;gap:10px}
+.chist h3{margin-bottom:2px}
+.ch-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}
+.ch-row:hover{border-color:rgba(236,230,243,.25)}
+.ch-row small{display:block;color:var(--muted);font-size:13px}
+.chead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;padding:22px}
+.chead .ctx h1{font-size:clamp(24px,3vw,34px)}
+.cbanner{width:100%;aspect-ratio:6.2/1;object-fit:cover;border-radius:16px;border:1px solid var(--line);display:block}
+.cfrase{font-family:var(--title);font-size:clamp(18px,2vw,22px);line-height:1.3;padding:20px 22px;border-left:3px solid #ff2a3d}
+.cfrase small{display:block;font-family:var(--sans);font-size:13px;color:var(--muted);margin-bottom:6px}
+.cthumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.cthumbs figure{margin:0}.cthumbs img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}
+.cthumbs figcaption{font-size:13px;margin-top:4px;line-height:1.3}.cthumbs figcaption small{color:var(--muted)}
+.acts2{display:grid;gap:10px}.acts2 div{padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}.acts2 b{font-weight:500}
+.ident{border-color:rgba(255,42,61,.35)}
+@media(max-width:700px){.chead{grid-template-columns:1fr;justify-items:center;text-align:center}.ch-row{grid-template-columns:40px minmax(0,1fr) auto}.ch-row .pill{display:none}}
+.sbtn{color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}.sbtn:hover{border-color:rgba(236,230,243,.25)}
 .capt{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px;cursor:pointer}
 .capt input{width:18px;height:18px;margin-top:2px;accent-color:#ff2a3d;flex:none}
 .home .usign{font-size:17px;gap:8px;margin-top:4px}
@@ -267,6 +288,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
   </a>
   <nav class="tabs" aria-label="Seções">
     <button class="btn sm" type="button" id="tabPainel" hidden>Painel</button>
+    <button class="btn sm" type="button" id="tabCanal">Nota do canal</button>
     <button class="btn sm" type="button" data-go="novo" id="tabNovo">+ Julgar vídeo</button>
     <button class="btn sm" type="button" id="cfgBtn">Ajustes</button>
   </nav>
@@ -328,12 +350,25 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
     </div>
     <div class="pgR">
       <div class="pgTot"><b id="pgPct">0%</b><span><span class="muted">tempo</span> <span id="pgTime">0:00</span></span></div>
-      <div class="bar big" role="progressbar" aria-label="Progresso do julgamento" aria-valuemin="0" aria-valuemax="100" id="pgBarW"><i id="pgBar"></i></div>
+      <div class="pbar big" role="progressbar" aria-label="Progresso do julgamento" aria-valuemin="0" aria-valuemax="100" id="pgBarW"><i id="pgBar"></i></div>
       <div class="panel prog" id="steps"></div>
       <p class="muted pgTip" id="pgTip"></p>
       <div class="go"><button class="btn" type="button" id="cancelBtn">Cancelar</button></div>
     </div>
   </div>
+</section>
+
+<section class="view" id="v-canal" hidden>
+  <div id="cForm" class="cform">
+    <div><h1>Nota do canal</h1><p class="muted cintro">O Minos olha o canal inteiro: nome, foto, banner, descrição, os últimos vídeos com títulos e thumbnails, e assiste ao começo do vídeo mais recente. Ele diz se o canal tem conceito, roupagem e profundidade, ou se é genérico.</p></div>
+    <div class="panel card cbox">
+      <label class="f">Link ou @ do canal<input id="cLink" placeholder="https://youtube.com/@corvo1618 ou @corvo1618" autocomplete="off"></label>
+      <div class="go" style="margin-top:0"><button class="btn pri" type="button" id="cGo">Julgar o canal</button><span class="muted" id="cHint" style="font-size:14px">Abre o login do Google (só leitura) para ler o canal pelo YouTube.</span></div>
+      <div id="cSteps" class="csteps" hidden></div>
+    </div>
+    <div id="cHist"></div>
+  </div>
+  <div id="cRes" hidden></div>
 </section>
 
 <section class="view" id="v-laudo" hidden>
@@ -387,7 +422,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
       </div>
       <div class="panel card"><div class="hd"><h3>5. Enviar</h3></div>
         <div class="go" style="margin-top:0"><button class="btn pri" type="button" id="pubGo">Enviar ao YouTube</button><a class="btn" id="pubStudio" target="_blank" rel="noopener">Abrir o YouTube Studio</a></div>
-        <div class="bar" id="pubBar" hidden><i id="pubBarI"></i></div><p class="muted" id="pubMsg" style="font-size:14px"></p>
+        <div class="pbar" id="pubBar" hidden><i id="pubBarI"></i></div><p class="muted" id="pubMsg" style="font-size:14px"></p>
         <details class="muted" style="font-size:14px;margin-top:8px"><summary>Importante sobre o envio automático</summary><p>Enquanto o projeto do Google do Minos não passa pela auditoria da API do YouTube, os vídeos enviados por aqui ficam travados como privados. Até lá, use "Só enviar (privado)" para testar, ou publique pelo Studio copiando título, descrição e tags da Embalagem. A auditoria é gratuita e fica para a fase de publicação.</p></details>
       </div>
     </div>
@@ -439,7 +474,7 @@ const CRIT = [
 const cfg = () => ({ key: store.get('key',''), model: store.get('model','auto'), min: store.get('min',70) });
 
 /* navegação */
-const views = ['home','painel','novo','prog','laudo'];
+const views = ['home','painel','novo','prog','laudo','canal'];
 let DEMO = false;
 const show = v => { views.forEach(x => $('v-'+x).hidden = x !== v); $('tabNovo').setAttribute('aria-current', v==='novo'?'page':'false'); $('tabPainel').hidden = v==='painel' || isEmpty(); if (v==='home') { const bl = $('bigLogo'); bl.classList.remove('anim'); void bl.offsetWidth; bl.classList.add('anim'); } if (v==='home') $('hDemo').textContent = isEmpty() ? 'Ver com exemplos' : 'Ir para o painel'; if (v==='painel') renderPainel(); if (v==='novo') fillCanais(); window.scrollTo({top:0}); };
 const isEmpty = () => !getCanais().length && !getLaudos().length;
@@ -540,7 +575,7 @@ function renderPainel(){
   const ap = L.filter(l => l.score >= min).length, a = avgOf(L);
   const head = c ? `<div class="chh">${avatar(c, true)}<div class="tx"><h1>${esc(c.nome)}</h1><p class="meta">${esc([c.handle, c.inscritos!=null ? Number(c.inscritos).toLocaleString('pt-BR')+' inscritos' : null, c.conectado ? 'conectado ao YouTube' + (c.email ? ' · ' + c.email : '') : 'ainda não conectado ao YouTube'].filter(Boolean).join(' · '))}</p></div>${c.conectado ? '' : '<button class="btn" type="button" id="pConnect">Conectar ao YouTube</button>'}<button class="btn pri" type="button" id="pJudge">+ Julgar vídeo</button></div>`
     : `<div class="chh"><div class="tx"><h1>Todos os canais</h1><p class="meta">${cs.length} ${cs.length===1?'canal':'canais'} · ${ls.length} ${ls.length===1?'vídeo julgado':'vídeos julgados'}</p></div><button class="btn pri" type="button" id="pJudge">+ Julgar vídeo</button></div>`;
-  const stats = `<div class="stats"><div class="panel sbox"><div class="k">Nota média</div><div class="v ${a==null?'':a>=min?'ok-t':'no-t'}">${a ?? '–'}</div></div><div class="panel sbox"><div class="k">Vídeos julgados</div><div class="v">${L.length}</div></div><div class="panel sbox"><div class="k">Aprovados</div><div class="v">${ap} <small>de ${L.length}</small></div></div><div class="panel sbox"><div class="k">Nota de conceito</div><div class="v" style="font-size:16px;margin-top:10px;color:var(--muted)">em breve</div></div></div>`;
+  const stats = `<div class="stats"><div class="panel sbox"><div class="k">Nota média</div><div class="v ${a==null?'':a>=min?'ok-t':'no-t'}">${a ?? '–'}</div></div><div class="panel sbox"><div class="k">Vídeos julgados</div><div class="v">${L.length}</div></div><div class="panel sbox"><div class="k">Aprovados</div><div class="v">${ap} <small>de ${L.length}</small></div></div>${(() => { const cl = c ? canalLaudoDe(c) : null; return cl ? `<button class="panel sbox sbtn" type="button" data-cl="${esc(cl.id)}"><div class="k">Nota do canal</div><div class="v ${cl.score>=cl.min?'ok-t':'no-t'}">${esc(cl.score)}</div></button>` : `<button class="panel sbox sbtn" type="button" data-clnew="1"><div class="k">Nota do canal</div><div class="v" style="font-size:16px;margin-top:10px">Julgar o canal →</div></button>`; })()}</div>`;
   const nomeC = id => (cs.find(x => x.id === id) || {}).nome || '';
   const rows = L.length ? `<div class="lrs">${L.map(l => `<button class="lr" type="button" data-id="${esc(l.id)}">${l.capa ? `<img class="cv" src="${esc(l.capa)}" alt="">` : '<span class="cv"></span>'}<span><span class="tt2">${esc(l.titulo)}</span><small>${esc([selCanal==='todos' ? nomeC(l.canalId) || l.canal : null, new Date(l.quando).toLocaleDateString('pt-BR')].filter(Boolean).join(' · '))}</small></span><span class="sc2 ${l.score>=l.min?'ok-t':'no-t'}">${esc(l.score)}</span><span class="pill ${l.score>=l.min?'ok':'no'}">${l.pub ? (l.pub.modo==='agendar' && new Date(l.pub.publishAt) > new Date() ? 'Agendado' : l.pub.modo==='private' ? 'Enviado' : 'Publicado') : l.score>=l.min?'Aprovado':'Corrigir antes'}</span></button>`).join('')}</div>` : `<div class="panel empty">${c ? 'Nenhum vídeo deste canal julgado ainda.' : 'Nenhum vídeo julgado ainda.'}</div>`;
   $('pMain').innerHTML = head + stats + `<label class="drop mdrop" id="pDrop"><input type="file" accept="video/*" id="pVideo" aria-label="Escolher o vídeo"><div><b style="font-size:16px">Arraste um vídeo${c ? ' de ' + esc(c.nome) : ''} para julgar</b></div></label>` + rows;
@@ -551,7 +586,7 @@ function renderPainel(){
   if ($('pConnect')) $('pConnect').onclick = () => connect(c);
 }
 $('side').addEventListener('click', e => { const b = e.target.closest('.chn'); if (!b) return; if (b.id === 'sConnect') { connect(); return; } selCanal = b.dataset.c; renderPainel(); });
-$('pMain').addEventListener('click', e => { const b = e.target.closest('.lr'); if (!b) return; const L = getLaudos().find(x => x.id === b.dataset.id); if (L) { renderLaudo(L); show('laudo'); } });
+$('pMain').addEventListener('click', e => { const sb = e.target.closest('.sbtn'); if (sb) { const c = getCanais().find(x => x.id === selCanal); if (sb.dataset.cl) { const cl = getCLaudos().find(x => x.id === sb.dataset.cl); if (cl) { openCanal(); renderCRes(cl); } } else { openCanal(c ? (c.handle || (/^UC/.test(c.id) ? c.id : '')) : ''); } return; } const b = e.target.closest('.lr'); if (!b) return; const L = getLaudos().find(x => x.id === b.dataset.id); if (L) { renderLaudo(L); show('laudo'); } });
 const wireDrop = (el, fn) => { ['dragenter','dragover'].forEach(t => el.addEventListener(t, e => { e.preventDefault(); el.classList.add('over'); })); ['dragleave','drop'].forEach(t => el.addEventListener(t, () => el.classList.remove('over'))); el.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) fn(f); }); };
 
 /* conectar canal (login do Google, só leitura por enquanto) */
@@ -580,6 +615,165 @@ async function connect(prev){
     if (prev && prev.id !== novo.id && !prev.conectado) { const all = store.get('canais', []).filter(x => x.id !== prev.id); saveCanais(all); const L = store.get('laudos', []); L.forEach(l => { if (l.canalId === prev.id) l.canalId = novo.id; }); store.set('laudos', L); }
     upsertCanal(novo); selCanal = novo.id; toast(novo.nome + ' conectado'); show('painel');
   } catch(e){ toast(e.message); }
+}
+
+/* nota do canal */
+const CCRIT = [
+  {k:'conceito', n:'Conceito', w:25, d:'Promessa clara e própria, que dá para dizer numa frase.'},
+  {k:'roupagem', n:'Roupagem', w:20, d:'Nome, foto, banner e thumbs com identidade e unidade.'},
+  {k:'profundidade', n:'Profundidade', w:20, d:'Pesquisa, roteiro com camadas, algo que só esse canal entrega.'},
+  {k:'consistencia', n:'Consistência', w:15, d:'Formato, temas e ritmo de postagem coerentes.'},
+  {k:'embalagem', n:'Títulos e thumbs', w:20, d:'Dão vontade de clicar e combinam entre si.'},
+];
+const getCLaudos = () => DEMO ? DEMO_CL : store.get('claudos', []);
+const canalLaudoDe = c => { const L = getCLaudos(); const h = (c.handle||'').toLowerCase(); return L.find(x => x.ytId && x.ytId === c.id) || (h ? L.find(x => (x.handle||'').toLowerCase() === h) : null) || L.find(x => x.canalId === c.id) || null; };
+let ytTok = null, ytTokAt = 0;
+async function ytToken(){
+  if (ytTok && Date.now() - ytTokAt < 50*60e3) return ytTok;
+  const c = getCanais().find(x => x.conectado && x.email);
+  ytTok = await getToken('https://www.googleapis.com/auth/youtube.readonly', c ? c.email : null); ytTokAt = Date.now(); return ytTok;
+}
+const isoDur = s => { const m = /P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(s||''); return m ? (+m[1]||0)*86400 + (+m[2]||0)*3600 + (+m[3]||0)*60 + (+m[4]||0) : 0; };
+function parseCanal(v){
+  v = (v||'').trim(); if (!v) return null;
+  let m = /(UC[\w-]{22})/.exec(v); if (m) return {id:m[1]};
+  m = /@([\w.\-·]+)/.exec(v); if (m) return {handle:'@'+m[1]};
+  m = /youtube\.com\/(?:c|user)\/([\w.\-]+)/i.exec(v); if (m) return {user:m[1]};
+  if (/^[\w.\-]{3,}$/.test(v)) return {handle:'@'+v};
+  return null;
+}
+async function blobB64(url){ const r = await fetch(url); if (!r.ok) throw new Error(r.status); const b = await r.blob(); return {mime: b.type || 'image/jpeg', data: await fileB64(b)}; }
+const cstep = (txt, st) => { const el = $('cSteps'); el.hidden = false; el.insertAdjacentHTML('beforeend', `<div class="st ${st||'on'}"><i aria-hidden="true"></i><span>${esc(txt)}</span><small></small></div>`); const all = el.querySelectorAll('.st'); all.forEach((s,i) => { if (i < all.length-1 && s.classList.contains('on')) { s.className = 'st ok'; s.querySelector('i').textContent = '✓'; } }); };
+const cdone = (err) => { const el = $('cSteps'); const s = [...el.querySelectorAll('.st')].pop(); if (!s) return; s.className = 'st ' + (err ? 'err' : 'ok'); s.querySelector('i').textContent = err ? '!' : '✓'; if (err) s.querySelector('small').textContent = err; };
+function cPrompt(info){
+  return `Você é o MINOS, o juiz da Umbra, avaliando um CANAL do YouTube de vídeos longos sem rosto (faceless). Seja exigente e honesto: a pergunta central é se o canal tem CONCEITO, ROUPAGEM e PROFUNDIDADE, ou se é GENÉRICO (igual a dezenas de outros, sem identidade nem motivo para alguém escolher ele).
+
+DADOS DO CANAL (lidos pela API do YouTube):
+${JSON.stringify(info, null, 1)}
+
+IMAGENS: ${info.imagens.join('; ')}.
+${info.temVideo ? 'VÍDEO: o começo do vídeo longo mais recente vai junto; use para avaliar narração, edição e profundidade.' : ''}
+
+Dê notas de 0 a 100 (seja rigoroso: 70 = bom, 85+ = excelente e raro) em:
+1. conceito: dá para dizer em uma frase o que o canal promete e por que ele é diferente? Existe um ângulo próprio ou é só o tema (ex.: "curiosidades sobre animais")?
+2. roupagem: nome, foto, banner e thumbnails formam uma identidade reconhecível e coerente (cores, estilo, tipografia, personagem/mascote)?
+3. profundidade: os títulos, a descrição e o vídeo mostram pesquisa, camadas, ponto de vista? Ou é conteúdo raso/reciclado?
+4. consistencia: formato e temas coerentes, frequência de postagem, duração.
+5. embalagem: títulos e thumbs que dão vontade de clicar, legíveis no celular e com unidade de série.
+
+Responda em português do Brasil, SOMENTE JSON válido:
+{"notas":{"conceito":0,"roupagem":0,"profundidade":0,"consistencia":0,"embalagem":0},
+"porque":{"conceito":"frase curta","roupagem":"…","profundidade":"…","consistencia":"…","embalagem":"…"},
+"em_uma_frase":"a promessa do canal em uma frase, como ela é hoje",
+"generico":{"e_generico":true,"motivo":"por que é ou não é genérico"},
+"publico":"quem é o público provável",
+"resumo":"2 frases com o veredito",
+"pontos_fortes":["…"],
+"falta":["…"],
+"acoes":[{"acao":"o que fazer","porque":"o efeito esperado"}],
+"identidade":{"precisa_nova":false,"direcao":"se precisar de identidade nova: conceito sugerido, paleta, estilo da foto, do banner e das thumbs; senão, o que manter"}}
+De 3 a 5 itens em pontos_fortes, falta e acoes.`;
+}
+async function judgeCanal(){
+  if (DEMO) { toast('Saia dos exemplos para julgar um canal de verdade'); return; }
+  if (location.protocol === 'file:') { toast('O login do Google só funciona no site publicado'); return; }
+  const key = cfg().key; if (!key) { toast('Coloque a chave do Gemini em Ajustes'); $('cfgBtn').click(); return; }
+  const q = parseCanal($('cLink').value); if (!q) { toast('Cole o link do canal ou o @'); return; }
+  const btn = $('cGo'); btn.disabled = true; $('cSteps').innerHTML = '';
+  try {
+    cstep('Entrando no Google (só leitura)');
+    const tok = await ytToken(); const H = {headers:{Authorization:'Bearer ' + tok}};
+    const yt = async path => { const r = await fetch('https://www.googleapis.com/youtube/v3/' + path, H); const j = await r.json(); if (!r.ok) { if (r.status === 401) ytTok = null; throw new Error(j.error?.message || 'Erro ' + r.status + ' no YouTube'); } return j; };
+    cstep('Lendo o canal');
+    const qs = q.id ? 'id=' + q.id : q.handle ? 'forHandle=' + encodeURIComponent(q.handle) : 'forUsername=' + encodeURIComponent(q.user);
+    const ch = (await yt('channels?part=snippet,statistics,brandingSettings,contentDetails&' + qs)).items?.[0];
+    if (!ch) throw new Error('Canal não encontrado. Confira o link.');
+    const sn = ch.snippet || {}, stt = ch.statistics || {};
+    cstep('Lendo os últimos vídeos');
+    const up = ch.contentDetails?.relatedPlaylists?.uploads;
+    let vids = [];
+    if (up) { const pl = await yt(`playlistItems?part=contentDetails&maxResults=30&playlistId=${up}`); const ids = (pl.items||[]).map(i => i.contentDetails.videoId).join(','); if (ids) vids = (await yt('videos?part=snippet,statistics,contentDetails&id=' + ids)).items || []; }
+    vids = vids.map(v => ({id:v.id, titulo:v.snippet.title, data:v.snippet.publishedAt.slice(0,10), dur:isoDur(v.contentDetails.duration), views:+(v.statistics.viewCount||0), thumb:v.snippet.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`}));
+    const longos = vids.filter(v => v.dur > 180), shorts = vids.filter(v => v.dur <= 180);
+    const sel = (longos.length >= 3 ? longos : vids).slice(0, 12);
+    cstep('Olhando foto, banner e thumbnails');
+    const parts = [], imgs = [];
+    const foto = sn.thumbnails?.high?.url || sn.thumbnails?.medium?.url || '';
+    const banner = ch.brandingSettings?.image?.bannerExternalUrl ? ch.brandingSettings.image.bannerExternalUrl + '=w1280' : '';
+    for (const [url, nome] of [[foto, 'foto do canal'], [banner, 'banner do canal']]) { if (!url) continue; try { const b = await blobB64(url); parts.push({inline_data:{mime_type:b.mime, data:b.data}}); imgs.push(`imagem ${imgs.length+1} = ${nome}`); } catch(e){} }
+    for (const v of sel) { try { const b = await blobB64(`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`); parts.push({inline_data:{mime_type:b.mime, data:b.data}}); imgs.push(`imagem ${imgs.length+1} = thumbnail de "${v.titulo}"`); } catch(e){} }
+    const recente = longos[0];
+    const info = { nome: sn.title, handle: sn.customUrl || q.handle || '', descricao: (sn.description||'').slice(0, 1500), pais: sn.country || '', criado: (sn.publishedAt||'').slice(0,10), inscritos: stt.hiddenSubscriberCount ? 'oculto' : +(stt.subscriberCount||0), total_videos: +(stt.videoCount||0), views_total: +(stt.viewCount||0), palavras_chave: ch.brandingSettings?.channel?.keywords || '',
+      ultimos_videos: sel.map(v => ({titulo:v.titulo, data:v.data, duracao:mmss(v.dur), views:v.views})), shorts_entre_os_ultimos_30: shorts.length, imagens: imgs.length ? imgs : ['nenhuma imagem carregou'], temVideo: !!recente };
+    cstep('O Minos está julgando o canal');
+    const call = async (withVid) => {
+      const ps = [...parts]; if (withVid && recente) ps.unshift({file_data:{file_uri:'https://www.youtube.com/watch?v=' + recente.id}, video_metadata:{start_offset:'0s', end_offset:'150s'}});
+      const body = JSON.stringify({contents:[{role:'user', parts:[...ps, {text: cPrompt({...info, temVideo: withVid && !!recente})}]}], generationConfig:{temperature:.4, responseMimeType:'application/json', maxOutputTokens:8192, ...(withVid ? {mediaResolution:'MEDIA_RESOLUTION_LOW'} : {})}});
+      let last = null;
+      for (const m of modelOrder()) for (let t = 0; t < 2; t++) {
+        const r = await fetch(`${API}/v1beta/models/${encodeURIComponent(m)}:generateContent`, {method:'POST', headers:{'x-goog-api-key':key,'Content-Type':'application/json'}, body});
+        if (r.ok) { const j = await r.json(); const txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join(''); try { return {data: parseJSON(txt), model: m}; } catch(e){ last = e; break; } }
+        last = new Error(m + ': ' + await errText(r)); last.status = r.status;
+        if (r.status === 503 || r.status === 500) { await new Promise(x => setTimeout(x, 6000)); continue; }
+        if (r.status === 400 && withVid) throw last;
+        break;
+      }
+      throw last || new Error('Nenhum modelo respondeu');
+    };
+    let res; try { res = await call(true); } catch(e){ if (e.status === 400 || e.status === 403) { res = await call(false); info.temVideo = false; } else throw e; }
+    const d = res.data, notas = {};
+    CCRIT.forEach(c => { const v = Number(d.notas?.[c.k]); notas[c.k] = isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : 0; });
+    const score = Math.round(CCRIT.reduce((a,c) => a + notas[c.k]*c.w, 0) / 100), min = cfg().min;
+    const meu = getCanais().find(x => x.id === ch.id || (x.handle && sn.customUrl && x.handle.toLowerCase() === sn.customUrl.toLowerCase()));
+    const L = { id: Date.now().toString(36), quando: new Date().toISOString(), ytId: ch.id, canalId: meu ? meu.id : null, nome: sn.title, handle: sn.customUrl || '', foto, banner, inscritos: info.inscritos, total: info.total_videos, modelo: res.model, min, score, aprovado: score >= min, notas, porque: d.porque || {}, frase: d.em_uma_frase || '', generico: d.generico || null, publico: d.publico || '', resumo: d.resumo || '', fortes: d.pontos_fortes || [], falta: d.falta || [], acoes: d.acoes || [], ident: d.identidade || null, vids: sel.slice(0, 8).map(v => ({id:v.id, titulo:v.titulo, views:v.views, dur:v.dur})), viuVideo: info.temVideo };
+    const all = store.get('claudos', []); all.unshift(L); store.set('claudos', all.slice(0, 30));
+    cdone(); renderCRes(L);
+  } catch(e){ cdone(e.message); toast(e.message); }
+  finally { btn.disabled = false; }
+}
+$('cGo').addEventListener('click', judgeCanal);
+$('cLink').addEventListener('keydown', e => { if (e.key === 'Enter') judgeCanal(); });
+function renderCHist(){
+  const L = getCLaudos();
+  $('cHist').innerHTML = L.length ? `<div class="chist"><h3>Canais julgados</h3>${L.map(l => `<button class="ch-row" type="button" data-cl="${esc(l.id)}">${l.foto ? `<span class="av"><img src="${esc(l.foto)}" alt="" referrerpolicy="no-referrer"></span>` : `<span class="av" style="background:hsl(${hue(l.nome)} 45% 72%)">${esc(l.nome.slice(0,1))}</span>`}<span>${esc(l.nome)}<small>${esc([l.handle, new Date(l.quando).toLocaleDateString('pt-BR')].filter(Boolean).join(' · '))}</small></span><span class="sc2 ${l.aprovado?'ok-t':'no-t'}">${esc(l.score)}</span><span class="pill ${l.aprovado?'ok':'no'}">${l.aprovado ? 'Tem identidade' : 'Genérico'}</span></button>`).join('')}</div>` : '';
+}
+$('cHist').addEventListener('click', e => { const b = e.target.closest('[data-cl]'); if (!b) return; const L = getCLaudos().find(x => x.id === b.dataset.cl); if (L) renderCRes(L); });
+function openCanal(link){ show('canal'); $('cRes').hidden = true; $('cForm').hidden = false; if (link != null) $('cLink').value = link; $('cSteps').hidden = true; $('cSteps').innerHTML = ''; renderCHist(); }
+$('tabCanal').addEventListener('click', () => { if (!busy) openCanal(); });
+function renderCRes(L){
+  $('cForm').hidden = true; $('cRes').hidden = false; window.scrollTo({top:0});
+  const gen = L.generico?.e_generico;
+  const verd = L.aprovado ? '<span class="vtag ok">✓ Canal com identidade</span>' : '<span class="vtag no">' + (gen ? 'Genérico: precisa de conceito' : 'Abaixo da nota mínima') + '</span>';
+  const fotoH = L.foto ? `<span class="av big" style="background:hsl(${hue(L.nome)} 45% 72%)"><img src="${esc(L.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></span>` : `<span class="av big" style="background:hsl(${hue(L.nome)} 45% 72%)">${esc(L.nome.slice(0,1))}</span>`;
+  const meta = [L.handle, L.inscritos === 'oculto' ? 'inscritos ocultos' : L.inscritos != null ? Number(L.inscritos).toLocaleString('pt-BR') + ' inscritos' : null, L.total ? L.total + ' vídeos' : null, new Date(L.quando).toLocaleDateString('pt-BR'), L.modelo].filter(Boolean).join(' · ');
+  $('cRes').innerHTML = `
+  <div class="go" style="margin:0 0 14px"><button class="btn sm" type="button" id="cBack">← Julgar outro canal</button></div>
+  ${L.banner ? `<img class="cbanner" src="${esc(L.banner)}" alt="Banner de ${esc(L.nome)}" referrerpolicy="no-referrer" onerror="this.remove()" style="margin-bottom:14px">` : ''}
+  <div class="panel chead">
+    <div class="ring" role="img" aria-label="Nota do canal ${L.score} de 100"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(236,230,243,.08)" stroke-width="10"/><circle class="arc" id="cArc" cx="60" cy="60" r="52" fill="none" stroke="${L.aprovado ? '#ece6f3' : '#ff2a3d'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div class="n"><div><b>${esc(L.score)}</b><small>de 100</small></div></div></div>
+    <div class="ctx"><div>${verd}</div><h1 style="margin-top:12px">${esc(L.nome)}</h1><p class="vsum">${esc(L.resumo)}</p><p class="vmeta">${esc(meta)}</p></div>
+    ${fotoH}
+  </div>
+  ${L.frase ? `<div class="panel cfrase" style="margin-top:16px"><small>O canal em uma frase, hoje</small>${esc(L.frase)}${L.generico?.motivo ? `<small style="margin:10px 0 0">${gen ? 'Por que é genérico: ' : 'Por que não é genérico: '}${esc(L.generico.motivo)}</small>` : ''}</div>` : ''}
+  <div class="grid2" style="margin-top:16px">
+    <div class="panel crit"><h3>Nota por critério</h3>${CCRIT.map(c => { const v = L.notas[c.k]; return `<div class="cr ${v<50?'bad':v<70?'low':''}"><span>${esc(c.n)}</span><span class="vl">${v} <small>peso ${c.w}</small></span><div class="bar"><i style="width:${v}%"></i></div><span class="why">${esc(L.porque[c.k] || c.d)}</span></div>`; }).join('')}</div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="panel card"><h3>O que fazer</h3><div class="acts2" style="margin-top:12px">${(L.acoes||[]).map(a => `<div><b>${esc(a.acao)}</b><br><span class="muted" style="font-size:14px">${esc(a.porque||'')}</span></div>`).join('') || '<span class="muted">—</span>'}</div></div>
+      ${L.publico ? `<div class="panel card"><h3>Público provável</h3><p class="muted" style="margin:8px 0 0">${esc(L.publico)}</p></div>` : ''}
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="panel good"><h3>O que está bom</h3><ul style="margin:10px 0 0;padding-left:18px;display:grid;gap:6px">${(L.fortes||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="panel good"><h3>O que falta</h3><ul style="margin:10px 0 0;padding-left:18px;display:grid;gap:6px">${(L.falta||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+  </div>
+  ${L.ident ? `<div class="panel card ${L.ident.precisa_nova ? 'ident' : ''}" style="margin-top:16px"><h3>${L.ident.precisa_nova ? 'Precisa de identidade nova' : 'Identidade: o que manter'}</h3><p style="margin:8px 0 0">${esc(L.ident.direcao || '')}</p>${L.ident.precisa_nova ? '<p class="muted" style="font-size:14px;margin:10px 0 0">O Ateliê do Minos (próxima fase) vai criar logo, banner e thumbnails a partir desta direção.</p>' : ''}</div>` : ''}
+  ${L.vids?.length ? `<div class="panel card" style="margin-top:16px"><div class="hd"><h3>Vídeos que o Minos olhou</h3><span class="muted" style="font-size:14px">${L.viuVideo ? 'assistiu ao começo do mais recente' : 'títulos e thumbnails'}</span></div><div class="cthumbs">${L.vids.map(v => `<figure><a href="https://youtu.be/${esc(v.id)}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy"></a><figcaption>${esc(v.titulo)}<br><small>${Number(v.views).toLocaleString('pt-BR')} views · ${mmss(v.dur)}</small></figcaption></figure>`).join('')}</div></div>` : ''}
+  <div class="go"><button class="btn" type="button" id="cCopy">Copiar nota do canal</button>${DEMO ? '' : '<button class="btn" type="button" id="cDel">Apagar</button>'}</div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { const a = $('cArc'); if (a) a.style.strokeDashoffset = (326.7*(1-L.score/100)).toFixed(1); }));
+  $('cBack').onclick = () => openCanal('');
+  $('cCopy').onclick = () => copy(`MINOS · nota do canal ${L.nome}\nNota ${L.score}/100 · ${L.aprovado ? 'Canal com identidade' : 'Genérico/abaixo da mínima'}\n${L.frase}\n${L.resumo}\n\n` + CCRIT.map(c => `${c.n}: ${L.notas[c.k]} — ${L.porque[c.k]||''}`).join('\n') + '\n\nO que fazer:\n' + (L.acoes||[]).map(a => '- ' + a.acao).join('\n'), 'Nota copiada');
+  let armed = false;
+  if ($('cDel')) $('cDel').onclick = e => { if (!armed) { armed = true; e.target.textContent = 'Toque de novo para apagar'; return; } store.set('claudos', store.get('claudos', []).filter(x => x.id !== L.id)); openCanal(''); toast('Apagado'); };
 }
 
 /* publicação */
@@ -998,6 +1192,14 @@ const DEMO_L = [
   dl('x5','d-manhwa','O rei que voltou do inferno',{gancho:60,ritmo:50,sentido:64,som:62,imagem:58,politicas:55},3),
 ];
 
+const DEMO_CL = [{ id:'cx1', quando:new Date(Date.now()-864e5).toISOString(), ytId:'', canalId:'d-relatos', nome:'Relatos do Abismo', handle:'@relatosdoabismo', foto:'', banner:'', inscritos:2400, total:31, modelo:'exemplo', min:70, score:74, aprovado:true,
+  notas:{conceito:80, roupagem:68, profundidade:72, consistencia:70, embalagem:78},
+  porque:{conceito:'Terror em primeira pessoa no interior do Brasil: promessa clara e pouco explorada em português.', roupagem:'Foto e banner ainda não conversam com o estilo 3D das thumbs.', profundidade:'Histórias com regras próprias da criatura e reviravolta, não só sustos.', consistencia:'Formato fixo em partes, mas a frequência oscila.', embalagem:'Thumbs com frase curta em amarelo funcionam bem no celular.'},
+  frase:'Histórias de terror em primeira pessoa, com cara de jogo, passadas no interior do Brasil.', generico:{e_generico:false, motivo:'O ângulo do interior brasileiro e o formato POV com escolhas fogem do terror genérico narrado.'}, publico:'Jovens de 14 a 24 anos que jogam e assistem terror de criaturas e POV.',
+  resumo:'Canal com conceito claro e próprio. Falta amarrar a roupagem: foto, banner e thumbs ainda parecem de canais diferentes.',
+  fortes:['Promessa fácil de entender','Formato em partes com escolhas','Ambientação brasileira rara no nicho'], falta:['Foto e banner com o mesmo estilo das thumbs','Uma série com nome fixo','Calendário de postagem'],
+  acoes:[{acao:'Trocar a foto por um close da criatura no estilo 3D', porque:'o canal fica reconhecível no feed e nos comentários'},{acao:'Banner com a escola à noite e o dia de postagem', porque:'ancora o universo e cria hábito'},{acao:'Nomear a série ("Relatos do Abismo · Ep. 1")', porque:'aumenta a maratona entre episódios'}],
+  ident:{precisa_nova:false, direcao:'Manter o 3D toon escuro com o amarelo nas frases; levar esse mesmo estilo para foto e banner.'}, vids:[], viuVideo:false }];
 refreshForm(); goHome();
 }
 </script>
