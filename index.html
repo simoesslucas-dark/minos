@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minos · da Umbra.</title>
+<meta name="description" content="Minos, o juiz da Umbra: dá nota ao seu vídeo antes de ir ao ar e prepara título, descrição e tags.">
+<meta name="theme-color" content="#07060b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2307060b'/%3E%3Cg transform='translate(16 16) scale(.68)'%3E%3Cpath d='M8 74C9 52 6 30 1 6C14 22 26 44 31 60H69C74 44 86 22 99 6C94 30 91 52 92 74Z' fill='%23ece6f3'/%3E%3Crect x='4' y='80' width='92' height='12' rx='2' fill='%23ece6f3'/%3E%3Ccircle cx='50' cy='38' r='9' fill='%23ff2a3d'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE o juiz da Umbra: sóbrio, direto, explica cada ponto da nota
+   IDEA um laudo de tribunal: veredito em número grande, critérios como linhas do laudo, provas com o tempo do vídeo
+   PICTURE o anel da nota com o veredito, ao lado do vídeo julgado
+   COLOUR Breu #07060b, painel #16111f, Névoa #ece6f3, Fumaça #9a90aa, Vermelho Umbra #ff2a3d só no veredito e no ponto da marca
+   TYPE Unbounded nos títulos e na nota, Space Grotesk no texto
+   LAYOUT laptop: formulário em uma coluna larga; laudo com nota + vídeo no topo e abas abaixo; celular: tudo em uma coluna */
+:root{color-scheme:dark;--bg:#07060b;--panel:#110d18;--panel2:#16111f;--line:rgba(236,230,243,.10);--ink:#ece6f3;--muted:#9a90aa;--red:#ff2a3d;--red-soft:rgba(255,42,61,.13);--ok:#5fd38a;--amber:#e8b36a;--title:'Unbounded',system-ui,sans-serif;--sans:'Space Grotesk',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:radial-gradient(900px 500px at 92% -10%,rgba(255,42,61,.08),transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:var(--title);font-weight:500;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,4vw,40px)}
+h2{font-size:clamp(20px,2.6vw,26px)}
+h3{font-size:17px}
+p{margin:0}
+a{color:#ff8a95}
+.muted{color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{position:sticky;top:0;z-index:5;background:rgba(7,6,11,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:var(--title);font-weight:500;font-size:22px;letter-spacing:-.03em}
+.logo svg{width:34px;height:34px}
+.sig{font-size:13px;color:var(--muted);font-family:var(--sans);letter-spacing:0;margin-left:2px}
+nav.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.btn{font:500 15px var(--sans);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:12px;padding:0 16px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn:hover,.btn:focus-visible{border-color:rgba(255,42,61,.6);outline:none}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.btn.pri:hover,.btn.pri:focus-visible{background:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn[aria-current=page]{border-color:var(--ink)}
+main{padding:28px 0 60px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px}
+[hidden]{display:none!important}
+
+/* novo julgamento */
+.intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-bottom:22px}
+.intro p{margin-top:10px;color:var(--muted);max-width:62ch}
+.form{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+.drop{position:relative;display:grid;place-items:center;text-align:center;gap:8px;min-height:250px;padding:24px;border:1.5px dashed rgba(236,230,243,.22);border-radius:18px;background:var(--panel);cursor:pointer;transition:border-color .2s}
+.drop:hover,.drop:focus-within,.drop.over{border-color:var(--red)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop b{font-family:var(--title);font-weight:500;font-size:18px}
+.drop video{width:100%;max-height:300px;border-radius:12px;background:#000}
+.fields{padding:20px;display:grid;gap:14px;align-content:start}
+label.f{display:grid;gap:6px;font-size:14px;color:var(--muted)}
+.f input,.f textarea,.f select{font:16px var(--sans);color:var(--ink);background:#0b0910;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.f textarea{min-height:84px;resize:vertical}
+.f input:focus,.f textarea:focus,.f select:focus{outline:none;border-color:rgba(255,42,61,.6)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.thumbin{display:flex;gap:12px;align-items:center}
+.thumbin img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.go{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.warn{padding:12px 16px;border-radius:12px;border:1px solid rgba(232,179,106,.4);background:rgba(232,179,106,.08);color:#f3d3a3;font-size:15px}
+
+/* progresso */
+.prog{padding:22px;display:grid;gap:12px;max-width:720px}
+.st{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;color:var(--muted)}
+.st i{width:22px;height:22px;border-radius:50%;border:2px solid rgba(236,230,243,.2);display:grid;place-items:center;font-style:normal;font-size:12px}
+.st.on{color:var(--ink)}.st.on i{border-color:var(--red);border-top-color:transparent;animation:spin 1s linear infinite}
+.st.ok{color:var(--ink)}.st.ok i{border-color:var(--ok);background:var(--ok);color:var(--bg)}
+.st.err{color:#ffb3ba}.st.err i{border-color:var(--red);background:var(--red);color:var(--bg)}
+.st small{font-variant-numeric:tabular-nums;color:var(--muted)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* laudo */
+.lhead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+.verd{padding:22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.ring{width:164px;height:164px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .n{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .n b{font-family:var(--title);font-weight:600;font-size:50px;line-height:1}
+.ring .n small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.arc{transition:stroke-dashoffset 1.1s ease}
+.vtag{display:inline-flex;align-items:center;gap:8px;font-family:var(--title);font-weight:500;font-size:18px;padding:6px 14px;border-radius:99px}
+.vtag.ok{background:rgba(95,211,138,.12);color:#9be7b5}
+.vtag.no{background:var(--red-soft);color:#ffb3ba}
+.vsum{margin-top:10px;color:var(--muted)}
+.vmeta{margin-top:10px;font-size:14px;color:var(--muted)}
+.player{padding:14px;display:grid;gap:10px;align-content:start}
+.player video{width:100%;border-radius:10px;background:#000;max-height:300px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.chip.bad{border-color:rgba(232,179,106,.5);color:#f3d3a3}
+.ltabs{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.crit{padding:20px;display:grid;gap:14px;align-content:start}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
+.cr .vl{font-family:var(--title);font-weight:500;font-variant-numeric:tabular-nums}
+.cr .vl small{color:var(--muted);font-size:12px;font-family:var(--sans)}
+.bar{grid-column:1/-1;height:6px;border-radius:99px;background:rgba(236,230,243,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--ink)}
+.cr.low .bar i{background:var(--amber)}
+.cr.bad .bar i{background:var(--red)}
+.cr .why{grid-column:1/-1;font-size:14px;color:var(--muted)}
+.probs{padding:20px;display:grid;gap:10px;align-content:start}
+.pb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.pb .t{font-family:var(--title);font-weight:500;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 10px;cursor:pointer;font-variant-numeric:tabular-nums;grid-row:span 2;align-self:start}
+.pb .t:hover,.pb .t:focus-visible{border-color:var(--red);outline:none}
+.pb b{font-weight:500}
+.pb .fix{font-size:14px;color:var(--muted)}
+.pb.alta{border-color:rgba(255,42,61,.35)}
+.lv{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;margin-left:6px;border:1px solid var(--line);color:var(--muted)}
+.good{padding:20px;display:grid;gap:8px}
+.good li{margin-left:18px}
+
+.emb{display:grid;gap:16px}
+.card{padding:20px;display:grid;gap:12px}
+.card .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card .hd h3{margin-right:auto}
+.tt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);align-items:center}
+.tt .tx{font-weight:500;font-size:17px}
+.tt .why{grid-column:1;font-size:14px;color:var(--muted)}
+.tt .len{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tt.orig{border-style:dashed}
+.tt .cp{grid-row:1/span 2;grid-column:2}
+.desc{font:15px/1.55 var(--sans);color:var(--ink);background:#0b0910;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:300px;width:100%;resize:vertical}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.thsz{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.thsz figure{margin:0;display:grid;gap:6px}
+.thsz img{border-radius:8px;object-fit:cover;display:block}
+.thsz figcaption{font-size:13px;color:var(--muted)}
+.thbg{padding:14px;border-radius:12px;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+
+/* histórico */
+.hist{display:grid;gap:10px}
+.hi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;text-align:left;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:14px;cursor:pointer;min-height:44px}
+.hi:hover,.hi:focus-visible{border-color:rgba(255,42,61,.6);outline:none}
+.hi .sc{font-family:var(--title);font-weight:600;font-size:24px;width:52px;text-align:center}
+.hi .sc.ok{color:#9be7b5}.hi .sc.no{color:#ffb3ba}
+.hi small{color:var(--muted)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+
+/* config */
+dialog{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dlg{padding:22px;display:grid;gap:14px}
+.dlg ol{margin:0;padding-left:20px;display:grid;gap:4px;color:var(--muted);font-size:15px}
+.dlg .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:500;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30px}
+
+@media(max-width:860px){.form,.lhead,.grid2{grid-template-columns:1fr}.intro{grid-template-columns:1fr}}
+@media(max-width:560px){header.top .wrap{flex-wrap:wrap;padding-block:8px;gap:8px}nav.tabs{margin-left:0;width:100%}.verd{grid-template-columns:1fr;justify-items:center;text-align:center}.row2{grid-template-columns:1fr}.logo .sig{display:none}nav.tabs .btn{padding:0 12px}}
+@media(prefers-reduced-motion:reduce){.arc{transition:none}.st.on i{animation:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#" id="home" aria-label="Minos, início">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 74C9 52 6 30 1 6C14 22 26 44 31 60H69C74 44 86 22 99 6C94 30 91 52 92 74Z" fill="#ece6f3"/><rect x="4" y="80" width="92" height="12" rx="2" fill="#ece6f3"/><circle cx="50" cy="38" r="9" fill="#ff2a3d"/></svg>
+    minos <span class="sig">da Umbra.</span>
+  </a>
+  <nav class="tabs" aria-label="Seções">
+    <button class="btn sm" type="button" data-go="novo" id="tabNovo" aria-current="page">Julgar vídeo</button>
+    <button class="btn sm" type="button" data-go="hist" id="tabHist">Laudos</button>
+    <button class="btn sm" type="button" id="cfgBtn">Ajustes</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<section class="view" id="v-novo">
+  <div class="intro">
+    <div><h1>Seu vídeo passa pelo juiz?</h1><p>O Minos assiste ao vídeo pronto, dá uma nota de 0 a 100, aponta o que corrigir com o tempo exato e prepara título, descrição e tags.</p></div>
+  </div>
+  <div class="warn" id="noKey" hidden>Falta a chave grátis do Gemini, que é quem assiste ao vídeo. <button class="btn sm" type="button" id="noKeyBtn" style="margin-left:6px">Colocar a chave</button></div>
+  <div class="form" style="margin-top:14px">
+    <label class="drop" id="drop">
+      <input type="file" id="fVideo" accept="video/*" aria-label="Escolher o vídeo">
+      <div id="dropIn"><b>Arraste o vídeo aqui</b><p class="muted">ou toque para escolher · MP4, MOV ou WEBM</p></div>
+    </label>
+    <div class="panel fields">
+      <label class="f">Título da modelagem<input id="fTitle" placeholder="O título que veio do vídeo modelo" autocomplete="off"></label>
+      <div class="row2">
+        <label class="f">Canal<input id="fCanal" list="canais" placeholder="Ex.: Relatos do Abismo" autocomplete="off"><datalist id="canais"></datalist></label>
+        <label class="f">Língua do vídeo<select id="fLang"><option value="pt-BR">Português (Brasil)</option><option value="en">Inglês</option><option value="es">Espanhol</option><option value="fr">Francês</option><option value="it">Italiano</option></select></label>
+      </div>
+      <label class="f">Nicho e formato<input id="fNicho" placeholder="Ex.: terror POV animado, lista de animais" autocomplete="off"></label>
+      <div class="f" style="gap:6px"><span>Thumbnail (opcional, para testar no tamanho do celular)</span>
+        <div class="thumbin"><img id="thPrev" alt="" hidden><label class="btn sm" style="position:relative">Escolher imagem<input type="file" id="fThumb" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer" aria-label="Escolher a thumbnail"></label></div>
+      </div>
+      <label class="f">Créditos para a descrição (opcional)<textarea id="fCred" placeholder="Fotos, músicas e vozes usadas, com a licença"></textarea></label>
+    </div>
+  </div>
+  <div class="go"><button class="btn pri" type="button" id="goBtn" disabled>Julgar o vídeo</button><span class="muted" id="goHint">Escolha o vídeo e escreva o título da modelagem.</span></div>
+</section>
+
+<section class="view" id="v-prog" hidden>
+  <h2 style="margin-bottom:14px" id="progTitle">Julgando o vídeo</h2>
+  <div class="panel prog" id="steps"></div>
+  <div class="go"><button class="btn" type="button" id="cancelBtn">Cancelar</button></div>
+</section>
+
+<section class="view" id="v-laudo" hidden>
+  <div class="lhead">
+    <div class="panel verd">
+      <div class="ring" role="img" id="ringLbl"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(236,230,243,.08)" stroke-width="10"/><circle class="arc" id="arc" cx="60" cy="60" r="52" fill="none" stroke="#ff2a3d" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div class="n"><div><b id="lScore">0</b><small>de 100</small></div></div></div>
+      <div><div id="lVerd"></div><h2 style="margin-top:12px" id="lTitle"></h2><p class="vsum" id="lSum"></p><p class="vmeta" id="lMeta"></p></div>
+    </div>
+    <div class="panel player"><video id="lVideo" controls playsinline preload="metadata"></video><div class="chips" id="lChips"></div><p class="muted" id="lNoVid" style="font-size:14px" hidden>O vídeo não fica guardado. Para ver os momentos, arraste o arquivo de novo em "Julgar vídeo".</p></div>
+  </div>
+  <div class="ltabs" role="tablist">
+    <button class="btn sm" type="button" role="tab" data-lt="ver" id="lt-ver" aria-selected="true" aria-current="page">Veredito</button>
+    <button class="btn sm" type="button" role="tab" data-lt="emb" id="lt-emb" aria-selected="false">Embalagem</button>
+  </div>
+  <div id="lp-ver" class="grid2">
+    <div class="panel crit" id="lCrit"></div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="panel probs"><h3>O que corrigir</h3><div id="lProbs" style="display:grid;gap:10px"></div></div>
+      <div class="panel good"><h3>O que está bom</h3><ul id="lGood" style="margin:0;padding:0;display:grid;gap:6px"></ul></div>
+    </div>
+  </div>
+  <div id="lp-emb" class="emb" hidden>
+    <div class="panel card"><div class="hd"><h3>Título</h3><span class="muted" style="font-size:14px">Até 70 caracteres para não cortar no celular</span></div><div id="eTitles" style="display:grid;gap:8px"></div></div>
+    <div class="panel card"><div class="hd"><h3>Descrição</h3><button class="btn sm" type="button" id="cpDesc">Copiar descrição</button></div><textarea class="desc" id="eDesc" aria-label="Descrição do vídeo"></textarea><p class="muted" style="font-size:14px">As 2 primeiras linhas aparecem antes do "mais": são elas que fazem clicar. Pode editar aqui antes de copiar.</p></div>
+    <div class="panel card"><div class="hd"><h3>Tags</h3><button class="btn sm" type="button" id="cpTags">Copiar tags</button></div><div class="tags" id="eTags"></div></div>
+    <div class="panel card" id="eThumbCard"><div class="hd"><h3>Thumbnail no tamanho real</h3></div><div id="eThumb"></div></div>
+  </div>
+  <div class="go"><button class="btn pri" type="button" id="againBtn">Julgar outro vídeo</button><button class="btn" type="button" id="cpLaudo">Copiar laudo</button><button class="btn" type="button" id="delLaudo">Apagar este laudo</button></div>
+</section>
+
+<section class="view" id="v-hist" hidden>
+  <h1 style="margin-bottom:18px">Laudos</h1>
+  <div class="hist" id="histList"></div>
+</section>
+
+</main>
+<footer>Minos · da Umbra. · o vídeo é enviado só para o Gemini, com a sua chave; nada fica em servidor nosso.</footer>
+
+<dialog id="cfg"><form class="dlg" method="dialog" id="cfgForm">
+  <h2>Chave e ajustes</h2>
+  <p class="muted">Quem assiste ao vídeo é o Gemini, do Google. A chave é grátis e fica guardada só neste navegador.</p>
+  <ol><li>Abra <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> e entre com sua conta Google.</li><li>Toque em "Create API key" e copie a chave.</li><li>Cole aqui embaixo e salve.</li></ol>
+  <label class="f">Chave do Gemini<input id="cKey" type="password" autocomplete="off" placeholder="AIza…"></label>
+  <div class="row2">
+    <label class="f">Modelo<select id="cModel"><option value="auto">Automático (o melhor disponível)</option></select></label>
+    <label class="f">Nota mínima para aprovar<input id="cMin" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+  </div>
+  <p class="muted" id="cTest" style="font-size:14px"></p>
+  <div class="acts"><button class="btn" type="button" id="cTestBtn">Testar a chave</button><button class="btn" value="cancel" formnovalidate>Fechar</button><button class="btn pri" value="ok" id="cSave">Salvar</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('minos.'+k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('minos.'+k, JSON.stringify(v)); return true; } catch(e){ return false; } },
+};
+const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(()=>el.classList.remove('on'), 2200); };
+const copy = async (txt, ok) => { try { await navigator.clipboard.writeText(txt); toast(ok || 'Copiado'); } catch(e){ toast('Não deu para copiar: selecione e copie'); } };
+const mmss = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return (h? h+':'+String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); };
+const toSec = t => { if (typeof t === 'number') return t; const p = String(t||'').trim().split(':').map(Number); if (p.some(isNaN)) return null; return p.reduce((a,b)=>a*60+b, 0); };
+
+/* critérios e pesos */
+const CRIT = [
+  {k:'gancho', n:'Gancho', w:20, d:'Os primeiros 30 segundos prometem algo e prendem'},
+  {k:'ritmo', n:'Ritmo e edição', w:20, d:'Trocas de imagem, pausas mortas, repetição'},
+  {k:'sentido', n:'Sentido', w:20, d:'A história fecha e cumpre o que o título promete'},
+  {k:'som', n:'Som', w:15, d:'Volume, voz clara, música sem cobrir a fala'},
+  {k:'imagem', n:'Imagem', w:10, d:'Defeitos de IA, resolução, legendas legíveis'},
+  {k:'politicas', n:'Políticas', w:15, d:'Conteúdo reutilizado, direitos, aviso de sintético'},
+];
+const cfg = () => ({ key: store.get('key',''), model: store.get('model','auto'), min: store.get('min',70) });
+
+/* navegação */
+const views = ['novo','prog','laudo','hist'];
+const show = v => { views.forEach(x => $('v-'+x).hidden = x !== v); $('tabNovo').setAttribute('aria-current', v==='novo'?'page':'false'); $('tabHist').setAttribute('aria-current', v==='hist'?'page':'false'); if (v==='hist') renderHist(); window.scrollTo({top:0}); };
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
+$('home').addEventListener('click', e => { e.preventDefault(); if (!busy) show('novo'); });
+
+/* configuração */
+const dlg = $('cfg');
+const openCfg = () => { const c = cfg(); $('cKey').value = c.key; $('cMin').value = c.min; $('cModel').value = c.model; $('cTest').textContent = ''; if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open',''); if (c.key) loadModels(c.key); };
+$('cfgBtn').addEventListener('click', openCfg);
+$('noKeyBtn').addEventListener('click', openCfg);
+dlg.addEventListener('close', () => {
+  if (dlg.returnValue !== 'ok') return;
+  store.set('key', $('cKey').value.trim());
+  const m = Math.min(100, Math.max(0, parseInt($('cMin').value,10) || 70)); store.set('min', m);
+  store.set('model', $('cModel').value || 'auto');
+  refreshForm(); toast('Ajustes salvos');
+});
+const API = 'https://generativelanguage.googleapis.com';
+const PREF = ['gemini-flash-latest','gemini-3.5-flash','gemini-4-hydrogen','gemini-3-flash','gemini-2.5-pro','gemini-pro-latest'];
+let MODELS = store.get('models', []);
+async function loadModels(key){
+  try {
+    const r = await fetch(API+'/v1beta/models?pageSize=200', {headers:{'x-goog-api-key':key}});
+    if (!r.ok) throw new Error(await errText(r));
+    const j = await r.json();
+    MODELS = (j.models||[]).filter(m => (m.supportedGenerationMethods||[]).includes('generateContent') && /gemini/.test(m.name) && !/(tts|image|embedding|audio|live)/.test(m.name)).map(m => m.name.replace('models/',''));
+    store.set('models', MODELS);
+    const sel = $('cModel'), cur = store.get('model','auto');
+    sel.innerHTML = '<option value="auto">Automático (o melhor disponível)</option>' + MODELS.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+    sel.value = MODELS.includes(cur) ? cur : 'auto';
+    return MODELS;
+  } catch(e){ $('cTest').textContent = 'Não consegui ler os modelos: ' + e.message; return null; }
+}
+$('cTestBtn').addEventListener('click', async () => {
+  const k = $('cKey').value.trim(); if (!k){ $('cTest').textContent = 'Cole a chave primeiro.'; return; }
+  $('cTest').textContent = 'Testando…';
+  const ms = await loadModels(k);
+  if (ms) $('cTest').textContent = `Chave funcionando: ${ms.length} modelos disponíveis.`;
+});
+const modelOrder = () => {
+  const c = cfg(); const list = [];
+  if (c.model && c.model !== 'auto') list.push(c.model);
+  PREF.forEach(m => { if ((!MODELS.length || MODELS.includes(m)) && !list.includes(m)) list.push(m); });
+  MODELS.filter(m => /flash|pro/.test(m) && !list.includes(m)).slice(0,3).forEach(m => list.push(m));
+  return list;
+};
+async function errText(r){ try { const j = await r.json(); return (j.error && j.error.message) || r.status+''; } catch(e){ return 'erro '+r.status; } }
+
+/* formulário */
+let vFile = null, tFile = null, tUrl = null, vUrl = null, busy = false, abort = null;
+const refreshForm = () => {
+  const c = cfg(); $('noKey').hidden = !!c.key;
+  const ok = vFile && $('fTitle').value.trim() && c.key;
+  $('goBtn').disabled = !ok;
+  $('goHint').textContent = !c.key ? 'Coloque a chave do Gemini para começar.' : !vFile ? 'Escolha o vídeo.' : !$('fTitle').value.trim() ? 'Escreva o título da modelagem.' : `Pronto. Vídeo de ${(vFile.size/1048576).toFixed(0)} MB.`;
+};
+const setVideo = f => {
+  if (!f || !/^video\//.test(f.type)) { toast('Esse arquivo não é um vídeo'); return; }
+  vFile = f; if (vUrl) URL.revokeObjectURL(vUrl); vUrl = URL.createObjectURL(f);
+  $('dropIn').innerHTML = `<video src="${vUrl}" muted playsinline preload="metadata"></video><p class="muted" style="margin-top:8px">${esc(f.name)} · ${(f.size/1048576).toFixed(0)} MB · toque para trocar</p>`;
+  refreshForm();
+};
+$('fVideo').addEventListener('change', e => setVideo(e.target.files[0]));
+const drop = $('drop');
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('over')));
+drop.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) setVideo(f); });
+$('fThumb').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; tFile = f; if (tUrl) URL.revokeObjectURL(tUrl); tUrl = URL.createObjectURL(f); $('thPrev').src = tUrl; $('thPrev').hidden = false; });
+['fTitle'].forEach(id => $(id).addEventListener('input', refreshForm));
+const canais = () => store.get('canais', []);
+const fillCanais = () => { $('canais').innerHTML = canais().map(c => `<option value="${esc(c)}">`).join(''); };
+
+/* passos */
+const STEPS = [['medir','Medindo o vídeo no seu computador'],['enviar','Enviando o vídeo para o Gemini'],['proc','O Gemini está preparando o vídeo'],['julgar','O Minos está assistindo e julgando'],['laudo','Escrevendo o laudo']];
+const drawSteps = () => { $('steps').innerHTML = STEPS.map(([k,t]) => `<div class="st" id="st-${k}"><i aria-hidden="true"></i><span>${esc(t)}</span><small id="sx-${k}"></small></div>`).join(''); };
+const step = (k, state, extra) => { const el = $('st-'+k); if (!el) return; el.className = 'st ' + (state||''); const i = el.querySelector('i'); i.textContent = state==='ok' ? '✓' : state==='err' ? '!' : ''; if (extra != null) $('sx-'+k).textContent = extra; };
+
+/* medições locais */
+async function measure(file, signal){
+  const out = { };
+  const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = vUrl;
+  await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('O navegador não abriu esse vídeo')); });
+  out.dur = v.duration; out.w = v.videoWidth; out.h = v.videoHeight;
+  step('medir','on','imagens');
+  // trocas de imagem: 1 quadro por segundo
+  const W = 48, H = 27, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d', {willReadFrequently:true});
+  let prev = null, cuts = 0, blacks = 0; const n = Math.min(Math.floor(out.dur), 3600);
+  const seek = t => new Promise(r => { const f = () => { v.removeEventListener('seeked', f); r(); }; v.addEventListener('seeked', f); v.currentTime = t; setTimeout(f, 1500); });
+  for (let s = 0; s < n; s++) {
+    if (signal.aborted) throw new Error('cancelado');
+    await seek(s + .5);
+    cx.drawImage(v, 0, 0, W, H); const d = cx.getImageData(0,0,W,H).data;
+    const g = new Uint8Array(W*H); let sum = 0;
+    for (let i = 0; i < W*H; i++) { g[i] = (d[i*4]*3 + d[i*4+1]*6 + d[i*4+2]) / 10; sum += g[i]; }
+    if (sum / (W*H) < 12) blacks++;
+    if (prev) { let diff = 0; for (let i = 0; i < W*H; i++) diff += Math.abs(g[i]-prev[i]); if (diff/(W*H) > 28) cuts++; }
+    prev = g;
+    if (s % 10 === 0) step('medir','on', `imagens ${Math.round(s/n*100)}%`);
+  }
+  out.cutsMin = n > 0 ? cuts / (n/60) : 0; out.blackSec = blacks;
+  // som: volume integrado (LUFS aproximado) e silêncios
+  if (file.size < 700*1048576) {
+    step('medir','on','som');
+    try {
+      const buf = await file.arrayBuffer();
+      const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC();
+      const audio = await ac.decodeAudioData(buf); ac.close && ac.close();
+      const sr = audio.sampleRate, oc = new OfflineAudioContext(1, audio.length, sr);
+      const src = oc.createBufferSource(); src.buffer = audio;
+      const hs = oc.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 1500; hs.gain.value = 4;
+      const hp = oc.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 38; hp.Q.value = .5;
+      src.connect(hs); hs.connect(hp); hp.connect(oc.destination); src.start();
+      const k = (await oc.startRendering()).getChannelData(0);
+      const raw = audio.getChannelData(0);
+      const blk = Math.round(sr*.4), hop = Math.round(sr*.1), L = [];
+      for (let i = 0; i + blk <= k.length; i += hop) { let s = 0; for (let j = i; j < i+blk; j += 4) s += k[j]*k[j]; L.push(-0.691 + 10*Math.log10(s/(blk/4) + 1e-12)); }
+      const g1 = L.filter(x => x > -70); const mean = a => 10*Math.log10(a.reduce((p,x)=>p+Math.pow(10,x/10),0)/Math.max(1,a.length));
+      const rel = mean(g1) - 10; const g2 = g1.filter(x => x > rel);
+      out.lufs = g2.length ? mean(g2) + 3.01 : null; // +3 compensa a soma de canais em mono
+      // silêncios acima de 1,5 s
+      const win = Math.round(sr*.1); let run = 0, sil = 0, longest = 0;
+      for (let i = 0; i + win <= raw.length; i += win) { let s = 0; for (let j = i; j < i+win; j += 8) s += raw[j]*raw[j]; const db = 10*Math.log10(s/(win/8)+1e-12); if (db < -48) { run += .1; } else { if (run >= 1.5) { sil++; longest = Math.max(longest, run); } run = 0; } }
+      if (run >= 1.5) { sil++; longest = Math.max(longest, run); }
+      out.silences = sil; out.longestSil = longest;
+    } catch(e){ out.audioErr = 'não deu para medir o som neste navegador'; }
+  } else out.audioErr = 'arquivo grande demais para medir o som aqui';
+  return out;
+}
+
+/* Gemini: envio pelo Files API */
+async function upload(file, key, signal){
+  const start = await fetch(API+'/upload/v1beta/files', { method:'POST', signal, headers:{ 'x-goog-api-key':key, 'X-Goog-Upload-Protocol':'resumable', 'X-Goog-Upload-Command':'start', 'X-Goog-Upload-Header-Content-Length':String(file.size), 'X-Goog-Upload-Header-Content-Type':file.type || 'video/mp4', 'Content-Type':'application/json' }, body: JSON.stringify({file:{display_name:(file.name||'video').slice(0,120)}}) });
+  if (!start.ok) throw new Error('Envio recusado: ' + await errText(start));
+  const url = start.headers.get('x-goog-upload-url'); if (!url) throw new Error('O Google não devolveu o endereço de envio');
+  const res = await new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest(); x.open('POST', url);
+    x.setRequestHeader('X-Goog-Upload-Offset','0'); x.setRequestHeader('X-Goog-Upload-Command','upload, finalize');
+    x.upload.onprogress = e => { if (e.lengthComputable) step('enviar','on', `${Math.round(e.loaded/e.total*100)}% · ${(e.loaded/1048576).toFixed(0)} de ${(e.total/1048576).toFixed(0)} MB`); };
+    x.onload = () => { if (x.status >= 200 && x.status < 300) { try { resolve(JSON.parse(x.responseText).file); } catch(e){ reject(new Error('Resposta estranha do envio')); } } else reject(new Error('Envio falhou ('+x.status+')')); };
+    x.onerror = () => reject(new Error('A conexão caiu durante o envio'));
+    signal.addEventListener('abort', () => { x.abort(); reject(new Error('cancelado')); });
+    x.send(file);
+  });
+  return res;
+}
+async function waitActive(f, key, signal){
+  let file = f, t0 = Date.now();
+  while (file.state !== 'ACTIVE') {
+    if (file.state === 'FAILED') throw new Error('O Gemini não conseguiu processar o vídeo');
+    if (Date.now() - t0 > 15*60000) throw new Error('O Gemini demorou demais para preparar o vídeo');
+    step('proc','on', `${Math.round((Date.now()-t0)/1000)} s`);
+    await new Promise(r => setTimeout(r, 4000));
+    if (signal.aborted) throw new Error('cancelado');
+    const r = await fetch(API+'/v1beta/'+file.name, {headers:{'x-goog-api-key':key}, signal});
+    if (!r.ok) throw new Error(await errText(r));
+    file = await r.json();
+  }
+  return file;
+}
+const fileB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+
+function prompt(ctx){
+  return `Você é o MINOS, o juiz da Umbra: um avaliador rigoroso e honesto de vídeos longos para YouTube de canais faceless (sem rosto). Assista ao vídeo inteiro, com som, antes de concluir. Seja específico: toda crítica precisa de um momento mm:ss que você realmente viu. Não invente nada que não esteja no vídeo.
+
+CONTEXTO
+- Título da modelagem (veio de um vídeo que já fez sucesso): "${ctx.title}"
+- Canal: ${ctx.canal || 'não informado'}
+- Nicho e formato: ${ctx.nicho || 'não informado'}
+- Língua do vídeo e da embalagem: ${ctx.lang}
+- Duração: ${mmss(ctx.m.dur)} · ${ctx.m.w}x${ctx.m.h}
+- Medições feitas por código (use como apoio): trocas de imagem por minuto ≈ ${ctx.m.cutsMin.toFixed(1)}; volume integrado ≈ ${ctx.m.lufs!=null ? ctx.m.lufs.toFixed(1)+' LUFS (YouTube normaliza em -14)' : 'não medido'}; silêncios de 1,5 s ou mais: ${ctx.m.silences ?? 'não medido'}; segundos de tela preta: ${ctx.m.blackSec}.
+${ctx.thumb ? '- A imagem enviada junto é a thumbnail planejada.' : ''}
+
+CRITÉRIOS (nota de 0 a 100 em cada um; seja exigente: 70 é "bom o bastante para publicar", 90+ é excelente)
+1. gancho: os primeiros 30 s prometem algo claro e prendem? Há introdução lenta, logo, tela parada?
+2. ritmo: ritmo de edição e de narração; pausas mortas, imagens que ficam tempo demais, repetição, partes que se arrastam.
+3. sentido: a história/conteúdo faz sentido do começo ao fim, fecha bem e entrega o que o título promete?
+4. som: voz clara e natural, volume equilibrado, música e efeitos sem cobrir a fala, cortes de áudio.
+5. imagem: defeitos de imagens de IA (mãos, rostos, texto deformado), imagens fora do assunto, resolução, legendas legíveis no celular.
+6. politicas: risco pelas regras do YouTube (conteúdo reutilizado ou repetitivo/produzido em massa sem valor, direitos de imagem/música, violência ou choque, enganação). Nota alta = baixo risco.
+
+EMBALAGEM (na língua do vídeo)
+- titulos: 3 versões que mudam POUCO o título da modelagem (mantenha a ideia e as palavras-chave que fizeram ele estourar), cada uma com até 70 caracteres, com o motivo da mudança.
+- descricao: pronta para colar. 2 primeiras linhas = gancho forte (aparecem antes do "mais"); depois um resumo curto sem entregar o final; depois os capítulos com tempos reais do vídeo, começando em 0:00, um por linha "0:00 Nome"; depois a linha "Créditos:" ${ctx.cred ? 'com este texto: ' + JSON.stringify(ctx.cred) : 'só se houver algo a creditar'}; por fim até 3 hashtags.
+- tags: até 15, do mais específico ao mais amplo.
+- capitulos: os mesmos da descrição.
+${ctx.thumb ? '- thumb: nota 0-100 e um comentário curto sobre como ela funciona pequena no celular e se combina com o título.' : ''}
+
+RESPONDA SOMENTE com JSON válido, sem markdown, neste formato:
+{"notas":{"gancho":0,"ritmo":0,"sentido":0,"som":0,"imagem":0,"politicas":0},
+"porque":{"gancho":"frase curta","ritmo":"…","sentido":"…","som":"…","imagem":"…","politicas":"…"},
+"resumo":"2 frases com o veredito geral",
+"problemas":[{"t":"mm:ss","criterio":"gancho|ritmo|sentido|som|imagem|politicas","gravidade":"alta|media|baixa","problema":"o que você viu","correcao":"o que fazer"}],
+"pontos_fortes":["…","…","…"],
+"aviso_sintetico":{"precisa":true,"motivo":"…"},
+"titulos":[{"titulo":"…","porque":"…"}],
+"descricao":"…",
+"tags":["…"],
+"capitulos":[{"t":"0:00","titulo":"…"}]${ctx.thumb ? ',\n"thumb":{"nota":0,"comentario":"…"}' : ''}}
+No máximo 12 problemas, os mais importantes primeiro.`;
+}
+function parseJSON(t){
+  t = String(t||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+  try { return JSON.parse(t); } catch(e){}
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a >= 0 && b > a) return JSON.parse(t.slice(a, b+1));
+  throw new Error('O Gemini não devolveu o laudo no formato certo');
+}
+async function judge(file, ctx, key, signal){
+  const parts = [{file_data:{mime_type:file.mimeType || 'video/mp4', file_uri:file.uri}}];
+  if (ctx.thumb) parts.push({inline_data:{mime_type:ctx.thumbType, data:ctx.thumb}});
+  parts.push({text: prompt(ctx)});
+  const body = JSON.stringify({contents:[{role:'user', parts}], generationConfig:{temperature:.4, responseMimeType:'application/json', maxOutputTokens:8192}});
+  let last = null;
+  for (const m of modelOrder()) {
+    for (let tent = 0; tent < 2; tent++) {
+      if (signal.aborted) throw new Error('cancelado');
+      step('julgar','on', m + (tent ? ' · tentando de novo' : ''));
+      const r = await fetch(`${API}/v1beta/models/${encodeURIComponent(m)}:generateContent`, {method:'POST', signal, headers:{'x-goog-api-key':key,'Content-Type':'application/json'}, body});
+      if (r.ok) {
+        const j = await r.json(); const txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+        try { return {data: parseJSON(txt), model: m}; } catch(e){ last = e; break; }
+      }
+      last = new Error(m + ': ' + await errText(r));
+      if (r.status === 503 || r.status === 500) { await new Promise(x => setTimeout(x, 6000)); continue; }
+      break; // 429, 404, 400: passa para o próximo modelo
+    }
+  }
+  throw last || new Error('Nenhum modelo respondeu');
+}
+
+/* rodar */
+$('goBtn').addEventListener('click', run);
+$('cancelBtn').addEventListener('click', () => { if (abort) abort.abort(); });
+async function run(){
+  const c = cfg(); if (!c.key || !vFile) return;
+  busy = true; abort = new AbortController(); const signal = abort.signal;
+  const ctx = { title: $('fTitle').value.trim(), canal: $('fCanal').value.trim(), nicho: $('fNicho').value.trim(), lang: $('fLang').value, cred: $('fCred').value.trim() };
+  if (ctx.canal && !canais().includes(ctx.canal)) store.set('canais', [ctx.canal, ...canais()].slice(0,20));
+  drawSteps(); show('prog'); $('progTitle').textContent = 'Julgando: ' + ctx.title;
+  let cur = 'medir';
+  try {
+    step('medir','on'); step('enviar','on','começando');
+    const upP = upload(vFile, c.key, signal);
+    const mP = measure(vFile, signal);
+    ctx.m = await mP; step('medir','ok', `${mmss(ctx.m.dur)} · ${ctx.m.cutsMin.toFixed(1)} trocas/min`);
+    cur = 'enviar'; let f = await upP; step('enviar','ok','enviado');
+    cur = 'proc'; step('proc','on'); f = await waitActive(f, c.key, signal); step('proc','ok','pronto');
+    if (tFile) { ctx.thumb = await fileB64(tFile); ctx.thumbType = tFile.type || 'image/jpeg'; }
+    cur = 'julgar'; const {data, model} = await judge(f, ctx, c.key, signal); step('julgar','ok', model);
+    cur = 'laudo'; step('laudo','on');
+    const laudo = buildLaudo(data, ctx, model, c.min);
+    const all = store.get('laudos', []); all.unshift(laudo);
+    if (!store.set('laudos', all.slice(0, 40))) toast('Laudo pronto, mas o navegador não deixou guardar');
+    step('laudo','ok');
+    curVideoUrl = vUrl; curVideoName = vFile.name;
+    renderLaudo(laudo); show('laudo');
+  } catch(e){
+    const msg = e.message === 'cancelado' || e.name === 'AbortError' ? 'Cancelado por você' : e.message;
+    step(cur,'err', msg); toast(msg);
+    $('cancelBtn').textContent = 'Voltar'; $('cancelBtn').onclick = () => { $('cancelBtn').textContent = 'Cancelar'; $('cancelBtn').onclick = null; show('novo'); };
+  } finally { busy = false; }
+}
+
+function buildLaudo(d, ctx, model, min){
+  const notas = {}; CRIT.forEach(c => { const v = Number(d.notas?.[c.k]); notas[c.k] = isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : 0; });
+  const probs = Array.isArray(d.problemas) ? d.problemas.slice(0,12) : [];
+  const m = ctx.m;
+  if (m.lufs != null && (m.lufs < -20 || m.lufs > -9)) probs.push({t:'0:00', criterio:'som', gravidade: m.lufs < -24 ? 'alta':'media', problema:`Volume integrado de ${m.lufs.toFixed(1)} LUFS (medido por código).`, correcao: m.lufs < -20 ? 'Subir o volume geral para perto de -14 LUFS.' : 'Baixar o volume geral para perto de -14 LUFS e evitar distorção.'});
+  if (m.blackSec >= 3) probs.push({t:'0:00', criterio:'imagem', gravidade:'media', problema:`${m.blackSec} segundos de tela preta somados no vídeo (medido por código).`, correcao:'Conferir se a tela preta é proposital; se não, cobrir com imagem.'});
+  const score = Math.round(CRIT.reduce((a,c) => a + notas[c.k]*c.w, 0) / 100);
+  return { id: Date.now().toString(36), quando: new Date().toISOString(), titulo: ctx.title, canal: ctx.canal, nicho: ctx.nicho, lang: ctx.lang, modelo: model, min, score, aprovado: score >= min, notas, porque: d.porque || {}, resumo: d.resumo || '', problemas: probs, bons: d.pontos_fortes || [], sintetico: d.aviso_sintetico || null, titulos: (d.titulos||[]).slice(0,3), descricao: d.descricao || '', tags: (d.tags||[]).slice(0,15), capitulos: d.capitulos || [], thumb: d.thumb || null, thumbImg: null, med: m, video: vFile ? vFile.name : '' };
+}
+
+let curVideoUrl = null, curVideoName = null, curLaudo = null;
+function renderLaudo(L){
+  curLaudo = L;
+  $('lScore').textContent = L.score; $('ringLbl').setAttribute('aria-label', `Nota ${L.score} de 100`);
+  const arc = $('arc'); arc.style.stroke = L.aprovado ? '#ece6f3' : '#ff2a3d'; arc.style.strokeDashoffset = 326.7;
+  requestAnimationFrame(() => requestAnimationFrame(() => { arc.style.strokeDashoffset = (326.7*(1-L.score/100)).toFixed(1); }));
+  $('lVerd').innerHTML = L.aprovado ? `<span class="vtag ok">✓ Aprovado</span>` : `<span class="vtag no">Corrigir antes</span>`;
+  $('lTitle').textContent = L.titulo;
+  $('lSum').textContent = L.resumo;
+  const dt = new Date(L.quando);
+  $('lMeta').textContent = [L.canal, dt.toLocaleDateString('pt-BR') + ' ' + dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), 'nota mínima ' + L.min, L.modelo].filter(Boolean).join(' · ');
+  const m = L.med || {};
+  const chips = [[mmss(m.dur||0)+' de vídeo'], [`${m.w}×${m.h}`, m.h && m.h < 720], [`${(m.cutsMin||0).toFixed(1)} trocas de imagem/min`], m.lufs != null ? [`volume ${m.lufs.toFixed(1)} LUFS`, m.lufs < -20 || m.lufs > -9] : [m.audioErr || 'som não medido', true], m.silences != null ? [`${m.silences} silêncios longos`, m.silences > 5] : null, L.sintetico && L.sintetico.precisa ? ['marcar como conteúdo sintético', true] : null].filter(Boolean);
+  $('lChips').innerHTML = chips.map(([t,b]) => `<span class="chip ${b?'bad':''}">${esc(t)}</span>`).join('');
+  const hasVid = curVideoUrl && curVideoName === L.video;
+  $('lVideo').hidden = !hasVid; $('lNoVid').hidden = !!hasVid; if (hasVid && $('lVideo').src !== curVideoUrl) $('lVideo').src = curVideoUrl;
+  $('lCrit').innerHTML = '<h3>Nota por critério</h3>' + CRIT.map(c => { const v = L.notas[c.k]; return `<div class="cr ${v<50?'bad':v<70?'low':''}"><span>${esc(c.n)}</span><span class="vl">${v} <small>peso ${c.w}</small></span><div class="bar"><i style="width:${v}%"></i></div><span class="why">${esc(L.porque[c.k] || c.d)}</span></div>`; }).join('');
+  const nome = Object.fromEntries(CRIT.map(c => [c.k, c.n]));
+  const ord = {alta:0, media:1, baixa:2};
+  const pr = [...L.problemas].sort((a,b) => (ord[a.gravidade]??1) - (ord[b.gravidade]??1));
+  $('lProbs').innerHTML = pr.length ? pr.map(p => `<div class="pb ${esc(p.gravidade)}"><button class="t" type="button" data-t="${esc(p.t)}" aria-label="Ir para ${esc(p.t)}">${esc(p.t)}</button><div><b>${esc(p.problema)}</b><span class="lv">${esc(nome[p.criterio] || p.criterio || '')} · ${esc(p.gravidade||'')}</span></div><div class="fix">${esc(p.correcao)}</div></div>`).join('') : '<p class="muted">Nenhum problema importante encontrado.</p>';
+  $('lGood').innerHTML = (L.bons||[]).map(b => `<li>${esc(b)}</li>`).join('') || '<li class="muted" style="list-style:none">—</li>';
+  // embalagem
+  const tl = t => `<span class="len">${[...t].length} caracteres</span>`;
+  $('eTitles').innerHTML = `<div class="tt orig"><span class="tx">${esc(L.titulo)}</span><button class="btn sm cp" type="button" data-cp="${esc(L.titulo)}">Copiar</button><span class="why">Título da modelagem · ${tl(L.titulo)}</span></div>` + L.titulos.map(t => `<div class="tt"><span class="tx">${esc(t.titulo)}</span><button class="btn sm cp" type="button" data-cp="${esc(t.titulo)}">Copiar</button><span class="why">${esc(t.porque)} · ${tl(t.titulo||'')}</span></div>`).join('');
+  $('eDesc').value = L.descricao;
+  $('eTags').innerHTML = L.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('') || '<span class="muted">—</span>';
+  const thumbSrc = tUrl && curVideoName === L.video ? tUrl : null;
+  $('eThumbCard').hidden = !thumbSrc && !L.thumb;
+  $('eThumb').innerHTML = (thumbSrc ? ['#0f0f0f','#ffffff'].map(bg => `<div class="thbg" style="background:${bg};color:${bg==='#ffffff'?'#0f0f0f':'#f1f1f1'};margin-bottom:10px">${[[360,'Página inicial'],[168,'Celular'],[120,'Sugestões']].map(([w,n]) => `<figure><img src="${thumbSrc}" width="${w}" height="${Math.round(w*9/16)}" alt="Thumbnail em ${w} px"><figcaption style="color:inherit;opacity:.7">${n} · ${w} px</figcaption></figure>`).join('')}</div>`).join('') : '') + (L.thumb ? `<p><b style="font-weight:500">Nota da thumb: ${esc(L.thumb.nota)}</b> · <span class="muted">${esc(L.thumb.comentario)}</span></p>` : '');
+  setLt('ver');
+}
+$('lProbs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; const s = toSec(b.dataset.t); const v = $('lVideo'); if (s == null || v.hidden) { toast('Abra o vídeo de novo para ir até ' + b.dataset.t); return; } v.currentTime = s; v.play().catch(()=>{}); v.scrollIntoView({behavior:'smooth', block:'center'}); });
+$('eTitles').addEventListener('click', e => { const b = e.target.closest('[data-cp]'); if (b) copy(b.dataset.cp, 'Título copiado'); });
+$('cpDesc').addEventListener('click', () => copy($('eDesc').value, 'Descrição copiada'));
+$('eDesc').addEventListener('change', () => { if (!curLaudo) return; curLaudo.descricao = $('eDesc').value; const all = store.get('laudos', []); const i = all.findIndex(x => x.id === curLaudo.id); if (i >= 0) { all[i].descricao = curLaudo.descricao; store.set('laudos', all); } });
+$('cpTags').addEventListener('click', () => curLaudo && copy(curLaudo.tags.join(', '), 'Tags copiadas'));
+const setLt = k => { ['ver','emb'].forEach(x => { const on = x === k; $('lt-'+x).setAttribute('aria-selected', on); $('lt-'+x).setAttribute('aria-current', on ? 'page' : 'false'); $('lp-'+x).hidden = !on; }); };
+document.querySelectorAll('[data-lt]').forEach(b => b.addEventListener('click', () => setLt(b.dataset.lt)));
+$('againBtn').addEventListener('click', () => show('novo'));
+$('cpLaudo').addEventListener('click', () => { const L = curLaudo; if (!L) return; const nome = Object.fromEntries(CRIT.map(c => [c.k, c.n])); copy(`MINOS · laudo de "${L.titulo}"\nNota ${L.score}/100 · ${L.aprovado?'Aprovado':'Corrigir antes'} (mínima ${L.min})\n${L.resumo}\n\n` + CRIT.map(c => `${c.n}: ${L.notas[c.k]} — ${L.porque[c.k]||''}`).join('\n') + '\n\nCorrigir:\n' + L.problemas.map(p => `${p.t} [${nome[p.criterio]||p.criterio}, ${p.gravidade}] ${p.problema} → ${p.correcao}`).join('\n'), 'Laudo copiado'); });
+$('delLaudo').addEventListener('click', () => { if (!curLaudo) return; if ($('delLaudo').dataset.sure !== '1') { $('delLaudo').dataset.sure = '1'; $('delLaudo').textContent = 'Toque de novo para apagar'; setTimeout(() => { $('delLaudo').dataset.sure = ''; $('delLaudo').textContent = 'Apagar este laudo'; }, 3000); return; } store.set('laudos', store.get('laudos', []).filter(x => x.id !== curLaudo.id)); $('delLaudo').dataset.sure = ''; $('delLaudo').textContent = 'Apagar este laudo'; toast('Laudo apagado'); show('hist'); });
+
+function renderHist(){
+  const all = store.get('laudos', []);
+  $('histList').innerHTML = all.length ? all.map(L => `<button class="hi" type="button" data-id="${esc(L.id)}"><span class="sc ${L.aprovado?'ok':'no'}">${esc(L.score)}</span><span><b style="font-weight:500">${esc(L.titulo)}</b><br><small>${esc([L.canal, new Date(L.quando).toLocaleDateString('pt-BR'), L.aprovado?'Aprovado':'Corrigir antes'].filter(Boolean).join(' · '))}</small></span><span class="muted" aria-hidden="true">›</span></button>`).join('') : '<div class="panel empty">Nenhum laudo ainda. Os vídeos julgados aparecem aqui.</div>';
+}
+$('histList').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; const L = store.get('laudos', []).find(x => x.id === b.dataset.id); if (L) { renderLaudo(L); show('laudo'); } });
+window.addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
+
+fillCanais(); refreshForm();
+if (!cfg().key) setTimeout(openCfg, 300);
+}
+</script>
+</body>
+</html>
