@@ -393,12 +393,12 @@ const cfg = () => ({ key: store.get('key',''), model: store.get('model','auto'),
 /* navegação */
 const views = ['home','painel','novo','prog','laudo'];
 let DEMO = false;
-const show = v => { views.forEach(x => $('v-'+x).hidden = x !== v); $('tabNovo').setAttribute('aria-current', v==='novo'?'page':'false'); $('tabPainel').hidden = v==='painel' || v==='home' || isEmpty(); if (v==='painel') renderPainel(); if (v==='novo') fillCanais(); window.scrollTo({top:0}); };
+const show = v => { views.forEach(x => $('v-'+x).hidden = x !== v); $('tabNovo').setAttribute('aria-current', v==='novo'?'page':'false'); $('tabPainel').hidden = v==='painel' || isEmpty(); if (v==='home') $('hDemo').textContent = isEmpty() ? 'Ver com exemplos' : 'Ir para o painel'; if (v==='painel') renderPainel(); if (v==='novo') fillCanais(); window.scrollTo({top:0}); };
 const isEmpty = () => !getCanais().length && !getLaudos().length;
 const goHome = () => show(isEmpty() ? 'home' : 'painel');
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
 $('tabPainel').addEventListener('click', () => { if (!busy) goHome(); });
-$('home').addEventListener('click', e => { e.preventDefault(); if (!busy) goHome(); });
+$('home').addEventListener('click', e => { e.preventDefault(); if (!busy) show('home'); });
 
 /* configuração */
 const dlg = $('cfg');
@@ -901,7 +901,7 @@ $('hVideo').addEventListener('change', e => { const f = e.target.files[0]; if (f
 wireDrop($('hDrop'), f => { setVideo(f); show('novo'); });
 $('hConnect').addEventListener('click', () => connect());
 const setDemo = on => { DEMO = on; $('demoBar').hidden = !on; selCanal = on ? DEMO_C[1].id : 'todos'; goHome(); };
-$('hDemo').addEventListener('click', () => setDemo(true));
+$('hDemo').addEventListener('click', () => isEmpty() ? setDemo(true) : goHome());
 $('demoOff').addEventListener('click', () => setDemo(false));
 $('tabNovo').addEventListener('click', () => { if (DEMO) { DEMO = false; $('demoBar').hidden = true; selCanal = 'todos'; } });
 
