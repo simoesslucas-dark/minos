@@ -28,6 +28,7 @@ p{margin:0}
 a{color:#ff8a95}
 .muted{color:var(--muted)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+@media(min-width:1500px){.wrap{max-width:1380px}body{font-size:17px}}
 header.top{position:sticky;top:0;z-index:5;background:rgba(7,6,11,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:var(--title);font-weight:500;font-size:22px;letter-spacing:-.03em}
@@ -68,7 +69,26 @@ label.f{display:grid;gap:6px;font-size:14px;color:var(--muted)}
 .warn{padding:12px 16px;border-radius:12px;border:1px solid rgba(232,179,106,.4);background:rgba(232,179,106,.08);color:#f3d3a3;font-size:15px}
 
 /* progresso */
-.prog{padding:22px;display:grid;gap:12px;max-width:720px}
+.prog{padding:26px 28px;display:grid;gap:18px}
+.progv{min-height:calc(100vh - 170px);display:grid;align-items:center}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.pgL{display:grid;gap:14px;justify-items:start}
+.pgSym svg{width:clamp(64px,7vw,96px);height:auto}
+.pdot{animation:pdot 1.6s ease-in-out infinite;transform-origin:50px 38px}
+@keyframes pdot{50%{transform:scale(1.35);opacity:.65}}
+.kick{margin:0;color:var(--muted);font-size:clamp(16px,1.4vw,19px)}
+#progTitle{font-size:clamp(28px,3.4vw,46px)}
+#pgVid{width:100%;aspect-ratio:16/9;border-radius:16px;background:#000;object-fit:cover;border:1px solid var(--line);margin-top:8px}
+.pgR{display:grid;gap:16px}
+.pgTot{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.pgTot b{font-family:var(--title);font-weight:500;font-size:clamp(44px,5vw,68px);line-height:1;font-variant-numeric:tabular-nums}
+.pgTot span{font-size:clamp(16px,1.4vw,19px);font-variant-numeric:tabular-nums}
+.bar.big{height:12px;margin:0}
+.progv .st{font-size:clamp(16px,1.35vw,19px);grid-template-columns:32px minmax(0,1fr) auto;gap:12px}
+.progv .st i{width:26px;height:26px}
+.progv .st small{font-size:clamp(14px,1.1vw,16px)}
+.pgTip{margin:0;font-size:15px;min-height:3em}
+@media(max-width:860px){.pg{grid-template-columns:1fr}.progv{min-height:0}}
 .st{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;color:var(--muted)}
 .st i{width:22px;height:22px;border-radius:50%;border:2px solid rgba(236,230,243,.2);display:grid;place-items:center;font-style:normal;font-size:12px}
 .st.on{color:var(--ink)}.st.on i{border-color:var(--red);border-top-color:transparent;animation:spin 1s linear infinite}
@@ -282,10 +302,22 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
   <div class="go"><button class="btn pri" type="button" id="goBtn" disabled>Julgar o vídeo</button><span class="muted" id="goHint">Escolha o vídeo e escreva o título da modelagem.</span></div>
 </section>
 
-<section class="view" id="v-prog" hidden>
-  <h2 style="margin-bottom:14px" id="progTitle">Julgando o vídeo</h2>
-  <div class="panel prog" id="steps"></div>
-  <div class="go"><button class="btn" type="button" id="cancelBtn">Cancelar</button></div>
+<section class="view progv" id="v-prog" hidden>
+  <div class="pg">
+    <div class="pgL">
+      <div class="pgSym"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 74C9 52 6 30 1 6C14 22 26 44 31 60H69C74 44 86 22 99 6C94 30 91 52 92 74Z" fill="#ece6f3"/><rect x="4" y="80" width="92" height="12" rx="2" fill="#ece6f3"/><circle class="pdot" cx="50" cy="38" r="9" fill="#ff2a3d"/></svg></div>
+      <p class="kick">O Minos está julgando</p>
+      <h1 id="progTitle">o vídeo</h1>
+      <video id="pgVid" muted playsinline loop aria-hidden="true"></video>
+    </div>
+    <div class="pgR">
+      <div class="pgTot"><b id="pgPct">0%</b><span><span class="muted">tempo</span> <span id="pgTime">0:00</span></span></div>
+      <div class="bar big" role="progressbar" aria-label="Progresso do julgamento" aria-valuemin="0" aria-valuemax="100" id="pgBarW"><i id="pgBar"></i></div>
+      <div class="panel prog" id="steps"></div>
+      <p class="muted pgTip" id="pgTip"></p>
+      <div class="go"><button class="btn" type="button" id="cancelBtn">Cancelar</button></div>
+    </div>
+  </div>
 </section>
 
 <section class="view" id="v-laudo" hidden>
@@ -627,7 +659,31 @@ $('pubGo').addEventListener('click', async () => {
 /* passos */
 const STEPS = [['medir','Medindo o vídeo no seu computador'],['enviar','Enviando o vídeo para o Gemini'],['proc','O Gemini está preparando o vídeo'],['julgar','O Minos está assistindo e julgando'],['laudo','Escrevendo o laudo']];
 const drawSteps = () => { $('steps').innerHTML = STEPS.map(([k,t]) => `<div class="st" id="st-${k}"><i aria-hidden="true"></i><span>${esc(t)}</span><small id="sx-${k}"></small></div>`).join(''); };
-const step = (k, state, extra) => { const el = $('st-'+k); if (!el) return; el.className = 'st ' + (state||''); const i = el.querySelector('i'); i.textContent = state==='ok' ? '✓' : state==='err' ? '!' : ''; if (extra != null) $('sx-'+k).textContent = extra; };
+const ST = {}; const W8 = {medir:15, enviar:35, proc:8, julgar:37, laudo:5};
+const step = (k, state, extra) => { ST[k] = {state, extra: extra != null ? String(extra) : (ST[k]?.extra || ''), t0: state==='on' && ST[k]?.state!=='on' ? Date.now() : ST[k]?.t0}; const el = $('st-'+k); if (!el) return; el.className = 'st ' + (state||''); const i = el.querySelector('i'); i.textContent = state==='ok' ? '✓' : state==='err' ? '!' : ''; if (extra != null) $('sx-'+k).textContent = extra; };
+
+const TIPS = ['O Gemini assiste ao vídeo inteiro, com som, antes de dar a nota.','Vídeos longos levam alguns minutos: pode deixar esta aba aberta e fazer outra coisa no computador.','No fim você recebe a nota, os problemas com o minuto exato, títulos, descrição e tags.','O envio depende da sua internet; o julgamento costuma levar de 1 a 3 minutos.','O vídeo vai só para o Gemini, com a sua chave. Nada fica guardado em servidor nosso.'];
+let pgTimer = null;
+function pgTick(t0){
+  let tot = 0;
+  for (const [k,w] of Object.entries(W8)) {
+    const s = ST[k]; if (!s) continue;
+    if (s.state === 'ok') { tot += w; continue; }
+    if (s.state !== 'on') continue;
+    const m = /(\d+)%/.exec(s.extra || ''); const dt = (Date.now() - (s.t0 || Date.now())) / 1000;
+    const fr = m ? +m[1]/100 : k === 'julgar' ? 1 - Math.exp(-dt/80) : k === 'proc' ? Math.min(.9, dt/40) : k === 'laudo' ? .5 : 0;
+    tot += w * Math.min(.98, fr);
+  }
+  const pct = Math.round(tot); $('pgPct').textContent = pct + '%'; $('pgBar').style.width = pct + '%'; $('pgBarW').setAttribute('aria-valuenow', pct);
+  const s = Math.floor((Date.now() - t0)/1000); $('pgTime').textContent = mmss(s);
+  if (s % 9 === 0) $('pgTip').textContent = TIPS[(s/9) % TIPS.length];
+}
+function pgStart(){
+  Object.keys(ST).forEach(k => delete ST[k]); const t0 = Date.now(); clearInterval(pgTimer);
+  $('pgTip').textContent = TIPS[0]; pgTick(t0); pgTimer = setInterval(() => pgTick(t0), 1000);
+  const v = $('pgVid'); v.src = vUrl || ''; v.hidden = !vUrl; v.onloadedmetadata = () => { try { v.currentTime = v.duration/3; } catch(e){} v.play().catch(()=>{}); };
+}
+const pgStop = () => { clearInterval(pgTimer); pgTimer = null; const v = $('pgVid'); v.pause(); };
 
 /* medições locais */
 async function measure(file, signal){
@@ -798,7 +854,7 @@ async function run(){
   busy = true; abort = new AbortController(); const signal = abort.signal;
   const ctx = { title: $('fTitle').value.trim(), canal: $('fCanal').value.trim(), nicho: $('fNicho').value.trim(), lang: $('fLang').value, cred: $('fCred').value.trim() };
   if (ctx.canal) { const c = canalByName(ctx.canal) || upsertCanal({id: slug(ctx.canal), nome: ctx.canal, conectado: false}); ctx.canalId = c.id; selCanal = c.id; }
-  drawSteps(); show('prog'); $('progTitle').textContent = 'Julgando: ' + ctx.title;
+  drawSteps(); show('prog'); $('progTitle').textContent = ctx.title; pgStart();
   let cur = 'medir';
   try {
     step('medir','on'); step('enviar','on','começando');
@@ -820,7 +876,7 @@ async function run(){
     const msg = e.message === 'cancelado' || e.name === 'AbortError' ? 'Cancelado por você' : e.message;
     step(cur,'err', msg); toast(msg);
     $('cancelBtn').textContent = 'Voltar'; $('cancelBtn').onclick = () => { $('cancelBtn').textContent = 'Cancelar'; $('cancelBtn').onclick = null; show('novo'); };
-  } finally { busy = false; }
+  } finally { busy = false; pgStop(); }
 }
 
 function buildLaudo(d, ctx, model, min){
