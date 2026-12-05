@@ -178,7 +178,23 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .home{min-height:calc(100vh - 180px);display:grid;place-items:center;text-align:center;padding:20px 0}
 .home .in{display:grid;gap:20px;justify-items:center;width:min(780px,100%)}
 .biglogo{display:flex;align-items:center;gap:16px;font-family:var(--title);font-weight:500;font-size:clamp(50px,9vw,96px);letter-spacing:-.04em;line-height:1}
-.biglogo svg{width:1.15em;height:1.15em}
+.biglogo svg{width:1.15em;height:1.5em;margin-top:-.35em}
+.biglogo.anim .bl-base{transform-box:fill-box;transform-origin:center;animation:blBase .5s cubic-bezier(.2,.8,.2,1) both}
+.biglogo.anim .bl-horn{transform-box:fill-box;transform-origin:50% 100%;animation:blHorn .7s cubic-bezier(.2,.9,.25,1.15) .25s both}
+.biglogo.anim .bl-dotg{animation:blDrop .55s cubic-bezier(.5,0,.75,0) .85s both}
+.biglogo.anim .bl-dot{transform-box:fill-box;transform-origin:center;animation:blSquash .35s ease-out 1.4s both,blBreath 3.2s ease-in-out 2.4s infinite}
+.biglogo.anim .bl-ring{transform-box:fill-box;transform-origin:center;opacity:0;animation:blRing .9s ease-out 1.4s both,blRing 1.4s ease-out 5s infinite}
+.biglogo.anim .bl-word{display:inline-block;animation:blWord .7s cubic-bezier(.2,.8,.2,1) .45s both}
+.biglogo:hover .bl-dot{animation:blBeat .5s ease-in-out infinite}
+@keyframes blBase{from{transform:scaleX(0);opacity:0}}
+@keyframes blHorn{from{transform:scaleY(0);opacity:0}}
+@keyframes blDrop{from{transform:translateY(-60px);opacity:0}60%{opacity:1}to{transform:none}}
+@keyframes blSquash{0%{transform:scale(1.35,.7)}60%{transform:scale(.9,1.12)}to{transform:none}}
+@keyframes blRing{0%{opacity:0;transform:scale(1)}2%{opacity:.85}to{opacity:0;transform:scale(3.2)}}
+@keyframes blBreath{0%,100%{transform:scale(1);filter:none}50%{transform:scale(1.14);filter:drop-shadow(0 0 4px rgba(255,42,61,.8))}}
+@keyframes blBeat{50%{transform:scale(1.3)}}
+@keyframes blWord{from{opacity:0;transform:translateX(-18px);filter:blur(6px)}}
+@media(prefers-reduced-motion:reduce){.biglogo.anim *{animation:none!important}}
 .home .frase{font-size:clamp(18px,2vw,22px);color:var(--muted)}
 .home .drop{width:100%;min-height:210px}
 .home .drop b{font-size:clamp(19px,2vw,22px)}
@@ -261,7 +277,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
 
 <section class="view home" id="v-home" hidden>
   <div class="in">
-    <div class="biglogo"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 74C9 52 6 30 1 6C14 22 26 44 31 60H69C74 44 86 22 99 6C94 30 91 52 92 74Z" fill="#ece6f3"/><rect x="4" y="80" width="92" height="12" rx="2" fill="#ece6f3"/><circle cx="50" cy="38" r="9" fill="#ff2a3d"/></svg>minos</div>
+    <div class="biglogo anim" id="bigLogo" role="img" aria-label="minos"><svg viewBox="0 -30 100 130" aria-hidden="true" overflow="visible"><circle class="bl-ring" cx="50" cy="38" r="9" fill="none" stroke="#ff2a3d" stroke-width="2.5"/><path class="bl-horn" d="M8 74C9 52 6 30 1 6C14 22 26 44 31 60H69C74 44 86 22 99 6C94 30 91 52 92 74Z" fill="#ece6f3"/><rect class="bl-base" x="4" y="80" width="92" height="12" rx="2" fill="#ece6f3"/><g class="bl-dotg"><circle class="bl-dot" cx="50" cy="38" r="9" fill="#ff2a3d"/></g></svg><span class="bl-word">minos</span></div>
     <p class="frase">Seu vídeo passa pelo juiz?</p>
     <label class="drop" id="hDrop"><input type="file" accept="video/*" id="hVideo" aria-label="Escolher o vídeo para julgar"><div><b>Arraste o vídeo aqui</b><p class="muted">O Minos dá a nota, aponta o que corrigir e prepara título, descrição e tags.</p></div></label>
     <div class="acts"><button class="btn" type="button" id="hConnect">Conectar canal do YouTube</button><button class="btn" type="button" id="hDemo">Ver com exemplos</button></div>
@@ -425,7 +441,7 @@ const cfg = () => ({ key: store.get('key',''), model: store.get('model','auto'),
 /* navegação */
 const views = ['home','painel','novo','prog','laudo'];
 let DEMO = false;
-const show = v => { views.forEach(x => $('v-'+x).hidden = x !== v); $('tabNovo').setAttribute('aria-current', v==='novo'?'page':'false'); $('tabPainel').hidden = v==='painel' || isEmpty(); if (v==='home') $('hDemo').textContent = isEmpty() ? 'Ver com exemplos' : 'Ir para o painel'; if (v==='painel') renderPainel(); if (v==='novo') fillCanais(); window.scrollTo({top:0}); };
+const show = v => { views.forEach(x => $('v-'+x).hidden = x !== v); $('tabNovo').setAttribute('aria-current', v==='novo'?'page':'false'); $('tabPainel').hidden = v==='painel' || isEmpty(); if (v==='home') { const bl = $('bigLogo'); bl.classList.remove('anim'); void bl.offsetWidth; bl.classList.add('anim'); } if (v==='home') $('hDemo').textContent = isEmpty() ? 'Ver com exemplos' : 'Ir para o painel'; if (v==='painel') renderPainel(); if (v==='novo') fillCanais(); window.scrollTo({top:0}); };
 const isEmpty = () => !getCanais().length && !getLaudos().length;
 const goHome = () => show(isEmpty() ? 'home' : 'painel');
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
