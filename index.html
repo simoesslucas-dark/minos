@@ -151,6 +151,52 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .dlg .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:500;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px)}
 .toast.on{opacity:1}
+
+/* início (A) */
+.home{min-height:calc(100vh - 180px);display:grid;place-items:center;text-align:center;padding:20px 0}
+.home .in{display:grid;gap:18px;justify-items:center;width:min(720px,100%)}
+.biglogo{display:flex;align-items:center;gap:16px;font-family:var(--title);font-weight:500;font-size:clamp(48px,9vw,84px);letter-spacing:-.04em;line-height:1}
+.biglogo svg{width:1.15em;height:1.15em}
+.home .frase{font-size:19px;color:var(--muted)}
+.home .drop{width:100%;min-height:190px}
+.home .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.recent{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;width:100%}
+/* painel (B) */
+.pn{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px}
+.side{position:sticky;top:84px;align-self:start;display:grid;gap:4px}
+.side .lbl{font-size:13px;color:var(--muted);padding:6px 10px}
+.chn{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 10px;border-radius:12px;border:1px solid transparent;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:48px;width:100%}
+.chn:hover,.chn:focus-visible{border-color:var(--line);outline:none}
+.chn[aria-current=true]{background:var(--panel2);border-color:var(--line)}
+.chn .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.chn .avg{font-family:var(--title);font-weight:500;font-size:14px;font-variant-numeric:tabular-nums}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;overflow:hidden;flex:none;color:#07060b}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.big{width:64px;height:64px;font-size:24px}
+.ok-t{color:#9be7b5}.no-t{color:#ffb3ba}
+.chh{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.chh .tx{margin-right:auto}
+.chh .meta{color:var(--muted);font-size:14px;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.sbox{padding:14px 16px}
+.sbox .k{font-size:13px;color:var(--muted)}
+.sbox .v{font-family:var(--title);font-weight:500;font-size:26px;margin-top:4px;font-variant-numeric:tabular-nums}
+.sbox .v small{font-size:13px;color:var(--muted);font-family:var(--sans)}
+.mdrop{min-height:92px;margin-bottom:16px}
+.lrs{display:grid;gap:8px}
+.lr{display:grid;grid-template-columns:112px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:10px;text-align:left;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:14px;cursor:pointer;width:100%}
+.lr:hover,.lr:focus-visible{border-color:rgba(255,42,61,.6);outline:none}
+.lr .cv{width:112px;aspect-ratio:16/9;border-radius:8px;background:linear-gradient(135deg,#2a2236,#16111f);object-fit:cover;display:block}
+.lr .tt2{font-weight:500}
+.lr small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.lr .sc2{font-family:var(--title);font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
+.pill{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.pill.ok{color:#9be7b5;border-color:rgba(95,211,138,.4)}.pill.no{color:#ffb3ba;border-color:rgba(255,42,61,.45)}
+.demo{background:var(--red-soft);border-bottom:1px solid rgba(255,42,61,.35);font-size:14px}
+.demo .wrap{display:flex;gap:12px;align-items:center;min-height:44px;flex-wrap:wrap}
+@media(max-width:860px){.pn{grid-template-columns:1fr}.side{position:static;display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}.side .lbl{display:none}.chn{width:auto;flex:none;grid-template-columns:32px auto auto}.av{width:32px;height:32px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.lr{grid-template-columns:80px minmax(0,1fr) auto}.lr .cv{width:80px}.lr .pill{display:none}}
+
 footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30px}
 
 @media(max-width:860px){.form,.lhead,.grid2{grid-template-columns:1fr}.intro{grid-template-columns:1fr}}
@@ -165,15 +211,33 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
     minos <span class="sig">da Umbra.</span>
   </a>
   <nav class="tabs" aria-label="Seções">
-    <button class="btn sm" type="button" data-go="novo" id="tabNovo" aria-current="page">Julgar vídeo</button>
-    <button class="btn sm" type="button" data-go="hist" id="tabHist">Laudos</button>
+    <button class="btn sm" type="button" id="tabPainel" hidden>Painel</button>
+    <button class="btn sm" type="button" data-go="novo" id="tabNovo">+ Julgar vídeo</button>
     <button class="btn sm" type="button" id="cfgBtn">Ajustes</button>
   </nav>
 </div></header>
+<div class="demo" id="demoBar" hidden><div class="wrap"><span>Você está vendo <b>exemplos</b>: canais, notas e laudos de mentira, só para navegar.</span><button class="btn sm" type="button" id="demoOff">Sair dos exemplos</button></div></div>
 
 <main class="wrap">
 
-<section class="view" id="v-novo">
+<section class="view home" id="v-home" hidden>
+  <div class="in">
+    <div class="biglogo"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 74C9 52 6 30 1 6C14 22 26 44 31 60H69C74 44 86 22 99 6C94 30 91 52 92 74Z" fill="#ece6f3"/><rect x="4" y="80" width="92" height="12" rx="2" fill="#ece6f3"/><circle cx="50" cy="38" r="9" fill="#ff2a3d"/></svg>minos</div>
+    <p class="frase">Seu vídeo passa pelo juiz?</p>
+    <label class="drop" id="hDrop"><input type="file" accept="video/*" id="hVideo" aria-label="Escolher o vídeo para julgar"><div><b>Arraste o vídeo aqui</b><p class="muted">O Minos dá a nota, aponta o que corrigir e prepara título, descrição e tags.</p></div></label>
+    <div class="acts"><button class="btn" type="button" id="hConnect">Conectar canal do YouTube</button><button class="btn" type="button" id="hDemo">Ver com exemplos</button></div>
+    <p class="muted" style="font-size:13px">da Umbra.</p>
+  </div>
+</section>
+
+<section class="view" id="v-painel" hidden>
+  <div class="pn">
+    <nav class="side" id="side" aria-label="Canais"></nav>
+    <div id="pMain"></div>
+  </div>
+</section>
+
+<section class="view" id="v-novo" hidden>
   <div class="intro">
     <div><h1>Seu vídeo passa pelo juiz?</h1><p>O Minos assiste ao vídeo pronto, dá uma nota de 0 a 100, aponta o que corrigir com o tempo exato e prepara título, descrição e tags.</p></div>
   </div>
@@ -230,13 +294,10 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
     <div class="panel card"><div class="hd"><h3>Tags</h3><button class="btn sm" type="button" id="cpTags">Copiar tags</button></div><div class="tags" id="eTags"></div></div>
     <div class="panel card" id="eThumbCard"><div class="hd"><h3>Thumbnail no tamanho real</h3></div><div id="eThumb"></div></div>
   </div>
-  <div class="go"><button class="btn pri" type="button" id="againBtn">Julgar outro vídeo</button><button class="btn" type="button" id="cpLaudo">Copiar laudo</button><button class="btn" type="button" id="delLaudo">Apagar este laudo</button></div>
+  <div class="go"><button class="btn pri" type="button" id="againBtn">Voltar ao painel</button><button class="btn" type="button" id="cpLaudo">Copiar laudo</button><button class="btn" type="button" id="delLaudo">Apagar este laudo</button></div>
 </section>
 
-<section class="view" id="v-hist" hidden>
-  <h1 style="margin-bottom:18px">Laudos</h1>
-  <div class="hist" id="histList"></div>
-</section>
+
 
 </main>
 <footer>Minos · da Umbra. · o vídeo é enviado só para o Gemini, com a sua chave; nada fica em servidor nosso.</footer>
@@ -280,10 +341,14 @@ const CRIT = [
 const cfg = () => ({ key: store.get('key',''), model: store.get('model','auto'), min: store.get('min',70) });
 
 /* navegação */
-const views = ['novo','prog','laudo','hist'];
-const show = v => { views.forEach(x => $('v-'+x).hidden = x !== v); $('tabNovo').setAttribute('aria-current', v==='novo'?'page':'false'); $('tabHist').setAttribute('aria-current', v==='hist'?'page':'false'); if (v==='hist') renderHist(); window.scrollTo({top:0}); };
+const views = ['home','painel','novo','prog','laudo'];
+let DEMO = false;
+const show = v => { views.forEach(x => $('v-'+x).hidden = x !== v); $('tabNovo').setAttribute('aria-current', v==='novo'?'page':'false'); $('tabPainel').hidden = v==='painel' || v==='home' || isEmpty(); if (v==='painel') renderPainel(); if (v==='novo') fillCanais(); window.scrollTo({top:0}); };
+const isEmpty = () => !getCanais().length && !getLaudos().length;
+const goHome = () => show(isEmpty() ? 'home' : 'painel');
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
-$('home').addEventListener('click', e => { e.preventDefault(); if (!busy) show('novo'); });
+$('tabPainel').addEventListener('click', () => { if (!busy) goHome(); });
+$('home').addEventListener('click', e => { e.preventDefault(); if (!busy) goHome(); });
 
 /* configuração */
 const dlg = $('cfg');
@@ -349,8 +414,75 @@ const drop = $('drop');
 drop.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) setVideo(f); });
 $('fThumb').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; tFile = f; if (tUrl) URL.revokeObjectURL(tUrl); tUrl = URL.createObjectURL(f); $('thPrev').src = tUrl; $('thPrev').hidden = false; });
 ['fTitle'].forEach(id => $(id).addEventListener('input', refreshForm));
-const canais = () => store.get('canais', []);
-const fillCanais = () => { $('canais').innerHTML = canais().map(c => `<option value="${esc(c)}">`).join(''); };
+/* canais e laudos */
+const slug = s => 'c-' + String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const migr = () => { const c = store.get('canais', []); if (c.length && typeof c[0] === 'string') store.set('canais', c.map(n => ({id:slug(n), nome:n, conectado:false}))); };
+migr();
+const getCanais = () => DEMO ? DEMO_C : store.get('canais', []);
+const getLaudos = () => DEMO ? DEMO_L : store.get('laudos', []);
+const saveCanais = c => store.set('canais', c);
+const upsertCanal = ch => { const all = store.get('canais', []); const i = all.findIndex(x => x.id === ch.id || (!x.conectado && x.nome.toLowerCase() === ch.nome.toLowerCase())); if (i >= 0) { const old = all[i]; all[i] = {...old, ...ch}; if (old.id !== ch.id) { const L = store.get('laudos', []); L.forEach(l => { if (l.canalId === old.id) l.canalId = ch.id; }); store.set('laudos', L); } } else all.push(ch); saveCanais(all); return ch; };
+const canalByName = n => getCanais().find(c => c.nome.toLowerCase() === String(n).trim().toLowerCase());
+const fillCanais = () => { $('canais').innerHTML = getCanais().map(c => `<option value="${esc(c.nome)}">`).join(''); };
+const hue = s => { let x = 0; for (const ch of String(s)) x = (x*31 + ch.charCodeAt(0)) % 360; return x; };
+const avatar = (c, big) => c.foto ? `<span class="av ${big?'big':''}"><img src="${esc(c.foto)}" alt="" referrerpolicy="no-referrer"></span>` : `<span class="av ${big?'big':''}" style="background:hsl(${hue(c.nome)} 45% 72%)">${esc((c.nome||'?').trim().slice(0,1).toUpperCase())}</span>`;
+const avgOf = ls => ls.length ? Math.round(ls.reduce((a,l)=>a+l.score,0)/ls.length) : null;
+let selCanal = 'todos';
+function renderPainel(){
+  const cs = getCanais(), ls = getLaudos(), min = cfg().min;
+  const by = id => ls.filter(l => l.canalId === id);
+  const allAvg = avgOf(ls);
+  $('side').innerHTML = `<div class="lbl">Canais · nota média</div>` +
+    `<button class="chn" type="button" data-c="todos" aria-current="${selCanal==='todos'}"><span class="av" style="background:#ece6f3">★</span><span class="nm">Todos os canais</span><span class="avg">${allAvg ?? '–'}</span></button>` +
+    cs.map(c => { const a = avgOf(by(c.id)); return `<button class="chn" type="button" data-c="${esc(c.id)}" aria-current="${selCanal===c.id}">${avatar(c)}<span class="nm">${esc(c.nome)}</span><span class="avg ${a==null?'':a>=min?'ok-t':'no-t'}">${a ?? '–'}</span></button>`; }).join('') +
+    `<button class="chn" type="button" id="sConnect"><span class="av" style="background:transparent;border:1px dashed var(--muted);color:var(--ink)">+</span><span class="nm">Conectar canal</span><span></span></button>`;
+  const c = cs.find(x => x.id === selCanal);
+  if (!c) selCanal = 'todos';
+  const L = selCanal === 'todos' ? ls : by(selCanal);
+  const ap = L.filter(l => l.score >= min).length, a = avgOf(L);
+  const head = c ? `<div class="chh">${avatar(c, true)}<div class="tx"><h1>${esc(c.nome)}</h1><p class="meta">${esc([c.handle, c.inscritos!=null ? Number(c.inscritos).toLocaleString('pt-BR')+' inscritos' : null, c.conectado ? 'conectado ao YouTube' + (c.email ? ' · ' + c.email : '') : 'ainda não conectado ao YouTube'].filter(Boolean).join(' · '))}</p></div>${c.conectado ? '' : '<button class="btn" type="button" id="pConnect">Conectar ao YouTube</button>'}<button class="btn pri" type="button" id="pJudge">+ Julgar vídeo</button></div>`
+    : `<div class="chh"><div class="tx"><h1>Todos os canais</h1><p class="meta">${cs.length} ${cs.length===1?'canal':'canais'} · ${ls.length} ${ls.length===1?'vídeo julgado':'vídeos julgados'}</p></div><button class="btn pri" type="button" id="pJudge">+ Julgar vídeo</button></div>`;
+  const stats = `<div class="stats"><div class="panel sbox"><div class="k">Nota média</div><div class="v ${a==null?'':a>=min?'ok-t':'no-t'}">${a ?? '–'}</div></div><div class="panel sbox"><div class="k">Vídeos julgados</div><div class="v">${L.length}</div></div><div class="panel sbox"><div class="k">Aprovados</div><div class="v">${ap} <small>de ${L.length}</small></div></div><div class="panel sbox"><div class="k">Nota de conceito</div><div class="v" style="font-size:16px;margin-top:10px;color:var(--muted)">em breve</div></div></div>`;
+  const nomeC = id => (cs.find(x => x.id === id) || {}).nome || '';
+  const rows = L.length ? `<div class="lrs">${L.map(l => `<button class="lr" type="button" data-id="${esc(l.id)}">${l.capa ? `<img class="cv" src="${esc(l.capa)}" alt="">` : '<span class="cv"></span>'}<span><span class="tt2">${esc(l.titulo)}</span><small>${esc([selCanal==='todos' ? nomeC(l.canalId) || l.canal : null, new Date(l.quando).toLocaleDateString('pt-BR')].filter(Boolean).join(' · '))}</small></span><span class="sc2 ${l.score>=l.min?'ok-t':'no-t'}">${esc(l.score)}</span><span class="pill ${l.score>=l.min?'ok':'no'}">${l.score>=l.min?'Aprovado':'Corrigir antes'}</span></button>`).join('')}</div>` : `<div class="panel empty">${c ? 'Nenhum vídeo deste canal julgado ainda.' : 'Nenhum vídeo julgado ainda.'}</div>`;
+  $('pMain').innerHTML = head + stats + `<label class="drop mdrop" id="pDrop"><input type="file" accept="video/*" id="pVideo" aria-label="Escolher o vídeo"><div><b style="font-size:16px">Arraste um vídeo${c ? ' de ' + esc(c.nome) : ''} para julgar</b></div></label>` + rows;
+  const goJudge = f => { if (DEMO) { toast('Saia dos exemplos para julgar um vídeo de verdade'); return; } if (f) setVideo(f); if (c) $('fCanal').value = c.nome; show('novo'); };
+  $('pJudge').onclick = () => goJudge();
+  $('pVideo').onchange = e => goJudge(e.target.files[0]);
+  wireDrop($('pDrop'), goJudge);
+  if ($('pConnect')) $('pConnect').onclick = () => connect(c);
+}
+$('side').addEventListener('click', e => { const b = e.target.closest('.chn'); if (!b) return; if (b.id === 'sConnect') { connect(); return; } selCanal = b.dataset.c; renderPainel(); });
+$('pMain').addEventListener('click', e => { const b = e.target.closest('.lr'); if (!b) return; const L = getLaudos().find(x => x.id === b.dataset.id); if (L) { renderLaudo(L); show('laudo'); } });
+const wireDrop = (el, fn) => { ['dragenter','dragover'].forEach(t => el.addEventListener(t, e => { e.preventDefault(); el.classList.add('over'); })); ['dragleave','drop'].forEach(t => el.addEventListener(t, () => el.classList.remove('over'))); el.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) fn(f); }); };
+
+/* conectar canal (login do Google, só leitura por enquanto) */
+const CLIENT_ID = '414720783531-2t4klvmlfasjr9ap0175vhknnh2uu4dc.apps.googleusercontent.com';
+const SCOPES = 'https://www.googleapis.com/auth/youtube.readonly openid email';
+let gisP = null;
+const loadGis = () => window.google?.accounts?.oauth2 ? Promise.resolve() : (gisP ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = res; s.onerror = () => { gisP = null; rej(new Error('O login do Google não carregou')); }; document.head.appendChild(s); }));
+async function connect(prev){
+  if (DEMO) { toast('Saia dos exemplos para conectar um canal de verdade'); return; }
+  if (location.protocol === 'file:') { toast('O login do Google só funciona no site publicado'); return; }
+  try {
+    await loadGis();
+    const tok = await new Promise((res, rej) => {
+      const tc = google.accounts.oauth2.initTokenClient({ client_id: CLIENT_ID, scope: SCOPES, prompt: 'select_account', hint: prev && prev.email || undefined,
+        callback: r => r.error ? rej(new Error('O Google recusou: ' + (r.error_description || r.error))) : res(r.access_token),
+        error_callback: e => rej(new Error(e.type === 'popup_closed' ? 'Login cancelado' : e.type === 'popup_failed_to_open' ? 'O navegador bloqueou a janela do Google: libere pop-ups para este site' : 'Falha no login: ' + (e.message || e.type))) });
+      tc.requestAccessToken();
+    });
+    const H = {headers:{Authorization:'Bearer ' + tok}};
+    const r = await fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true', H); const j = await r.json();
+    if (!r.ok) throw new Error(j.error?.message || 'Erro ' + r.status + ' no YouTube');
+    const ch = j.items?.[0]; if (!ch) throw new Error('Essa conta não tem canal no YouTube');
+    let email = ''; try { const u = await (await fetch('https://openidconnect.googleapis.com/v1/userinfo', H)).json(); email = u.email || ''; } catch(e){}
+    const sn = ch.snippet || {};
+    const novo = { id: ch.id, nome: sn.title || 'Canal', handle: sn.customUrl || '', foto: sn.thumbnails?.medium?.url || sn.thumbnails?.default?.url || '', inscritos: ch.statistics?.hiddenSubscriberCount ? null : Number(ch.statistics?.subscriberCount || 0), email, conectado: true, quando: new Date().toISOString() };
+    if (prev && prev.id !== novo.id && !prev.conectado) { const all = store.get('canais', []).filter(x => x.id !== prev.id); saveCanais(all); const L = store.get('laudos', []); L.forEach(l => { if (l.canalId === prev.id) l.canalId = novo.id; }); store.set('laudos', L); }
+    upsertCanal(novo); selCanal = novo.id; toast(novo.nome + ' conectado'); show('painel');
+  } catch(e){ toast(e.message); }
+}
 
 /* passos */
 const STEPS = [['medir','Medindo o vídeo no seu computador'],['enviar','Enviando o vídeo para o Gemini'],['proc','O Gemini está preparando o vídeo'],['julgar','O Minos está assistindo e julgando'],['laudo','Escrevendo o laudo']];
@@ -377,6 +509,7 @@ async function measure(file, signal){
     if (sum / (W*H) < 12) blacks++;
     if (prev) { let diff = 0; for (let i = 0; i < W*H; i++) diff += Math.abs(g[i]-prev[i]); if (diff/(W*H) > 28) cuts++; }
     prev = g;
+    if (s === Math.floor(n/3)) { try { const c2 = document.createElement('canvas'); c2.width = 224; c2.height = 126; c2.getContext('2d').drawImage(v, 0, 0, 224, 126); out.capa = c2.toDataURL('image/jpeg', .7); } catch(e){} }
     if (s % 10 === 0) step('medir','on', `imagens ${Math.round(s/n*100)}%`);
   }
   out.cutsMin = n > 0 ? cuts / (n/60) : 0; out.blackSec = blacks;
@@ -518,7 +651,7 @@ async function run(){
   const c = cfg(); if (!c.key || !vFile) return;
   busy = true; abort = new AbortController(); const signal = abort.signal;
   const ctx = { title: $('fTitle').value.trim(), canal: $('fCanal').value.trim(), nicho: $('fNicho').value.trim(), lang: $('fLang').value, cred: $('fCred').value.trim() };
-  if (ctx.canal && !canais().includes(ctx.canal)) store.set('canais', [ctx.canal, ...canais()].slice(0,20));
+  if (ctx.canal) { const c = canalByName(ctx.canal) || upsertCanal({id: slug(ctx.canal), nome: ctx.canal, conectado: false}); ctx.canalId = c.id; selCanal = c.id; }
   drawSteps(); show('prog'); $('progTitle').textContent = 'Julgando: ' + ctx.title;
   let cur = 'medir';
   try {
@@ -551,7 +684,7 @@ function buildLaudo(d, ctx, model, min){
   if (m.lufs != null && (m.lufs < -20 || m.lufs > -9)) probs.push({t:'0:00', criterio:'som', gravidade: m.lufs < -24 ? 'alta':'media', problema:`Volume integrado de ${m.lufs.toFixed(1)} LUFS (medido por código).`, correcao: m.lufs < -20 ? 'Subir o volume geral para perto de -14 LUFS.' : 'Baixar o volume geral para perto de -14 LUFS e evitar distorção.'});
   if (m.blackSec >= 3) probs.push({t:'0:00', criterio:'imagem', gravidade:'media', problema:`${m.blackSec} segundos de tela preta somados no vídeo (medido por código).`, correcao:'Conferir se a tela preta é proposital; se não, cobrir com imagem.'});
   const score = Math.round(CRIT.reduce((a,c) => a + notas[c.k]*c.w, 0) / 100);
-  return { id: Date.now().toString(36), quando: new Date().toISOString(), titulo: ctx.title, canal: ctx.canal, nicho: ctx.nicho, lang: ctx.lang, modelo: model, min, score, aprovado: score >= min, notas, porque: d.porque || {}, resumo: d.resumo || '', problemas: probs, bons: d.pontos_fortes || [], sintetico: d.aviso_sintetico || null, titulos: (d.titulos||[]).slice(0,3), descricao: d.descricao || '', tags: (d.tags||[]).slice(0,15), capitulos: d.capitulos || [], thumb: d.thumb || null, thumbImg: null, med: m, video: vFile ? vFile.name : '' };
+  return { id: Date.now().toString(36), quando: new Date().toISOString(), titulo: ctx.title, canal: ctx.canal, nicho: ctx.nicho, lang: ctx.lang, modelo: model, min, score, aprovado: score >= min, notas, porque: d.porque || {}, resumo: d.resumo || '', problemas: probs, bons: d.pontos_fortes || [], sintetico: d.aviso_sintetico || null, titulos: (d.titulos||[]).slice(0,3), descricao: d.descricao || '', tags: (d.tags||[]).slice(0,15), capitulos: d.capitulos || [], thumb: d.thumb || null, thumbImg: null, med: m, video: vFile ? vFile.name : '', canalId: ctx.canalId || null, capa: ctx.m.capa || null };
 }
 
 let curVideoUrl = null, curVideoName = null, curLaudo = null;
@@ -564,7 +697,7 @@ function renderLaudo(L){
   $('lTitle').textContent = L.titulo;
   $('lSum').textContent = L.resumo;
   const dt = new Date(L.quando);
-  $('lMeta').textContent = [L.canal, dt.toLocaleDateString('pt-BR') + ' ' + dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), 'nota mínima ' + L.min, L.modelo].filter(Boolean).join(' · ');
+  $('lMeta').textContent = [(getCanais().find(c => c.id === L.canalId) || {}).nome || L.canal, dt.toLocaleDateString('pt-BR') + ' ' + dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), 'nota mínima ' + L.min, L.modelo].filter(Boolean).join(' · ');
   const m = L.med || {};
   const chips = [[mmss(m.dur||0)+' de vídeo'], [`${m.w}×${m.h}`, m.h && m.h < 720], [`${(m.cutsMin||0).toFixed(1)} trocas de imagem/min`], m.lufs != null ? [`volume ${m.lufs.toFixed(1)} LUFS`, m.lufs < -20 || m.lufs > -9] : [m.audioErr || 'som não medido', true], m.silences != null ? [`${m.silences} silêncios longos`, m.silences > 5] : null, L.sintetico && L.sintetico.precisa ? ['marcar como conteúdo sintético', true] : null].filter(Boolean);
   $('lChips').innerHTML = chips.map(([t,b]) => `<span class="chip ${b?'bad':''}">${esc(t)}</span>`).join('');
@@ -593,19 +726,42 @@ $('eDesc').addEventListener('change', () => { if (!curLaudo) return; curLaudo.de
 $('cpTags').addEventListener('click', () => curLaudo && copy(curLaudo.tags.join(', '), 'Tags copiadas'));
 const setLt = k => { ['ver','emb'].forEach(x => { const on = x === k; $('lt-'+x).setAttribute('aria-selected', on); $('lt-'+x).setAttribute('aria-current', on ? 'page' : 'false'); $('lp-'+x).hidden = !on; }); };
 document.querySelectorAll('[data-lt]').forEach(b => b.addEventListener('click', () => setLt(b.dataset.lt)));
-$('againBtn').addEventListener('click', () => show('novo'));
+$('againBtn').addEventListener('click', () => goHome());
 $('cpLaudo').addEventListener('click', () => { const L = curLaudo; if (!L) return; const nome = Object.fromEntries(CRIT.map(c => [c.k, c.n])); copy(`MINOS · laudo de "${L.titulo}"\nNota ${L.score}/100 · ${L.aprovado?'Aprovado':'Corrigir antes'} (mínima ${L.min})\n${L.resumo}\n\n` + CRIT.map(c => `${c.n}: ${L.notas[c.k]} — ${L.porque[c.k]||''}`).join('\n') + '\n\nCorrigir:\n' + L.problemas.map(p => `${p.t} [${nome[p.criterio]||p.criterio}, ${p.gravidade}] ${p.problema} → ${p.correcao}`).join('\n'), 'Laudo copiado'); });
-$('delLaudo').addEventListener('click', () => { if (!curLaudo) return; if ($('delLaudo').dataset.sure !== '1') { $('delLaudo').dataset.sure = '1'; $('delLaudo').textContent = 'Toque de novo para apagar'; setTimeout(() => { $('delLaudo').dataset.sure = ''; $('delLaudo').textContent = 'Apagar este laudo'; }, 3000); return; } store.set('laudos', store.get('laudos', []).filter(x => x.id !== curLaudo.id)); $('delLaudo').dataset.sure = ''; $('delLaudo').textContent = 'Apagar este laudo'; toast('Laudo apagado'); show('hist'); });
+$('delLaudo').addEventListener('click', () => { if (!curLaudo) return; if (DEMO) { toast('Nos exemplos não dá para apagar'); return; } if ($('delLaudo').dataset.sure !== '1') { $('delLaudo').dataset.sure = '1'; $('delLaudo').textContent = 'Toque de novo para apagar'; setTimeout(() => { $('delLaudo').dataset.sure = ''; $('delLaudo').textContent = 'Apagar este laudo'; }, 3000); return; } store.set('laudos', store.get('laudos', []).filter(x => x.id !== curLaudo.id)); $('delLaudo').dataset.sure = ''; $('delLaudo').textContent = 'Apagar este laudo'; toast('Laudo apagado'); goHome(); });
 
-function renderHist(){
-  const all = store.get('laudos', []);
-  $('histList').innerHTML = all.length ? all.map(L => `<button class="hi" type="button" data-id="${esc(L.id)}"><span class="sc ${L.aprovado?'ok':'no'}">${esc(L.score)}</span><span><b style="font-weight:500">${esc(L.titulo)}</b><br><small>${esc([L.canal, new Date(L.quando).toLocaleDateString('pt-BR'), L.aprovado?'Aprovado':'Corrigir antes'].filter(Boolean).join(' · '))}</small></span><span class="muted" aria-hidden="true">›</span></button>`).join('') : '<div class="panel empty">Nenhum laudo ainda. Os vídeos julgados aparecem aqui.</div>';
-}
-$('histList').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; const L = store.get('laudos', []).find(x => x.id === b.dataset.id); if (L) { renderLaudo(L); show('laudo'); } });
 window.addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
 
-fillCanais(); refreshForm();
-if (!cfg().key) setTimeout(openCfg, 300);
+$('hVideo').addEventListener('change', e => { const f = e.target.files[0]; if (f) { setVideo(f); show('novo'); } });
+wireDrop($('hDrop'), f => { setVideo(f); show('novo'); });
+$('hConnect').addEventListener('click', () => connect());
+const setDemo = on => { DEMO = on; $('demoBar').hidden = !on; selCanal = on ? DEMO_C[1].id : 'todos'; goHome(); };
+$('hDemo').addEventListener('click', () => setDemo(true));
+$('demoOff').addEventListener('click', () => setDemo(false));
+$('tabNovo').addEventListener('click', () => { if (DEMO) { DEMO = false; $('demoBar').hidden = true; selCanal = 'todos'; } });
+
+/* exemplos para navegar */
+const DEMO_C = [
+  {id:'d-relatos', nome:'Relatos do Abismo', handle:'@relatosdoabismo', inscritos:2400, conectado:true, email:'relatos@exemplo.com'},
+  {id:'d-animais', nome:'Animais em Lista', handle:'@animaisemlista', inscritos:310, conectado:true, email:'animais@exemplo.com'},
+  {id:'d-manhwa', nome:'Manhwa Recap', handle:'', inscritos:null, conectado:false},
+];
+const dl = (id, canalId, titulo, notas, dias, extra) => { const sc = Math.round(CRIT.reduce((a,c)=>a+notas[c.k]*c.w,0)/100); return Object.assign({ id, canalId, titulo, quando: new Date(Date.now()-dias*864e5).toISOString(), modelo:'exemplo', min:70, score:sc, aprovado:sc>=70, notas, lang:'pt-BR',
+  porque:{gancho:'Promete o mistério logo no primeiro segundo.', ritmo:'Trocas de imagem a cada 4 s, mas a parte 3 se arrasta.', sentido:'A história fecha e cumpre o título.', som:'Vozes claras; música alta no final.', imagem:'Poucos defeitos de IA.', politicas:'Roteiro próprio, baixo risco.'},
+  resumo:'Exemplo de laudo: um vídeo bom, com um trecho lento no meio e a música alta no final.',
+  problemas:[{t:'3:42',criterio:'ritmo',gravidade:'alta',problema:'A mesma cena fica 11 s parada.',correcao:'Cortar para 4 s ou trocar por duas imagens.'},{t:'7:10',criterio:'som',gravidade:'media',problema:'A música cobre a última fala.',correcao:'Baixar a música 6 dB nesse trecho.'},{t:'0:18',criterio:'gancho',gravidade:'baixa',problema:'O logo do canal aparece antes da primeira fala.',correcao:'Tirar o logo da abertura.'}],
+  bons:['Gancho forte nos primeiros 10 s','Vozes com emoção','Final que pede o próximo episódio'], sintetico:{precisa:false},
+  titulos:[{titulo:titulo+' (Parte 1)',porque:'avisa que é série'},{titulo:titulo.toUpperCase().slice(0,60),porque:'mais chamativo'},{titulo:'NUNCA '+titulo.toLowerCase().slice(0,50),porque:'curiosidade'}],
+  descricao:'Exemplo de descrição: as duas primeiras linhas fazem clicar.\nInscreva-se para o próximo episódio.\n\n0:00 Abertura\n2:09 Parte 2\n4:05 Parte 3\n\n#exemplo #minos', tags:['exemplo','terror','minos'], capitulos:[], thumb:null, med:{dur:534,w:1920,h:1080,cutsMin:14.2,lufs:-14.3,silences:1,blackSec:0}, video:'' }, extra||{}); };
+const DEMO_L = [
+  dl('x1','d-relatos','Mesmo que seja a voz dela',{gancho:88,ritmo:82,sentido:90,som:80,imagem:78,politicas:85},1),
+  dl('x2','d-animais','Os 10 piores vizinhos do reino animal',{gancho:74,ritmo:66,sentido:78,som:72,imagem:70,politicas:80},2),
+  dl('x3','d-animais','Animais que nunca dormem',{gancho:80,ritmo:75,sentido:82,som:76,imagem:74,politicas:85},4),
+  dl('x4','d-animais','Os pais mais cruéis da natureza',{gancho:62,ritmo:55,sentido:70,som:60,imagem:66,politicas:75},6),
+  dl('x5','d-manhwa','O rei que voltou do inferno',{gancho:60,ritmo:50,sentido:64,som:62,imagem:58,politicas:55},3),
+];
+
+refreshForm(); goHome();
 }
 </script>
 </body>
