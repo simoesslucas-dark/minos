@@ -415,7 +415,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
     <div class="panel card" style="margin-top:16px"><div class="hd"><h3>Fundo do banner</h3><span class="muted" style="font-size:14px">toque para escolher · ↻ gera outro</span></div><div class="aopts wide" id="aBans"></div></div>
     <div class="panel card" style="margin-top:16px"><div class="hd"><h3>Banner pronto · 2560×1440</h3></div><canvas id="aBanner" width="2560" height="1440" class="abanner"></canvas>
       <div class="go"><button class="btn pri" type="button" id="aDlBan">Baixar banner</button><button class="btn" type="button" id="aDlAv">Baixar foto (800×800)</button><button class="btn" type="button" id="aRedo">Refazer o conceito</button></div>
-      <p class="muted" style="font-size:14px">No YouTube Studio: Personalização → Branding. As imagens são feitas por IA de um serviço público grátis (Pollinations); confira antes de usar.</p>
+      <p class="muted" style="font-size:14px">No YouTube Studio: Personalização → Branding. <span id="aMotor"></span> <a href="#" id="aMotorTroca">Trocar o motor</a></p>
     </div>
   </div>
 </section>
@@ -493,7 +493,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
     <label class="f">Modelo<select id="cModel"><option value="auto">Automático (o melhor disponível)</option></select></label>
     <label class="f">Nota mínima para aprovar<input id="cMin" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
   </div>
-  <label class="f">Motor de imagens do Ateliê<select id="cImg"><option>Grátis, sem chave (Pollinations)</option><option disabled>Cloudflare (em breve)</option></select></label>
+  <label class="f">Motor de imagens do Ateliê<select id="cImg"><option value="gemini">Gemini Imagem · sua chave (com faturamento ligado, ~US$0,04 por imagem)</option><option value="pol">Grátis, sem chave (Pollinations · mais simples, 1 imagem a cada 45 s)</option><option value="worker">Servidor próprio (avançado)</option></select></label>
+  <label class="f" id="cWorkerL" hidden>Endereço do servidor de imagens<input id="cWorker" type="url" placeholder="https://minos-imagens.seu-nome.workers.dev" autocomplete="off"></label>
   <p class="muted" id="cTest" style="font-size:14px"></p>
   <div class="acts"><button class="btn" type="button" id="cTestBtn">Testar a chave</button><button class="btn" value="cancel" formnovalidate>Fechar</button><button class="btn pri" value="ok" id="cSave">Salvar</button></div>
 </form></dialog>
@@ -535,7 +536,7 @@ $('home').addEventListener('click', e => { e.preventDefault(); if (!busy) show('
 
 /* configuração */
 const dlg = $('cfg');
-const openCfg = () => { const c = cfg(); $('cKey').value = c.key; $('cMin').value = c.min; $('cModel').value = c.model; $('cTest').textContent = ''; if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open',''); if (c.key) loadModels(c.key); };
+const openCfg = () => { const c = cfg(); $('cImg').value = imgMotor(); $('cWorker').value = store.get('imgWorker',''); $('cWorkerL').hidden = $('cImg').value !== 'worker'; $('cKey').value = c.key; $('cMin').value = c.min; $('cModel').value = c.model; $('cTest').textContent = ''; if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open',''); if (c.key) loadModels(c.key); };
 $('cfgBtn').addEventListener('click', openCfg);
 $('noKeyBtn').addEventListener('click', openCfg);
 dlg.addEventListener('close', () => {
@@ -543,11 +544,14 @@ dlg.addEventListener('close', () => {
   store.set('key', $('cKey').value.trim());
   const m = Math.min(100, Math.max(0, parseInt($('cMin').value,10) || 70)); store.set('min', m);
   store.set('model', $('cModel').value || 'auto');
+  store.set('imgMotor', $('cImg').value); store.set('imgWorker', $('cWorker').value.trim().replace(/\/+$/,''));
   refreshForm(); toast('Ajustes salvos');
 });
 const API = 'https://generativelanguage.googleapis.com';
+const imgMotor = () => { const m = store.get('imgMotor',''); if (m) return m; return store.get('imgWorker','') ? 'worker' : 'gemini'; };
+$('cImg').addEventListener('change', () => { $('cWorkerL').hidden = $('cImg').value !== 'worker'; });
 const PREF = ['gemini-flash-latest','gemini-3.5-flash','gemini-4-hydrogen','gemini-3-flash','gemini-2.5-pro','gemini-pro-latest'];
-let MODELS = store.get('models', []);
+let MODELS = store.get('models', []), IMG_MODELS = store.get('imgModels', []);
 async function loadModels(key){
   try {
     const r = await fetch(API+'/v1beta/models?pageSize=200', {headers:{'x-goog-api-key':key}});
@@ -555,6 +559,7 @@ async function loadModels(key){
     const j = await r.json();
     MODELS = (j.models||[]).filter(m => (m.supportedGenerationMethods||[]).includes('generateContent') && /gemini/.test(m.name) && !/(tts|image|embedding|audio|live)/.test(m.name)).map(m => m.name.replace('models/',''));
     store.set('models', MODELS);
+    IMG_MODELS = (j.models||[]).filter(m => (m.supportedGenerationMethods||[]).includes('generateContent') && /gemini.*image/.test(m.name)).map(m => m.name.replace('models/','')); store.set('imgModels', IMG_MODELS);
     const sel = $('cModel'), cur = store.get('model','auto');
     sel.innerHTML = '<option value="auto">Automático (o melhor disponível)</option>' + MODELS.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
     sel.value = MODELS.includes(cur) ? cur : 'auto';
@@ -869,13 +874,74 @@ async function polPump(){
   }
   clearInterval(polTick); polTick = null; polBusy = false;
 }
+/* Gemini Imagem e servidor próprio: até 2 imagens ao mesmo tempo, com as thumbs do canal como referência */
+const KMETA = {}, genQ = []; let genRun = 0;
+const blobImg = b => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('A imagem veio quebrada')); i.src = URL.createObjectURL(b); });
+const b64Blob = (b64, mime) => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Blob([u], {type: mime || 'image/png'}); };
+async function refsDoCanal(){
+  if (AT.refs) return AT.refs;
+  const ids = (AT.L.vids || []).map(v => v.id).filter(Boolean).slice(0, 3), out = [];
+  for (const id of ids) {
+    for (const f of ['hq720.jpg','mqdefault.jpg']) { try { const r = await fetch(`https://i.ytimg.com/vi/${id}/${f}`); if (r.ok) { const b = await r.blob(); if (b.size > 2000) { out.push(b); break; } } } catch(e){} }
+  }
+  return AT.refs = out;
+}
+async function imgModelos(key){
+  if (!IMG_MODELS.length) { try { const r = await fetch(API+'/v1beta/models?pageSize=200', {headers:{'x-goog-api-key':key}}); if (r.ok) { const j = await r.json(); IMG_MODELS = (j.models||[]).filter(m => (m.supportedGenerationMethods||[]).includes('generateContent') && /gemini.*image/.test(m.name)).map(m => m.name.replace('models/','')); store.set('imgModels', IMG_MODELS); } } catch(e){} }
+  const rank = m => /gemini-3.*flash.*image/.test(m) ? 0 : /flash.*image/.test(m) ? 1 : /image/.test(m) ? 2 : 3;
+  const l = [...IMG_MODELS].sort((a,b) => rank(a) - rank(b) || b.localeCompare(a));
+  return l.length ? l.slice(0, 3) : ['gemini-2.5-flash-image'];
+}
+async function genGemini(m){
+  const key = cfg().key; if (!key) throw new Error('Coloque a chave do Gemini em Ajustes');
+  const refs = await refsDoCanal();
+  const parts = [{text: (refs.length ? 'Use the attached thumbnails from this YouTube channel ONLY as the visual style reference (same rendering style, characters design, palette, lighting). ' : '') + m.prompt + ` Aspect ratio ${m.ratio}. Do not write any text.`}];
+  for (const b of refs) parts.push({inline_data:{mime_type: b.type || 'image/jpeg', data: await fileB64(b)}});
+  let last = null;
+  for (const mod of await imgModelos(key)) for (const withCfg of [true, false]) {
+    const gc = {responseModalities:['IMAGE','TEXT']}; if (withCfg) gc.imageConfig = {aspectRatio: m.ratio};
+    const r = await fetch(`${API}/v1beta/models/${encodeURIComponent(mod)}:generateContent`, {method:'POST', headers:{'x-goog-api-key':key,'Content-Type':'application/json'}, body: JSON.stringify({contents:[{role:'user', parts}], generationConfig: gc})});
+    if (r.ok) {
+      const j = await r.json(); const p = (j.candidates?.[0]?.content?.parts || []).find(x => x.inlineData || x.inline_data);
+      if (p) { const d = p.inlineData || p.inline_data; return blobImg(b64Blob(d.data, d.mimeType || d.mime_type)); }
+      last = new Error('O Gemini respondeu sem imagem'); break;
+    }
+    const t = await errText(r);
+    if (r.status === 429 || /free.?tier|quota|billing|limit: ?0/i.test(t)) throw new Error('GRATIS');
+    last = new Error(mod + ': ' + t);
+    if (r.status === 400 && withCfg) continue;
+    break;
+  }
+  throw last || new Error('Nenhum modelo de imagem respondeu');
+}
+async function genWorker(m){
+  const url = store.get('imgWorker',''); if (!url) throw new Error('Coloque o endereço do servidor em Ajustes');
+  const fd = new FormData(); fd.append('prompt', 'Same visual style as the reference images. ' + m.prompt); fd.append('width', m.w); fd.append('height', m.h); fd.append('seed', m.seed);
+  (await refsDoCanal()).forEach((b, i) => fd.append('input_image_' + i, b, 'ref' + i + '.jpg'));
+  const r = await fetch(url, {method:'POST', body: fd});
+  if (!r.ok) { let t = ''; try { t = (await r.json()).erro; } catch(e){ t = 'erro ' + r.status; } throw new Error(/neuron|daily|quota|limit/i.test(t) ? 'A cota grátis de hoje do servidor acabou' : t); }
+  return blobImg(await r.blob());
+}
+async function genPump(){
+  while (genRun < 2 && genQ.length) {
+    const j = genQ.shift(); if (j.alive && !j.alive()) { delete imgCache[j.url]; continue; }
+    genRun++; j.onLoad && j.onLoad();
+    const m = KMETA[j.url];
+    (m.motor === 'worker' ? genWorker(m) : genGemini(m)).then(img => { imgDone[j.url] = img; j.res(img); }).catch(e => { delete imgCache[j.url]; j.rej(e); }).finally(() => { genRun--; genPump(); });
+  }
+}
 function loadImg(url, o = {}){
+  if (!url.startsWith('https://image.pollinations.ai')) {
+    if (imgCache[url]) { const j = genQ.find(x => x.url === url); if (j) Object.assign(j, o); return imgCache[url]; }
+    return imgCache[url] = new Promise((res, rej) => { const j = {url, res, rej, ...o}; o.first ? genQ.unshift(j) : genQ.push(j); genPump(); });
+  }
   if (imgCache[url]) { const j = polQ.find(x => x.url === url); if (j) { if (o.onWait) j.onWait = o.onWait; if (o.onLoad) j.onLoad = o.onLoad; if (o.alive) j.alive = o.alive; } return imgCache[url]; }
   return imgCache[url] = new Promise((res, rej) => { const j = {url, res, rej, tries:0, ...o}; o.first ? polQ.unshift(j) : polQ.push(j); polPump(); });
 }
-async function gemJSON(text){
+async function gemJSON(text, imgs = []){
   const key = cfg().key; if (!key) throw new Error('Coloque a chave do Gemini em Ajustes');
-  const body = JSON.stringify({contents:[{role:'user', parts:[{text}]}], generationConfig:{temperature:.8, responseMimeType:'application/json', maxOutputTokens:4096}});
+  const parts = [{text}]; for (const b of imgs) parts.push({inline_data:{mime_type: b.type || 'image/jpeg', data: await fileB64(b)}});
+  const body = JSON.stringify({contents:[{role:'user', parts}], generationConfig:{temperature:.8, responseMimeType:'application/json', maxOutputTokens:4096}});
   let last = null;
   for (const m of modelOrder()) for (let t = 0; t < 2; t++) {
     const r = await fetch(`${API}/v1beta/models/${encodeURIComponent(m)}:generateContent`, {method:'POST', headers:{'x-goog-api-key':key,'Content-Type':'application/json'}, body});
@@ -886,18 +952,20 @@ async function gemJSON(text){
   }
   throw last || new Error('Nenhum modelo respondeu');
 }
-const briefPrompt = L => `Você é o diretor de arte do Ateliê do Minos (Umbra). Crie a identidade visual de um canal do YouTube sem rosto (faceless) a partir desta avaliação:
+const briefPrompt = (L, nRefs) => `Você é o diretor de arte do Ateliê do Minos (Umbra). Crie a identidade visual de um canal do YouTube sem rosto (faceless) a partir desta avaliação:
 ${JSON.stringify({canal:L.nome, handle:L.handle, frase:L.frase, publico:L.publico, generico:L.generico, falta:L.falta, direcao:L.ident?.direcao, roupagem:L.porque?.roupagem, titulos_recentes:(L.vids||[]).map(v => v.titulo)}, null, 1)}
-
+${nRefs ? `\nAs ${nRefs} imagens anexadas são thumbnails REAIS deste canal. Olhe para elas antes de tudo: o estilo de render (3D, 2D, foto, pintura…), os personagens, os cenários e as cores são a base da identidade.\n` : ''}
 Regras:
-- A identidade precisa dar PROFUNDIDADE e um conceito próprio, ligada ao conteúdo real do canal; nada genérico.
-- Foto do canal: um símbolo ou mascote forte, centralizado, que funcione pequeno (redondo, 48 px); fundo simples; SEM texto, letras ou números.
-- Banner: uma cena ampla do universo do canal, com espaço livre no centro para o nome; SEM texto, letras, números ou logotipos.
-- Os prompts de imagem em INGLÊS, detalhados (estilo, luz, cores, composição), terminando com "no text, no letters, no watermark".
+- Pense no FORMATO do canal, não só no nicho: como as histórias são contadas (POV, narrador, lista, relato…), quem são os personagens, onde se passa. Um banner de "terror" com névoa e pilares é genérico; um banner que só este canal poderia ter é o objetivo.
+- Escolha UM símbolo próprio do canal (um objeto, uma criatura, um lugar ou um gesto do universo dele) que funcione como assinatura: vai na foto e aparece no banner.
+- Foto do canal: o símbolo, centralizado, forte e legível pequeno (redondo, 48 px), fundo simples; SEM texto, letras ou números.
+- Banner: uma cena do universo do canal, no mesmo estilo visual das thumbs, com o símbolo e um espaço livre e escuro na faixa do meio para o nome; SEM texto, letras, números ou logotipos.
+- Os prompts de imagem em INGLÊS, concretos e detalhados (estilo de render, personagens, cenário, luz, cores, composição), terminando com "no text, no letters, no watermark". ${nRefs ? 'Comece cada prompt com "In the same visual style as the reference thumbnails:".' : 'Descreva o estilo visual com precisão, já que o gerador não verá as thumbs.'}
+- Dê 2 direções diferentes de banner (por exemplo uma em primeira pessoa/POV e outra com o símbolo no centro).
 - fonte: escolha UMA desta lista: ${FONTES.join(', ')}.
-- paleta: 4 cores em hex (fundo escuro, cor principal do texto, cor de destaque, cor de apoio).
+- paleta: 4 cores em hex tiradas do canal (fundo escuro, cor principal do texto, cor de destaque, cor de apoio).
 Responda SOMENTE JSON:
-{"conceito":"2 frases em português sobre a identidade","estilo":"o estilo visual em poucas palavras, em português","nome":"nome do canal como deve aparecer no banner (mantenha o nome atual)","frase":"frase curta do banner em português, até 40 caracteres","fonte":"…","paleta":["#…","#…","#…","#…"],"foto_prompts":["…","…","…"],"banner_prompts":["…","…"]}`;
+{"conceito":"2 frases em português sobre a identidade","simbolo":"o símbolo do canal em poucas palavras","estilo":"o estilo visual em poucas palavras, em português","nome":"nome do canal como deve aparecer no banner (mantenha o nome atual)","frase":"frase curta do banner em português, até 40 caracteres, que diga o formato ou a promessa do canal","fonte":"…","paleta":["#…","#…","#…","#…"],"foto_prompts":["…","…","…"],"banner_prompts":["…","…"]}`;
 let AT = null; // {L, b, av, ban, avSeeds, banSeeds}
 async function openAtelie(L){
   show('atelie'); window.scrollTo({top:0});
@@ -911,7 +979,8 @@ async function novoConceito(){
   $('aBody').hidden = true; const st = $('aStatus'); st.hidden = false;
   st.innerHTML = '<div class="st on"><i aria-hidden="true"></i><span>O Minos está criando o conceito da identidade…</span><small></small></div>';
   try {
-    const b = DEMO ? DEMO_ATELIE : await gemJSON(briefPrompt(L));
+    AT.refs = null; const refs = DEMO ? [] : await refsDoCanal();
+    const b = DEMO ? DEMO_ATELIE : await gemJSON(briefPrompt(L, refs.length), refs);
     if (!FONTES.includes(b.fonte)) b.fonte = 'Unbounded';
     b.paleta = (b.paleta || []).filter(c => /^#[0-9a-f]{6}$/i.test(c)); while (b.paleta.length < 4) b.paleta.push(['#0b0a10','#f2efe9','#ff2a3d','#8a7f9c'][b.paleta.length]);
     AT.b = b; AT.av = 0; AT.ban = 0;
@@ -925,8 +994,13 @@ function salvarAtelie(){
   const {L, ...rest} = AT; L.atelie = rest;
   if (DEMO) return; const all = store.get('claudos', []); const i = all.findIndex(x => x.id === L.id); if (i >= 0) { all[i].atelie = rest; store.set('claudos', all); }
 }
-const avUrl = k => AT.b.foto_prompts[k] && polUrl(AT.b.foto_prompts[k], 1024, 1024, AT.avSeeds[k]);
-const banUrl = k => AT.b.banner_prompts[k] && polUrl(AT.b.banner_prompts[k], 1600, 900, AT.banSeeds[k]);
+function imgKey(prompt, w, hh, seed, ratio){
+  const mo = imgMotor(); if (!prompt) return '';
+  if (mo === 'pol') return polUrl(prompt, w, hh, seed);
+  const k = `${mo}|${w}x${hh}|${seed}|${prompt}`; KMETA[k] = {motor: mo, prompt, w, h: hh, seed, ratio}; return k;
+}
+const avUrl = k => imgKey(AT.b.foto_prompts[k], 1024, 1024, AT.avSeeds[k], '1:1');
+const banUrl = k => imgKey(AT.b.banner_prompts[k], 1792, 1008, AT.banSeeds[k], '16:9');
 function opcoes(el, n, sel){
   el.innerHTML = Array.from({length:n}, (_,k) => `<div class="aop ${k===sel?'on':''}" role="button" tabindex="0" data-k="${k}" aria-label="Opção ${k+1}"><span class="ld">Na fila…</span><button class="rg" type="button" data-rg="${k}" aria-label="Gerar outra">↻</button></div>`).join('');
 }
@@ -937,12 +1011,13 @@ function loadBox(kind, k, first){
   function put(){ const b = box(); if (!b || urlOf(k) !== u) return; b.querySelector('img')?.remove(); const im = document.createElement('img'); im.crossOrigin = 'anonymous'; im.src = imgDone[u].src; im.alt = ''; ld()?.remove(); b.prepend(im); if (k === (kind==='av'?AT.av:AT.ban)) desenhar(); }
   const setLd = t => { if (urlOf(k) !== u) return; const b = box(); if (!b) return; let s = ld(); if (!s) { b.querySelector('img')?.remove(); s = document.createElement('span'); s.className = 'ld'; b.prepend(s); } s.innerHTML = t; };
   setLd('Na fila…');
-  loadImg(u, { first, alive: () => urlOf(k) === u && document.body.contains(el), onWait: s => setLd(s > 0 ? `Na fila<br><b>começa em ${s} s</b><br><small>o motor grátis faz 1 imagem a cada 45 s</small>` : 'Desenhando…'), onLoad: () => setLd('Desenhando…<br><small>até 1 minuto</small>') })
-    .then(put).catch(e => setLd(e.message === 'Limite grátis' ? 'O limite grátis segurou.<br>Toque em ↻ daqui a 1 minuto' : 'Não veio.<br>Toque em ↻'));
+  loadImg(u, { first, alive: () => urlOf(k) === u && document.body.contains(el), onWait: s => setLd(s > 0 ? `Na fila<br><b>começa em ${s} s</b><br><small>o motor grátis faz 1 imagem a cada 45 s</small>` : 'Desenhando…'), onLoad: () => setLd('Desenhando…<br><small>' + (imgMotor()==='pol' ? 'até 1 minuto' : 'uns 10 a 30 s') + '</small>') })
+    .then(put).catch(e => setLd(e.message === 'Limite grátis' ? 'O limite grátis segurou.<br>Toque em ↻ daqui a 1 minuto' : e.message === 'GRATIS' ? '<b>Sua chave não gera imagens</b><br><small>O Gemini Imagem pede o faturamento ligado na chave. Troque o motor em Ajustes.</small>' : 'Não veio.<br><small>' + esc(e.message).slice(0,140) + '</small><br>Toque em ↻'));
 }
 async function montarAtelie(){
   const b = AT.b; $('aStatus').hidden = true; $('aBody').hidden = false;
-  $('aConc').textContent = b.conceito || ''; $('aEst').textContent = 'Estilo: ' + (b.estilo || '');
+  $('aMotor').textContent = {gemini:'Imagens pelo Gemini Imagem, com as thumbs do canal como referência.', pol:'Imagens pelo motor grátis (Pollinations), sem referência das thumbs.', worker:'Imagens pelo seu servidor próprio, com as thumbs do canal como referência.'}[imgMotor()] + ' Confira antes de usar.';
+  $('aConc').textContent = b.conceito || ''; $('aEst').textContent = [b.simbolo ? 'Símbolo: ' + b.simbolo : '', 'Estilo: ' + (b.estilo || '')].filter(Boolean).join(' · ');
   $('aNome').value = AT.nome; $('aFrase').value = AT.frase;
   $('aFonte').innerHTML = FONTES.map(f => `<option ${f===AT.fonte?'selected':''}>${esc(f)}</option>`).join('');
   $('aPal').innerHTML = b.paleta.map(c => `<span style="background:${esc(c)}" title="${esc(c)}"></span>`).join('');
@@ -993,6 +1068,9 @@ function baixar(canvas, nome){ try { canvas.toBlob(b => { if (!b) { toast('O nav
 $('aDlBan').addEventListener('click', async () => { const s = $('aSafe').checked; $('aSafe').checked = false; await desenhar(); baixar($('aBanner'), slug(AT.nome||'canal').slice(2) + '-banner.png'); $('aSafe').checked = s; desenhar(); });
 $('aDlAv').addEventListener('click', async () => { const img = imgDone[avUrl(AT.av)]; if (!img) { toast('A foto escolhida ainda não ficou pronta'); return; } const c = document.createElement('canvas'); c.width = c.height = 800; cover(c.getContext('2d'), img, 0, 0, 800, 800); baixar(c, slug(AT.nome||'canal').slice(2) + '-foto.png'); });
 $('aRedo').addEventListener('click', () => novoConceito());
+window.novoConceito = novoConceito; window.openAtelie = openAtelie;
+$('aMotorTroca').addEventListener('click', e => { e.preventDefault(); openCfg(); });
+dlg.addEventListener('close', () => { if (dlg.returnValue === 'ok' && AT?.b && !$('v-atelie').hidden) montarAtelie(); });
 $('aBack').addEventListener('click', () => { show('canal'); renderCRes(AT.L); });
 
 /* publicação */
