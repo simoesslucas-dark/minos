@@ -241,6 +241,9 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .aop .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;padding:10px;line-height:1.4}
 .aop .ld a{color:var(--ink);text-decoration:underline;font-size:13px;position:relative;z-index:1}.aop .ld b{color:var(--ink);font-size:16px}.aop .ld small{font-size:12px;opacity:.8}
 .aop .rg{position:absolute;right:8px;bottom:8px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(7,6,11,.75);color:var(--ink);font-size:17px;cursor:pointer}
+.uplink{color:var(--ink);text-decoration:underline;cursor:pointer}
+.aop .tag{position:absolute;left:8px;top:8px;background:rgba(7,6,11,.75);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--ink)}
+.aop .cp{position:absolute;right:52px;bottom:8px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(7,6,11,.75);color:var(--ink);font-size:15px;cursor:pointer}
 .atx{display:grid;gap:12px;margin-top:10px}
 .sw{display:flex;gap:8px;margin-top:6px}.sw span{width:34px;height:34px;border-radius:8px;border:1px solid var(--line)}
 .ytmock{background:#0f0f0f;border-radius:14px;overflow:hidden;margin-top:12px}
@@ -411,8 +414,14 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
       </div>
       <div class="panel card" style="align-content:start;justify-content:flex-start"><h3>Conceito</h3><p id="aConc" style="margin:8px 0 0"></p><p class="muted" id="aEst" style="font-size:14px;margin:10px 0 0"></p></div>
     </div>
-    <div class="panel card" style="margin-top:16px"><div class="hd"><h3>Foto do canal</h3><span class="muted" style="font-size:14px">toque para escolher · ↻ gera outra</span></div><div class="aopts" id="aAvs"></div></div>
-    <div class="panel card" style="margin-top:16px"><div class="hd"><h3>Fundo do banner</h3><span class="muted" style="font-size:14px">toque para escolher · ↻ gera outro</span></div><div class="aopts wide" id="aBans"></div></div>
+    <div class="panel card aia" style="margin-top:16px">
+      <div class="hd"><h3>Fazer em outra IA</h3><span class="muted" style="font-size:14px">copie, cole e traga a imagem de volta</span></div>
+      <p class="muted" style="font-size:14px;margin:6px 0 12px">O prompt leva o conceito, o símbolo, a paleta e as regras de tamanho do YouTube. Cole no ChatGPT, no app do Gemini (incluso no Google AI Pro) ou no Midjourney, e anexe as thumbs de referência. O Claude não gera fotos, mas com o prompt da foto ele desenha um logo vetorial (SVG).</p>
+      <div class="go" style="margin:0"><button class="btn pri" type="button" id="aCpAv">Copiar prompt da foto</button><button class="btn pri" type="button" id="aCpBan">Copiar prompt do banner</button><button class="btn" type="button" id="aDlRefs">Baixar thumbs de referência</button></div>
+      <details style="margin-top:12px"><summary class="muted" style="cursor:pointer;font-size:14px">Ver o prompt</summary><textarea id="aPrompt" readonly rows="14" style="width:100%;margin-top:8px;font:13px/1.5 ui-monospace,monospace;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px"></textarea></details>
+    </div>
+    <div class="panel card" style="margin-top:16px"><div class="hd"><h3>Foto do canal</h3><span class="muted" style="font-size:14px">toque para escolher · ↻ gera outra · <label class="uplink">enviar imagem pronta<input type="file" accept="image/*" id="aUpAv" hidden></label></span></div><div class="aopts" id="aAvs"></div></div>
+    <div class="panel card" style="margin-top:16px"><div class="hd"><h3>Fundo do banner</h3><span class="muted" style="font-size:14px">toque para escolher · ↻ gera outro · <label class="uplink">enviar imagem pronta<input type="file" accept="image/*" id="aUpBan" hidden></label></span></div><div class="aopts wide" id="aBans"></div></div>
     <div class="panel card" style="margin-top:16px"><div class="hd"><h3>Banner pronto · 2560×1440</h3></div><canvas id="aBanner" width="2560" height="1440" class="abanner"></canvas>
       <div class="go"><button class="btn pri" type="button" id="aDlBan">Baixar banner</button><button class="btn" type="button" id="aDlAv">Baixar foto (800×800)</button><button class="btn" type="button" id="aRedo">Refazer o conceito</button></div>
       <p class="muted" style="font-size:14px">No YouTube Studio: Personalização → Branding. <span id="aMotor"></span> <a href="#" id="aMotorTroca">Trocar o motor</a></p>
@@ -493,7 +502,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
     <label class="f">Modelo<select id="cModel"><option value="auto">Automático (o melhor disponível)</option></select></label>
     <label class="f">Nota mínima para aprovar<input id="cMin" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
   </div>
-  <label class="f">Motor de imagens do Ateliê<select id="cImg"><option value="gemini">Gemini Imagem · sua chave (com faturamento ligado, ~US$0,04 por imagem)</option><option value="pol">Grátis, sem chave (Pollinations · mais simples, 1 imagem a cada 45 s)</option><option value="worker">Servidor próprio (avançado)</option></select></label>
+  <label class="f">Motor de imagens do Ateliê<select id="cImg"><option value="gemini">Gemini Imagem · sua chave (com faturamento ligado, ~US$0,04 por imagem)</option><option value="pol">Grátis, sem chave (Pollinations · mais simples, 1 imagem a cada 45 s)</option><option value="worker">Servidor próprio (avançado)</option><option value="prompt">Só os prompts (gerar em outra IA)</option></select></label>
   <label class="f" id="cWorkerL" hidden>Endereço do servidor de imagens<input id="cWorker" type="url" placeholder="https://minos-imagens.seu-nome.workers.dev" autocomplete="off"></label>
   <p class="muted" id="cTest" style="font-size:14px"></p>
   <div class="acts"><button class="btn" type="button" id="cTestBtn">Testar a chave</button><button class="btn" value="cancel" formnovalidate>Fechar</button><button class="btn pri" value="ok" id="cSave">Salvar</button></div>
@@ -991,18 +1000,22 @@ async function novoConceito(){
   } catch(e){ st.innerHTML = `<div class="st err"><i aria-hidden="true">!</i><span>${esc(e.message)}</span><small></small></div><div class="go"><button class="btn" type="button" onclick="novoConceito()">Tentar de novo</button></div>`; }
 }
 function salvarAtelie(){
-  const {L, ...rest} = AT; L.atelie = rest;
+  const {L, refs, upAv, upBan, st, ...rest} = AT; L.atelie = rest;
   if (DEMO) return; const all = store.get('claudos', []); const i = all.findIndex(x => x.id === L.id); if (i >= 0) { all[i].atelie = rest; store.set('claudos', all); }
 }
 function imgKey(prompt, w, hh, seed, ratio){
   const mo = imgMotor(); if (!prompt) return '';
   if (mo === 'pol') return polUrl(prompt, w, hh, seed);
+  if (mo === 'prompt') return `prompt|${w}|${seed}|${prompt}`;
   const k = `${mo}|${w}x${hh}|${seed}|${prompt}`; KMETA[k] = {motor: mo, prompt, w, h: hh, seed, ratio}; return k;
 }
-const avUrl = k => imgKey(AT.b.foto_prompts[k], 1024, 1024, AT.avSeeds[k], '1:1');
-const banUrl = k => imgKey(AT.b.banner_prompts[k], 1792, 1008, AT.banSeeds[k], '16:9');
-function opcoes(el, n, sel){
-  el.innerHTML = Array.from({length:n}, (_,k) => `<div class="aop ${k===sel?'on':''}" role="button" tabindex="0" data-k="${k}" aria-label="Opção ${k+1}"><span class="ld">Na fila…</span><button class="rg" type="button" data-rg="${k}" aria-label="Gerar outra">↻</button></div>`).join('');
+const avUrl = k => k < AT.avSeeds.length ? imgKey(AT.b.foto_prompts[k], 1024, 1024, AT.avSeeds[k], '1:1') : (AT.upAv||[])[k - AT.avSeeds.length];
+const banUrl = k => k < AT.banSeeds.length ? imgKey(AT.b.banner_prompts[k], 1792, 1008, AT.banSeeds[k], '16:9') : (AT.upBan||[])[k - AT.banSeeds.length];
+const nAv = () => AT.avSeeds.length + (AT.upAv||[]).length, nBan = () => AT.banSeeds.length + (AT.upBan||[]).length;
+function opcoes(el, n, sel, nGen){
+  el.innerHTML = Array.from({length:n}, (_,k) => k < nGen
+    ? `<div class="aop ${k===sel?'on':''}" role="button" tabindex="0" data-k="${k}" aria-label="Opção ${k+1}"><span class="ld">Na fila…</span><button class="cp" type="button" data-cp="${k}" aria-label="Copiar o prompt desta opção" title="Copiar o prompt desta opção">⧉</button><button class="rg" type="button" data-rg="${k}" aria-label="Gerar outra">↻</button></div>`
+    : `<div class="aop ${k===sel?'on':''}" role="button" tabindex="0" data-k="${k}" aria-label="Sua imagem"><span class="tag">sua</span></div>`).join('');
 }
 function loadBox(kind, k, first){
   const el = $(kind==='av' ? 'aAvs' : 'aBans'), urlOf = kind==='av' ? avUrl : banUrl, u = urlOf(k);
@@ -1010,19 +1023,23 @@ function loadBox(kind, k, first){
   if (imgDone[u]) { put(); return; }
   function put(){ const b = box(); if (!b || urlOf(k) !== u) return; b.querySelector('img')?.remove(); const im = document.createElement('img'); im.crossOrigin = 'anonymous'; im.src = imgDone[u].src; im.alt = ''; ld()?.remove(); b.prepend(im); if (k === (kind==='av'?AT.av:AT.ban)) desenhar(); }
   const setLd = t => { if (urlOf(k) !== u) return; const b = box(); if (!b) return; let s = ld(); if (!s) { b.querySelector('img')?.remove(); s = document.createElement('span'); s.className = 'ld'; b.prepend(s); } s.innerHTML = '<div>' + t + '</div>'; };
+  if (u.startsWith('prompt|')) { setLd('<b>Gere em outra IA</b><br><small>Copie o prompt no ⧉ e depois use "enviar imagem pronta".</small>'); return; }
   setLd('Na fila…');
   loadImg(u, { first, alive: () => urlOf(k) === u && document.body.contains(el), onWait: s => setLd(s > 0 ? `Na fila<br><b>começa em ${s} s</b><br><small>o motor grátis faz 1 imagem a cada 45 s</small>` : 'Desenhando…'), onLoad: () => setLd('Desenhando…<br><small>' + (imgMotor()==='pol' ? 'até 1 minuto' : 'uns 10 a 30 s') + '</small>') })
     .then(put).catch(e => setLd(e.message === 'Limite grátis' ? 'O limite grátis segurou.<br>Toque em ↻ daqui a 1 minuto' : e.message === 'GRATIS' ? '<b>Sua chave não gera imagens</b><br><small>O Gemini Imagem pede o faturamento ligado na chave.</small><br><a href="#" data-ajustes>Trocar o motor em Ajustes</a>' : 'Não veio.<br><small>' + esc(e.message).slice(0,140) + '</small><br>Toque em ↻'));
 }
 async function montarAtelie(){
   const b = AT.b; $('aStatus').hidden = true; $('aBody').hidden = false;
-  $('aMotor').textContent = {gemini:'Imagens pelo Gemini Imagem, com as thumbs do canal como referência.', pol:'Imagens pelo motor grátis (Pollinations), sem referência das thumbs.', worker:'Imagens pelo seu servidor próprio, com as thumbs do canal como referência.'}[imgMotor()] + ' Confira antes de usar.';
+  $('aMotor').textContent = {gemini:'Imagens pelo Gemini Imagem, com as thumbs do canal como referência.', pol:'Imagens pelo motor grátis (Pollinations), sem referência das thumbs.', worker:'Imagens pelo seu servidor próprio, com as thumbs do canal como referência.', prompt:'Motor: só os prompts. Gere as imagens em outra IA e envie aqui.'}[imgMotor()] + ' Confira antes de usar.';
   $('aConc').textContent = b.conceito || ''; $('aEst').textContent = [b.simbolo ? 'Símbolo: ' + b.simbolo : '', 'Estilo: ' + (b.estilo || '')].filter(Boolean).join(' · ');
   $('aNome').value = AT.nome; $('aFrase').value = AT.frase;
   $('aFonte').innerHTML = FONTES.map(f => `<option ${f===AT.fonte?'selected':''}>${esc(f)}</option>`).join('');
   $('aPal').innerHTML = b.paleta.map(c => `<span style="background:${esc(c)}" title="${esc(c)}"></span>`).join('');
   $('aNomePrev').textContent = AT.L.nome; $('aMetaPrev').textContent = [AT.L.handle, AT.L.inscritos && AT.L.inscritos !== 'oculto' ? Number(AT.L.inscritos).toLocaleString('pt-BR') + ' inscritos' : null].filter(Boolean).join(' · ');
-  opcoes($('aAvs'), AT.avSeeds.length, AT.av); opcoes($('aBans'), AT.banSeeds.length, AT.ban);
+  if (AT.av >= nAv()) AT.av = 0; if (AT.ban >= nBan()) AT.ban = 0;
+  opcoes($('aAvs'), nAv(), AT.av, AT.avSeeds.length); opcoes($('aBans'), nBan(), AT.ban, AT.banSeeds.length);
+  (AT.upAv||[]).forEach((_, i) => loadBox('av', AT.avSeeds.length + i)); (AT.upBan||[]).forEach((_, i) => loadBox('ban', AT.banSeeds.length + i));
+  $('aPrompt').value = promptIA('av') + '\n\n——————————\n\n' + promptIA('ban');
   // ordem: as escolhidas primeiro, depois alternando foto e banner
   const ord = [['av',AT.av],['ban',AT.ban]];
   for (let k = 0; k < Math.max(AT.avSeeds.length, AT.banSeeds.length); k++) { if (k < AT.avSeeds.length && k !== AT.av) ord.push(['av',k]); if (k < AT.banSeeds.length && k !== AT.ban) ord.push(['ban',k]); }
@@ -1059,6 +1076,7 @@ $('aFonte').addEventListener('change', async () => { AT.fonte = $('aFonte').valu
 $('aSafe').addEventListener('change', desenhar);
 const pick = (el, kind) => el.addEventListener('click', e => {
   if (e.target.closest('[data-ajustes]')) { e.preventDefault(); openCfg(); return; }
+  const cpb = e.target.closest('[data-cp]'); if (cpb) { copiar(promptIA(kind, +cpb.dataset.cp)); return; }
   const rg = e.target.closest('[data-rg]');
   if (rg) { const k = +rg.dataset.rg; (kind==='av' ? AT.avSeeds : AT.banSeeds)[k] = Math.floor(Math.random()*1e6); salvarAtelie(); loadBox(kind, k, true); return; }
   const op = e.target.closest('.aop'); if (!op) return; const k = +op.dataset.k;
@@ -1070,6 +1088,63 @@ $('aDlBan').addEventListener('click', async () => { const s = $('aSafe').checked
 $('aDlAv').addEventListener('click', async () => { const img = imgDone[avUrl(AT.av)]; if (!img) { toast('A foto escolhida ainda não ficou pronta'); return; } const c = document.createElement('canvas'); c.width = c.height = 800; cover(c.getContext('2d'), img, 0, 0, 800, 800); baixar(c, slug(AT.nome||'canal').slice(2) + '-foto.png'); });
 $('aRedo').addEventListener('click', () => novoConceito());
 window.novoConceito = novoConceito; window.openAtelie = openAtelie;
+function promptIA(kind, k){
+  const b = AT.b, L = AT.L, av = kind === 'av', temRefs = (L.vids||[]).length > 0;
+  const tit = (L.vids||[]).slice(0, 6).map(v => '"' + v.titulo + '"').join(', ');
+  const dirs = (av ? b.foto_prompts : b.banner_prompts) || [], sel = k == null ? dirs : [dirs[k]].filter(Boolean);
+  return [
+`Você é diretor de arte de canais do YouTube. Crie ${av ? 'a FOTO DE PERFIL (o logo)' : 'o BANNER'} do canal "${AT.nome || L.nome}"${L.handle ? ' (' + L.handle + ')' : ''}.`,
+``,
+`SOBRE O CANAL`,
+L.frase ? `- O canal em uma frase: ${L.frase}` : null,
+L.publico ? `- Público: ${L.publico}` : null,
+tit ? `- Vídeos recentes: ${tit}` : null,
+temRefs ? `- Vou anexar thumbnails reais do canal. Use como referência de estilo: tipo de render, personagens, cenários, luz e cores. A identidade tem que parecer do mesmo universo.` : null,
+``,
+`A ALMA DA IDENTIDADE`,
+`- Conceito: ${b.conceito || ''}`,
+b.simbolo ? `- Símbolo do canal (a assinatura que se repete na foto, no banner e nas thumbs): ${b.simbolo}` : null,
+`- Estilo visual: ${b.estilo || ''}`,
+`- Paleta: ${b.paleta.join(', ')}`,
+`- Fuja do genérico: nada de clichês prontos do nicho. A imagem precisa ter algo que só este canal teria, com uma camada de significado que quem assiste reconhece e quem chega sente curiosidade.`,
+``,
+`FORMATO`,
+...(av ? [
+`- Quadrado 1:1, 800×800 px ou maior.`,
+`- O símbolo centralizado, forte e legível mesmo pequeno: ele aparece num círculo de 48 px.`,
+`- Fundo simples e contraste alto. Sem texto, letras ou números.`]
+: [
+`- 16:9, 2560×1440 px.`,
+`- Tudo o que importa cabe na faixa central de 1546×423 px, que é o que aparece no celular. As laterais são só ambiente.`,
+`- Deixe um espaço escuro e limpo no centro para o nome.`,
+`- Se você escreve texto bem, coloque "${AT.nome || L.nome}"${AT.frase ? ` e, menor, "${AT.frase}"` : ''} nessa faixa central, numa fonte no estilo de ${AT.fonte}. Se não, deixe sem texto, que eu coloco depois.`]),
+``,
+sel.length ? `DIREÇÃO SUGERIDA (em inglês, pode usar direto num gerador de imagem)` : null,
+...sel.map((d, i) => (sel.length > 1 ? `${i+1}. ` : '') + d),
+``,
+k == null ? `Gere 2 versões bem diferentes e explique em uma linha a ideia de cada uma.` : `Gere a imagem e explique em uma linha a ideia.`
+  ].filter(x => x !== null).join('\n');
+}
+function copiar(t){
+  const ok = () => toast('Prompt copiado');
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(ok, () => { const ta = $('aPrompt'); ta.value = t; ta.closest('details').open = true; ta.select(); document.execCommand('copy'); ok(); });
+  else { const ta = $('aPrompt'); ta.value = t; ta.closest('details').open = true; ta.select(); document.execCommand('copy'); ok(); }
+}
+$('aCpAv').addEventListener('click', () => copiar(promptIA('av')));
+$('aCpBan').addEventListener('click', () => copiar(promptIA('ban')));
+$('aDlRefs').addEventListener('click', async () => {
+  const refs = await refsDoCanal(); if (!refs.length) { toast('Este canal não tem thumbs para baixar'); return; }
+  refs.forEach((b, i) => setTimeout(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = slug(AT.nome||'canal').slice(2) + `-referencia-${i+1}.jpg`; a.click(); }, i * 400));
+});
+async function subir(kind, file){
+  if (!file) return; let img; try { img = await blobImg(file); } catch(e){ toast('Não consegui abrir essa imagem'); return; }
+  const lista = kind === 'av' ? (AT.upAv = AT.upAv || []) : (AT.upBan = AT.upBan || []);
+  const key = `up|${kind}|${Date.now()}`; imgDone[key] = img; lista.push(key);
+  if (kind === 'av') AT.av = nAv() - 1; else AT.ban = nBan() - 1;
+  await montarAtelie(); toast(kind === 'av' ? 'Foto pronta: o Minos usa ela' : 'Banner pronto: o Minos põe o nome por cima. Se a imagem já tiver o nome, apague o campo "Nome no banner"');
+}
+$('aUpAv').addEventListener('change', e => { subir('av', e.target.files[0]); e.target.value = ''; });
+$('aUpBan').addEventListener('change', e => { subir('ban', e.target.files[0]); e.target.value = ''; });
 $('aMotorTroca').addEventListener('click', e => { e.preventDefault(); openCfg(); });
 dlg.addEventListener('close', () => { if (dlg.returnValue === 'ok' && AT?.b && !$('v-atelie').hidden) montarAtelie(); });
 $('aBack').addEventListener('click', () => { show('canal'); renderCRes(AT.L); });
