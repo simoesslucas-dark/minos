@@ -238,7 +238,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .aopts.wide .aop{aspect-ratio:16/9}
 .aop.on{border-color:#ff2a3d}
 .aop img{width:100%;height:100%;object-fit:cover;display:block}
-.aop .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;padding:10px}
+.aop .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;padding:10px;line-height:1.4}
+.aop .ld b{color:var(--ink);font-size:16px}.aop .ld small{font-size:12px;opacity:.8}
 .aop .rg{position:absolute;right:8px;bottom:8px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(7,6,11,.75);color:var(--ink);font-size:17px;cursor:pointer}
 .atx{display:grid;gap:12px;margin-top:10px}
 .sw{display:flex;gap:8px;margin-top:6px}.sw span{width:34px;height:34px;border-radius:8px;border:1px solid var(--line)}
@@ -836,10 +837,41 @@ async function loadFont(f){
   fontOk[f] = true;
 }
 const polUrl = (prompt, w, hgt, seed) => `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${w}&height=${hgt}&seed=${seed}&model=flux&nologo=true&private=true`;
-const imgCache = {};
-function loadImg(url){
-  if (imgCache[url]) return imgCache[url];
-  return imgCache[url] = new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => { delete imgCache[url]; rej(new Error('A imagem não veio')); }; i.src = url; setTimeout(() => { if (!i.complete) { i.src = ''; delete imgCache[url]; rej(new Error('Demorou demais')); } }, 120000); });
+const imgCache = {}, imgDone = {};
+/* a Pollinations grátis libera 1 imagem a cada 45 s: uma fila, uma por vez */
+const POL_GAP = 47000, polQ = []; let polBusy = false, polTick = null;
+const polNext = () => +localStorage.getItem('minos.polNext') || 0;
+function isLimit(img){ // a tela "Free limit reached" tem fundo creme nos cantos
+  try { const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 40, 40); const d = x.getImageData(0, 0, 40, 40).data;
+    const cream = (px, py) => { const i = (py*40 + px)*4, r = d[i], g = d[i+1], b = d[i+2]; return r > 238 && g > 232 && b > 205 && r - b > 8 && r - b < 45; };
+    return cream(1,1) && cream(38,1) && cream(1,38) && cream(38,38);
+  } catch(e){ return false; }
+}
+function polStatus(){
+  const base = Math.max(0, polNext() - Date.now());
+  polQ.forEach((j, i) => j.onWait && j.onWait(Math.ceil((base + i*POL_GAP)/1000)));
+}
+async function polPump(){
+  if (polBusy) return; polBusy = true;
+  if (!polTick) polTick = setInterval(polStatus, 1000);
+  while (polQ.length) {
+    const j = polQ[0];
+    if (j.alive && !j.alive()) { polQ.shift(); delete imgCache[j.url]; continue; }
+    const wait = polNext() - Date.now();
+    if (wait > 0) { polStatus(); await new Promise(r => setTimeout(r, Math.min(wait, 1000))); continue; }
+    polQ.shift(); localStorage.setItem('minos.polNext', Date.now() + POL_GAP); polStatus();
+    j.onLoad && j.onLoad();
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; const t = setTimeout(() => { i.src = ''; rej(new Error('Demorou demais')); }, 150000); i.onload = () => { clearTimeout(t); res(i); }; i.onerror = () => { clearTimeout(t); rej(new Error('A imagem não veio')); }; i.src = j.url + (j.tries ? '&_t=' + Date.now() : ''); });
+      if (isLimit(img)) { if (++j.tries <= 4) { polQ.unshift(j); continue; } throw new Error('Limite grátis'); }
+      imgDone[j.url] = img; j.res(img);
+    } catch(e){ delete imgCache[j.url]; j.rej(e); }
+  }
+  clearInterval(polTick); polTick = null; polBusy = false;
+}
+function loadImg(url, o = {}){
+  if (imgCache[url]) { const j = polQ.find(x => x.url === url); if (j) { if (o.onWait) j.onWait = o.onWait; if (o.onLoad) j.onLoad = o.onLoad; if (o.alive) j.alive = o.alive; } return imgCache[url]; }
+  return imgCache[url] = new Promise((res, rej) => { const j = {url, res, rej, tries:0, ...o}; o.first ? polQ.unshift(j) : polQ.push(j); polPump(); });
 }
 async function gemJSON(text){
   const key = cfg().key; if (!key) throw new Error('Coloque a chave do Gemini em Ajustes');
@@ -895,9 +927,18 @@ function salvarAtelie(){
 }
 const avUrl = k => AT.b.foto_prompts[k] && polUrl(AT.b.foto_prompts[k], 1024, 1024, AT.avSeeds[k]);
 const banUrl = k => AT.b.banner_prompts[k] && polUrl(AT.b.banner_prompts[k], 1600, 900, AT.banSeeds[k]);
-function opcoes(el, n, urlOf, sel, kind){
-  el.innerHTML = Array.from({length:n}, (_,k) => `<div class="aop ${k===sel?'on':''}" role="button" tabindex="0" data-k="${k}" aria-label="Opção ${k+1}"><span class="ld">Desenhando…<br>pode levar até 1 minuto</span><button class="rg" type="button" data-rg="${k}" aria-label="Gerar outra">↻</button></div>`).join('');
-  for (let k = 0; k < n; k++) { const box = el.children[k]; const u = urlOf(k); loadImg(u).then(img => { if (urlOf(k) !== u) return; const im = document.createElement('img'); im.src = img.src; im.alt = ''; box.querySelector('.ld')?.remove(); box.prepend(im); if (k === (kind==='av'?AT.av:AT.ban)) desenhar(); }).catch(e => { const ld = box.querySelector('.ld'); if (ld) ld.innerHTML = 'Não veio.<br>Toque em ↻'; }); }
+function opcoes(el, n, sel){
+  el.innerHTML = Array.from({length:n}, (_,k) => `<div class="aop ${k===sel?'on':''}" role="button" tabindex="0" data-k="${k}" aria-label="Opção ${k+1}"><span class="ld">Na fila…</span><button class="rg" type="button" data-rg="${k}" aria-label="Gerar outra">↻</button></div>`).join('');
+}
+function loadBox(kind, k, first){
+  const el = $(kind==='av' ? 'aAvs' : 'aBans'), urlOf = kind==='av' ? avUrl : banUrl, u = urlOf(k);
+  const box = () => el.children[k], ld = () => box()?.querySelector('.ld');
+  if (imgDone[u]) { put(); return; }
+  function put(){ const b = box(); if (!b || urlOf(k) !== u) return; b.querySelector('img')?.remove(); const im = document.createElement('img'); im.crossOrigin = 'anonymous'; im.src = imgDone[u].src; im.alt = ''; ld()?.remove(); b.prepend(im); if (k === (kind==='av'?AT.av:AT.ban)) desenhar(); }
+  const setLd = t => { if (urlOf(k) !== u) return; const b = box(); if (!b) return; let s = ld(); if (!s) { b.querySelector('img')?.remove(); s = document.createElement('span'); s.className = 'ld'; b.prepend(s); } s.innerHTML = t; };
+  setLd('Na fila…');
+  loadImg(u, { first, alive: () => urlOf(k) === u && document.body.contains(el), onWait: s => setLd(s > 0 ? `Na fila<br><b>começa em ${s} s</b><br><small>o motor grátis faz 1 imagem a cada 45 s</small>` : 'Desenhando…'), onLoad: () => setLd('Desenhando…<br><small>até 1 minuto</small>') })
+    .then(put).catch(e => setLd(e.message === 'Limite grátis' ? 'O limite grátis segurou.<br>Toque em ↻ daqui a 1 minuto' : 'Não veio.<br>Toque em ↻'));
 }
 async function montarAtelie(){
   const b = AT.b; $('aStatus').hidden = true; $('aBody').hidden = false;
@@ -906,8 +947,11 @@ async function montarAtelie(){
   $('aFonte').innerHTML = FONTES.map(f => `<option ${f===AT.fonte?'selected':''}>${esc(f)}</option>`).join('');
   $('aPal').innerHTML = b.paleta.map(c => `<span style="background:${esc(c)}" title="${esc(c)}"></span>`).join('');
   $('aNomePrev').textContent = AT.L.nome; $('aMetaPrev').textContent = [AT.L.handle, AT.L.inscritos && AT.L.inscritos !== 'oculto' ? Number(AT.L.inscritos).toLocaleString('pt-BR') + ' inscritos' : null].filter(Boolean).join(' · ');
-  opcoes($('aAvs'), AT.avSeeds.length, avUrl, AT.av, 'av');
-  opcoes($('aBans'), AT.banSeeds.length, banUrl, AT.ban, 'ban');
+  opcoes($('aAvs'), AT.avSeeds.length, AT.av); opcoes($('aBans'), AT.banSeeds.length, AT.ban);
+  // ordem: as escolhidas primeiro, depois alternando foto e banner
+  const ord = [['av',AT.av],['ban',AT.ban]];
+  for (let k = 0; k < Math.max(AT.avSeeds.length, AT.banSeeds.length); k++) { if (k < AT.avSeeds.length && k !== AT.av) ord.push(['av',k]); if (k < AT.banSeeds.length && k !== AT.ban) ord.push(['ban',k]); }
+  ord.forEach(([kind,k]) => loadBox(kind, k));
   await loadFont(AT.fonte); desenhar();
 }
 function cover(cx, img, x, y, w, hh){ const r = Math.max(w/img.width, hh/img.height), iw = img.width*r, ih = img.height*r; cx.drawImage(img, x + (w-iw)/2, y + (hh-ih)/2, iw, ih); }
@@ -915,8 +959,7 @@ function fitText(cx, t, font, max, size){ let s = size; do { cx.font = font.repl
 async function desenhar(){
   if (!AT?.b) return; const b = AT.b, pal = b.paleta;
   let av = null, ban = null;
-  try { av = await Promise.race([loadImg(avUrl(AT.av)), new Promise((_,r) => setTimeout(r, 50))]); } catch(e){}
-  try { ban = await Promise.race([loadImg(banUrl(AT.ban)), new Promise((_,r) => setTimeout(r, 50))]); } catch(e){}
+  av = imgDone[avUrl(AT.av)] || null; ban = imgDone[banUrl(AT.ban)] || null;
   const c = $('aBanner'), cx = c.getContext('2d');
   cx.fillStyle = pal[0]; cx.fillRect(0,0,2560,1440);
   if (ban) cover(cx, ban, 0, 0, 2560, 1440);
@@ -941,14 +984,14 @@ $('aFonte').addEventListener('change', async () => { AT.fonte = $('aFonte').valu
 $('aSafe').addEventListener('change', desenhar);
 const pick = (el, kind) => el.addEventListener('click', e => {
   const rg = e.target.closest('[data-rg]');
-  if (rg) { const k = +rg.dataset.rg; (kind==='av' ? AT.avSeeds : AT.banSeeds)[k] = Math.floor(Math.random()*1e6); salvarAtelie(); opcoes(el, kind==='av' ? AT.avSeeds.length : AT.banSeeds.length, kind==='av' ? avUrl : banUrl, kind==='av' ? AT.av : AT.ban, kind); return; }
+  if (rg) { const k = +rg.dataset.rg; (kind==='av' ? AT.avSeeds : AT.banSeeds)[k] = Math.floor(Math.random()*1e6); salvarAtelie(); loadBox(kind, k, true); return; }
   const op = e.target.closest('.aop'); if (!op) return; const k = +op.dataset.k;
   if (kind==='av') AT.av = k; else AT.ban = k; el.querySelectorAll('.aop').forEach((x,i) => x.classList.toggle('on', i===k)); salvarAtelie(); desenhar();
 });
 pick($('aAvs'), 'av'); pick($('aBans'), 'ban');
 function baixar(canvas, nome){ try { canvas.toBlob(b => { if (!b) { toast('O navegador não deixou exportar a imagem'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png'); } catch(e){ toast('O serviço de imagens não liberou o download: tente gerar de novo'); } }
 $('aDlBan').addEventListener('click', async () => { const s = $('aSafe').checked; $('aSafe').checked = false; await desenhar(); baixar($('aBanner'), slug(AT.nome||'canal').slice(2) + '-banner.png'); $('aSafe').checked = s; desenhar(); });
-$('aDlAv').addEventListener('click', async () => { let img; try { img = await loadImg(avUrl(AT.av)); } catch(e){ toast('A foto ainda não carregou'); return; } const c = document.createElement('canvas'); c.width = c.height = 800; cover(c.getContext('2d'), img, 0, 0, 800, 800); baixar(c, slug(AT.nome||'canal').slice(2) + '-foto.png'); });
+$('aDlAv').addEventListener('click', async () => { const img = imgDone[avUrl(AT.av)]; if (!img) { toast('A foto escolhida ainda não ficou pronta'); return; } const c = document.createElement('canvas'); c.width = c.height = 800; cover(c.getContext('2d'), img, 0, 0, 800, 800); baixar(c, slug(AT.nome||'canal').slice(2) + '-foto.png'); });
 $('aRedo').addEventListener('click', () => novoConceito());
 $('aBack').addEventListener('click', () => { show('canal'); renderCRes(AT.L); });
 
