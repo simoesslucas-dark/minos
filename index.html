@@ -239,7 +239,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .aop.on{border-color:#ff2a3d}
 .aop img{width:100%;height:100%;object-fit:cover;display:block}
 .aop .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;padding:10px;line-height:1.4}
-.aop .ld b{color:var(--ink);font-size:16px}.aop .ld small{font-size:12px;opacity:.8}
+.aop .ld a{color:var(--ink);text-decoration:underline;font-size:13px;position:relative;z-index:1}.aop .ld b{color:var(--ink);font-size:16px}.aop .ld small{font-size:12px;opacity:.8}
 .aop .rg{position:absolute;right:8px;bottom:8px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(7,6,11,.75);color:var(--ink);font-size:17px;cursor:pointer}
 .atx{display:grid;gap:12px;margin-top:10px}
 .sw{display:flex;gap:8px;margin-top:6px}.sw span{width:34px;height:34px;border-radius:8px;border:1px solid var(--line)}
@@ -1009,10 +1009,10 @@ function loadBox(kind, k, first){
   const box = () => el.children[k], ld = () => box()?.querySelector('.ld');
   if (imgDone[u]) { put(); return; }
   function put(){ const b = box(); if (!b || urlOf(k) !== u) return; b.querySelector('img')?.remove(); const im = document.createElement('img'); im.crossOrigin = 'anonymous'; im.src = imgDone[u].src; im.alt = ''; ld()?.remove(); b.prepend(im); if (k === (kind==='av'?AT.av:AT.ban)) desenhar(); }
-  const setLd = t => { if (urlOf(k) !== u) return; const b = box(); if (!b) return; let s = ld(); if (!s) { b.querySelector('img')?.remove(); s = document.createElement('span'); s.className = 'ld'; b.prepend(s); } s.innerHTML = t; };
+  const setLd = t => { if (urlOf(k) !== u) return; const b = box(); if (!b) return; let s = ld(); if (!s) { b.querySelector('img')?.remove(); s = document.createElement('span'); s.className = 'ld'; b.prepend(s); } s.innerHTML = '<div>' + t + '</div>'; };
   setLd('Na fila…');
   loadImg(u, { first, alive: () => urlOf(k) === u && document.body.contains(el), onWait: s => setLd(s > 0 ? `Na fila<br><b>começa em ${s} s</b><br><small>o motor grátis faz 1 imagem a cada 45 s</small>` : 'Desenhando…'), onLoad: () => setLd('Desenhando…<br><small>' + (imgMotor()==='pol' ? 'até 1 minuto' : 'uns 10 a 30 s') + '</small>') })
-    .then(put).catch(e => setLd(e.message === 'Limite grátis' ? 'O limite grátis segurou.<br>Toque em ↻ daqui a 1 minuto' : e.message === 'GRATIS' ? '<b>Sua chave não gera imagens</b><br><small>O Gemini Imagem pede o faturamento ligado na chave. Troque o motor em Ajustes.</small>' : 'Não veio.<br><small>' + esc(e.message).slice(0,140) + '</small><br>Toque em ↻'));
+    .then(put).catch(e => setLd(e.message === 'Limite grátis' ? 'O limite grátis segurou.<br>Toque em ↻ daqui a 1 minuto' : e.message === 'GRATIS' ? '<b>Sua chave não gera imagens</b><br><small>O Gemini Imagem pede o faturamento ligado na chave.</small><br><a href="#" data-ajustes>Trocar o motor em Ajustes</a>' : 'Não veio.<br><small>' + esc(e.message).slice(0,140) + '</small><br>Toque em ↻'));
 }
 async function montarAtelie(){
   const b = AT.b; $('aStatus').hidden = true; $('aBody').hidden = false;
@@ -1058,6 +1058,7 @@ async function desenhar(){
 $('aFonte').addEventListener('change', async () => { AT.fonte = $('aFonte').value; await loadFont(AT.fonte); desenhar(); salvarAtelie(); });
 $('aSafe').addEventListener('change', desenhar);
 const pick = (el, kind) => el.addEventListener('click', e => {
+  if (e.target.closest('[data-ajustes]')) { e.preventDefault(); openCfg(); return; }
   const rg = e.target.closest('[data-rg]');
   if (rg) { const k = +rg.dataset.rg; (kind==='av' ? AT.avSeeds : AT.banSeeds)[k] = Math.floor(Math.random()*1e6); salvarAtelie(); loadBox(kind, k, true); return; }
   const op = e.target.closest('.aop'); if (!op) return; const k = +op.dataset.k;
