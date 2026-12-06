@@ -417,7 +417,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
     <div class="panel card aia" style="margin-top:16px">
       <div class="hd"><h3>Fazer em outra IA</h3><span class="muted" style="font-size:14px">copie, cole e traga a imagem de volta</span></div>
       <p class="muted" style="font-size:14px;margin:6px 0 12px">O prompt leva o conceito, o símbolo, a paleta e as regras de tamanho do YouTube. Cole no ChatGPT, no app do Gemini (incluso no Google AI Pro) ou no Midjourney, e anexe as thumbs de referência. O Claude não gera fotos, mas com o prompt da foto ele desenha um logo vetorial (SVG).</p>
-      <div class="go" style="margin:0"><button class="btn pri" type="button" id="aCpAv">Copiar prompt da foto</button><button class="btn pri" type="button" id="aCpBan">Copiar prompt do banner</button><button class="btn" type="button" id="aDlRefs">Baixar thumbs de referência</button></div>
+      <div class="go" style="margin:0"><button class="btn pri" type="button" id="aCpAv">Copiar prompt da foto</button><button class="btn pri" type="button" id="aCpBanNome">Copiar prompt do banner com o nome</button><button class="btn" type="button" id="aCpBan">Só o fundo do banner</button><button class="btn" type="button" id="aDlRefs">Baixar thumbs de referência</button></div>
       <details style="margin-top:12px"><summary class="muted" style="cursor:pointer;font-size:14px">Ver o prompt</summary><textarea id="aPrompt" readonly rows="14" style="width:100%;margin-top:8px;font:13px/1.5 ui-monospace,monospace;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px"></textarea></details>
     </div>
     <div class="panel card" style="margin-top:16px"><div class="hd"><h3>Foto do canal</h3><span class="muted" style="font-size:14px">toque para escolher · ↻ gera outra · <label class="uplink">enviar imagem pronta<input type="file" accept="image/*" id="aUpAv" hidden></label></span></div><div class="aopts" id="aAvs"></div></div>
@@ -1039,7 +1039,7 @@ async function montarAtelie(){
   if (AT.av >= nAv()) AT.av = 0; if (AT.ban >= nBan()) AT.ban = 0;
   opcoes($('aAvs'), nAv(), AT.av, AT.avSeeds.length); opcoes($('aBans'), nBan(), AT.ban, AT.banSeeds.length);
   (AT.upAv||[]).forEach((_, i) => loadBox('av', AT.avSeeds.length + i)); (AT.upBan||[]).forEach((_, i) => loadBox('ban', AT.banSeeds.length + i));
-  $('aPrompt').value = promptIA('av') + '\n\n——————————\n\n' + promptIA('ban');
+  $('aPrompt').value = promptIA('av') + '\n\n——————————\n\n' + promptIA('ban', null, true) + '\n\n——————————\n\n' + promptIA('ban');
   // ordem: as escolhidas primeiro, depois alternando foto e banner
   const ord = [['av',AT.av],['ban',AT.ban]];
   for (let k = 0; k < Math.max(AT.avSeeds.length, AT.banSeeds.length); k++) { if (k < AT.avSeeds.length && k !== AT.av) ord.push(['av',k]); if (k < AT.banSeeds.length && k !== AT.ban) ord.push(['ban',k]); }
@@ -1088,12 +1088,12 @@ $('aDlBan').addEventListener('click', async () => { const s = $('aSafe').checked
 $('aDlAv').addEventListener('click', async () => { const img = imgDone[avUrl(AT.av)]; if (!img) { toast('A foto escolhida ainda não ficou pronta'); return; } const c = document.createElement('canvas'); c.width = c.height = 800; cover(c.getContext('2d'), img, 0, 0, 800, 800); baixar(c, slug(AT.nome||'canal').slice(2) + '-foto.png'); });
 $('aRedo').addEventListener('click', () => novoConceito());
 window.novoConceito = novoConceito; window.openAtelie = openAtelie;
-function promptIA(kind, k){
-  const b = AT.b, L = AT.L, av = kind === 'av', temRefs = (L.vids||[]).length > 0;
+function promptIA(kind, k, comNome){
+  const b = AT.b, L = AT.L, av = kind === 'av', temRefs = (L.vids||[]).length > 0, NOME = AT.nome || L.nome, FRASE = AT.frase || '';
   const tit = (L.vids||[]).slice(0, 6).map(v => '"' + v.titulo + '"').join(', ');
   const dirs = (av ? b.foto_prompts : b.banner_prompts) || [], sel = k == null ? dirs : [dirs[k]].filter(Boolean);
   return [
-`Você é diretor de arte de canais do YouTube. Crie ${av ? 'a FOTO DE PERFIL (o logo)' : 'o BANNER'} do canal "${AT.nome || L.nome}"${L.handle ? ' (' + L.handle + ')' : ''}.`,
+`Você é diretor de arte de canais do YouTube. Crie ${av ? 'a FOTO DE PERFIL (o logo)' : comNome ? 'o BANNER COMPLETO, já com o nome estilizado,' : 'o FUNDO DO BANNER'} do canal "${AT.nome || L.nome}"${L.handle ? ' (' + L.handle + ')' : ''}.`,
 ``,
 `SOBRE O CANAL`,
 L.frase ? `- O canal em uma frase: ${L.frase}` : null,
@@ -1109,7 +1109,17 @@ b.simbolo ? `- Símbolo do canal (a assinatura que se repete na foto, no banner 
 `- Fuja do genérico: nada de clichês prontos do nicho. A imagem precisa ter algo que só este canal teria, com uma camada de significado que quem assiste reconhece e quem chega sente curiosidade.`,
 ``,
 `FORMATO`,
-...(av ? [
+...(comNome && !av ? [
+`- 16:9, 2560×1440 px.`,
+`- A faixa central de 1546×423 px é o que aparece no celular: o nome e a frase ficam inteiros DENTRO dela. As laterais são só ambiente, sem texto.`,
+``,
+`TIPOGRAFIA (a parte mais importante)`,
+`- Título principal, grande: "${NOME}". Escreva exatamente assim, letra por letra, com os acentos.`,
+FRASE ? `- Embaixo, menor: "${FRASE}".` : null,
+`- O nome é parte da arte, não uma fonte colada por cima: um lettering criado para este canal, ligado ao universo dele (o símbolo, os materiais e a luz da cena podem entrar nas letras). Ele precisa ser marcante a ponto de virar a marca do canal.`,
+`- Base de estilo da letra: algo na linha de ${AT.fonte}. Texto em ${b.paleta[1]}, com destaque em ${b.paleta[2]}${b.paleta[3] ? ' ou ' + b.paleta[3] : ''}.`,
+`- Legível no celular: contraste alto, sem efeitos que borrem as letras, sem outros textos na imagem.`]
+: av ? [
 `- Quadrado 1:1, 800×800 px ou maior.`,
 `- O símbolo centralizado, forte e legível mesmo pequeno: ele aparece num círculo de 48 px.`,
 `- Fundo simples e contraste alto. Sem texto, letras ou números.`]
@@ -1117,10 +1127,10 @@ b.simbolo ? `- Símbolo do canal (a assinatura que se repete na foto, no banner 
 `- 16:9, 2560×1440 px.`,
 `- Tudo o que importa cabe na faixa central de 1546×423 px, que é o que aparece no celular. As laterais são só ambiente.`,
 `- Deixe um espaço escuro e limpo no centro para o nome.`,
-`- Se você escreve texto bem, coloque "${AT.nome || L.nome}"${AT.frase ? ` e, menor, "${AT.frase}"` : ''} nessa faixa central, numa fonte no estilo de ${AT.fonte}. Se não, deixe sem texto, que eu coloco depois.`]),
+`- Não escreva nenhum texto, letra ou número: o nome do canal entra depois, por cima.`]),
 ``,
 sel.length ? `DIREÇÃO SUGERIDA (em inglês, pode usar direto num gerador de imagem)` : null,
-...sel.map((d, i) => (sel.length > 1 ? `${i+1}. ` : '') + d),
+...sel.map((d, i) => (sel.length > 1 ? `${i+1}. ` : '') + (comNome && !av ? d.replace(/,?\s*no text, no letters(, no watermark)?\.?\s*$/i, '') + `, with the title text "${NOME}" in large custom stylized lettering centered in the middle band${FRASE ? `, and a smaller subtitle "${FRASE}" below it` : ''}, all text spelled exactly, no other text, no watermark` : d)),
 ``,
 k == null ? `Gere 2 versões bem diferentes e explique em uma linha a ideia de cada uma.` : `Gere a imagem e explique em uma linha a ideia.`
   ].filter(x => x !== null).join('\n');
@@ -1132,6 +1142,7 @@ function copiar(t){
 }
 $('aCpAv').addEventListener('click', () => copiar(promptIA('av')));
 $('aCpBan').addEventListener('click', () => copiar(promptIA('ban')));
+$('aCpBanNome').addEventListener('click', () => copiar(promptIA('ban', null, true)));
 $('aDlRefs').addEventListener('click', async () => {
   const refs = await refsDoCanal(); if (!refs.length) { toast('Este canal não tem thumbs para baixar'); return; }
   refs.forEach((b, i) => setTimeout(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = slug(AT.nome||'canal').slice(2) + `-referencia-${i+1}.jpg`; a.click(); }, i * 400));
