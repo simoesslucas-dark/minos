@@ -231,6 +231,24 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .ident{border-color:rgba(255,42,61,.35)}
 @media(max-width:700px){.chead{grid-template-columns:1fr;justify-items:center;text-align:center}.ch-row{grid-template-columns:40px minmax(0,1fr) auto}.ch-row .pill{display:none}}
 .sbtn{color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}.sbtn:hover{border-color:rgba(236,230,243,.25)}
+.ahead{margin-bottom:16px}
+.aopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.aopts.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+.aop{position:relative;border:2px solid transparent;border-radius:16px;padding:0;background:var(--panel2);cursor:pointer;overflow:hidden;aspect-ratio:1}
+.aopts.wide .aop{aspect-ratio:16/9}
+.aop.on{border-color:#ff2a3d}
+.aop img{width:100%;height:100%;object-fit:cover;display:block}
+.aop .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;padding:10px}
+.aop .rg{position:absolute;right:8px;bottom:8px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(7,6,11,.75);color:var(--ink);font-size:17px;cursor:pointer}
+.atx{display:grid;gap:12px;margin-top:10px}
+.sw{display:flex;gap:8px;margin-top:6px}.sw span{width:34px;height:34px;border-radius:8px;border:1px solid var(--line)}
+.ytmock{background:#0f0f0f;border-radius:14px;overflow:hidden;margin-top:12px}
+.ytmock #aBanPrev{width:100%;display:block;aspect-ratio:1280/212}
+.ytrow{display:flex;gap:18px;align-items:center;padding:18px 22px;color:#f1f1f1}
+.ytrow canvas{width:96px;height:96px;border-radius:50%;flex:none}
+.ytrow b{font-size:24px;font-weight:700}
+.abanner{width:100%;height:auto;border-radius:12px;display:block;margin-top:10px}
+@media(max-width:700px){.aopts{grid-template-columns:repeat(2,minmax(0,1fr))}.aopts.wide{grid-template-columns:1fr}.ytrow canvas{width:64px;height:64px}.ytrow b{font-size:18px}}
 .capt{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px;cursor:pointer}
 .capt input{width:18px;height:18px;margin-top:2px;accent-color:#ff2a3d;flex:none}
 .home .usign{font-size:17px;gap:8px;margin-top:4px}
@@ -371,6 +389,36 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
   <div id="cRes" hidden></div>
 </section>
 
+<section class="view" id="v-atelie" hidden>
+  <div class="go" style="margin:0 0 14px"><button class="btn sm" type="button" id="aBack">← Voltar à nota do canal</button></div>
+  <div class="ahead"><div><p class="kick">Ateliê do Minos</p><h1 id="aTitle">Identidade do canal</h1><p class="muted" id="aSub" style="margin-top:8px;max-width:760px"></p></div></div>
+  <div id="aStatus" class="panel card" hidden></div>
+  <div id="aBody" hidden>
+    <div class="panel card aprev">
+      <div class="hd"><h3>Como o canal fica</h3><span class="muted" style="font-size:14px">prévia no computador</span></div>
+      <div class="ytmock"><canvas id="aBanPrev" width="1280" height="212"></canvas><div class="ytrow"><canvas id="aAvPrev" width="160" height="160"></canvas><div><b id="aNomePrev"></b><br><span class="muted" id="aMetaPrev"></span></div></div></div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel card"><h3>Texto e estilo</h3>
+        <div class="atx">
+          <label class="f">Nome no banner<input id="aNome"></label>
+          <label class="f">Frase do banner<input id="aFrase"></label>
+          <label class="f">Fonte<select id="aFonte"></select></label>
+          <div><span class="muted" style="font-size:14px">Paleta</span><div class="sw" id="aPal"></div></div>
+          <label class="capt" style="margin:0"><input type="checkbox" id="aSafe" checked> <span>Mostrar a área que aparece em todas as telas</span></label>
+        </div>
+      </div>
+      <div class="panel card" style="align-content:start;justify-content:flex-start"><h3>Conceito</h3><p id="aConc" style="margin:8px 0 0"></p><p class="muted" id="aEst" style="font-size:14px;margin:10px 0 0"></p></div>
+    </div>
+    <div class="panel card" style="margin-top:16px"><div class="hd"><h3>Foto do canal</h3><span class="muted" style="font-size:14px">toque para escolher · ↻ gera outra</span></div><div class="aopts" id="aAvs"></div></div>
+    <div class="panel card" style="margin-top:16px"><div class="hd"><h3>Fundo do banner</h3><span class="muted" style="font-size:14px">toque para escolher · ↻ gera outro</span></div><div class="aopts wide" id="aBans"></div></div>
+    <div class="panel card" style="margin-top:16px"><div class="hd"><h3>Banner pronto · 2560×1440</h3></div><canvas id="aBanner" width="2560" height="1440" class="abanner"></canvas>
+      <div class="go"><button class="btn pri" type="button" id="aDlBan">Baixar banner</button><button class="btn" type="button" id="aDlAv">Baixar foto (800×800)</button><button class="btn" type="button" id="aRedo">Refazer o conceito</button></div>
+      <p class="muted" style="font-size:14px">No YouTube Studio: Personalização → Branding. As imagens são feitas por IA de um serviço público grátis (Pollinations); confira antes de usar.</p>
+    </div>
+  </div>
+</section>
+
 <section class="view" id="v-laudo" hidden>
   <div class="lhead">
     <div class="panel verd">
@@ -444,6 +492,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
     <label class="f">Modelo<select id="cModel"><option value="auto">Automático (o melhor disponível)</option></select></label>
     <label class="f">Nota mínima para aprovar<input id="cMin" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
   </div>
+  <label class="f">Motor de imagens do Ateliê<select id="cImg"><option>Grátis, sem chave (Pollinations)</option><option disabled>Cloudflare (em breve)</option></select></label>
   <p class="muted" id="cTest" style="font-size:14px"></p>
   <div class="acts"><button class="btn" type="button" id="cTestBtn">Testar a chave</button><button class="btn" value="cancel" formnovalidate>Fechar</button><button class="btn pri" value="ok" id="cSave">Salvar</button></div>
 </form></dialog>
@@ -474,7 +523,7 @@ const CRIT = [
 const cfg = () => ({ key: store.get('key',''), model: store.get('model','auto'), min: store.get('min',70) });
 
 /* navegação */
-const views = ['home','painel','novo','prog','laudo','canal'];
+const views = ['home','painel','novo','prog','laudo','canal','atelie'];
 let DEMO = false;
 const show = v => { views.forEach(x => $('v-'+x).hidden = x !== v); $('tabNovo').setAttribute('aria-current', v==='novo'?'page':'false'); $('tabPainel').hidden = v==='painel' || isEmpty(); if (v==='home') { const bl = $('bigLogo'); bl.classList.remove('anim'); void bl.offsetWidth; bl.classList.add('anim'); } if (v==='home') $('hDemo').textContent = isEmpty() ? 'Ver com exemplos' : 'Ir para o painel'; if (v==='painel') renderPainel(); if (v==='novo') fillCanais(); window.scrollTo({top:0}); };
 const isEmpty = () => !getCanais().length && !getLaudos().length;
@@ -768,13 +817,140 @@ function renderCRes(L){
   </div>
   ${L.ident ? `<div class="panel card ${L.ident.precisa_nova ? 'ident' : ''}" style="margin-top:16px"><h3>${L.ident.precisa_nova ? 'Precisa de identidade nova' : 'Identidade: o que manter'}</h3><p style="margin:8px 0 0">${esc(L.ident.direcao || '')}</p>${L.ident.precisa_nova ? '<p class="muted" style="font-size:14px;margin:10px 0 0">O Ateliê do Minos (próxima fase) vai criar logo, banner e thumbnails a partir desta direção.</p>' : ''}</div>` : ''}
   ${L.vids?.length ? `<div class="panel card" style="margin-top:16px"><div class="hd"><h3>Vídeos que o Minos olhou</h3><span class="muted" style="font-size:14px">${L.viuVideo ? 'assistiu ao começo do mais recente' : 'títulos e thumbnails'}</span></div><div class="cthumbs">${L.vids.map(v => `<figure><a href="https://youtu.be/${esc(v.id)}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy"></a><figcaption>${esc(v.titulo)}<br><small>${Number(v.views).toLocaleString('pt-BR')} views · ${mmss(v.dur)}</small></figcaption></figure>`).join('')}</div></div>` : ''}
-  <div class="go"><button class="btn" type="button" id="cCopy">Copiar nota do canal</button>${DEMO ? '' : '<button class="btn" type="button" id="cDel">Apagar</button>'}</div>`;
+  <div class="go"><button class="btn ${L.ident?.precisa_nova || !L.aprovado ? 'pri' : ''}" type="button" id="cAtelie">${L.atelie ? 'Abrir o Ateliê' : 'Criar logo e banner no Ateliê'}</button><button class="btn" type="button" id="cCopy">Copiar nota do canal</button>${DEMO ? '' : '<button class="btn" type="button" id="cDel">Apagar</button>'}</div>`;
   requestAnimationFrame(() => requestAnimationFrame(() => { const a = $('cArc'); if (a) a.style.strokeDashoffset = (326.7*(1-L.score/100)).toFixed(1); }));
   $('cBack').onclick = () => openCanal('');
+  $('cAtelie').onclick = () => openAtelie(L);
   $('cCopy').onclick = () => copy(`MINOS · nota do canal ${L.nome}\nNota ${L.score}/100 · ${L.aprovado ? 'Canal com identidade' : 'Genérico/abaixo da mínima'}\n${L.frase}\n${L.resumo}\n\n` + CCRIT.map(c => `${c.n}: ${L.notas[c.k]} — ${L.porque[c.k]||''}`).join('\n') + '\n\nO que fazer:\n' + (L.acoes||[]).map(a => '- ' + a.acao).join('\n'), 'Nota copiada');
   let armed = false;
   if ($('cDel')) $('cDel').onclick = e => { if (!armed) { armed = true; e.target.textContent = 'Toque de novo para apagar'; return; } store.set('claudos', store.get('claudos', []).filter(x => x.id !== L.id)); openCanal(''); toast('Apagado'); };
 }
+
+/* ateliê */
+const FONTES = ['Unbounded','Bebas Neue','Anton','Cinzel','Playfair Display','Oswald','Space Grotesk','Creepster','Nosifer','Montserrat','Righteous','Russo One'];
+const fontOk = {};
+async function loadFont(f){
+  if (fontOk[f]) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(f)}:wght@400;700;900&display=swap`; document.head.appendChild(l);
+  await new Promise(r => { l.onload = r; l.onerror = r; setTimeout(r, 4000); });
+  try { await document.fonts.load(`700 80px "${f}"`); } catch(e){}
+  fontOk[f] = true;
+}
+const polUrl = (prompt, w, hgt, seed) => `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${w}&height=${hgt}&seed=${seed}&model=flux&nologo=true&private=true`;
+const imgCache = {};
+function loadImg(url){
+  if (imgCache[url]) return imgCache[url];
+  return imgCache[url] = new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => { delete imgCache[url]; rej(new Error('A imagem não veio')); }; i.src = url; setTimeout(() => { if (!i.complete) { i.src = ''; delete imgCache[url]; rej(new Error('Demorou demais')); } }, 120000); });
+}
+async function gemJSON(text){
+  const key = cfg().key; if (!key) throw new Error('Coloque a chave do Gemini em Ajustes');
+  const body = JSON.stringify({contents:[{role:'user', parts:[{text}]}], generationConfig:{temperature:.8, responseMimeType:'application/json', maxOutputTokens:4096}});
+  let last = null;
+  for (const m of modelOrder()) for (let t = 0; t < 2; t++) {
+    const r = await fetch(`${API}/v1beta/models/${encodeURIComponent(m)}:generateContent`, {method:'POST', headers:{'x-goog-api-key':key,'Content-Type':'application/json'}, body});
+    if (r.ok) { const j = await r.json(); const txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join(''); try { return parseJSON(txt); } catch(e){ last = e; break; } }
+    last = new Error(m + ': ' + await errText(r));
+    if (r.status === 503 || r.status === 500) { await new Promise(x => setTimeout(x, 5000)); continue; }
+    break;
+  }
+  throw last || new Error('Nenhum modelo respondeu');
+}
+const briefPrompt = L => `Você é o diretor de arte do Ateliê do Minos (Umbra). Crie a identidade visual de um canal do YouTube sem rosto (faceless) a partir desta avaliação:
+${JSON.stringify({canal:L.nome, handle:L.handle, frase:L.frase, publico:L.publico, generico:L.generico, falta:L.falta, direcao:L.ident?.direcao, roupagem:L.porque?.roupagem, titulos_recentes:(L.vids||[]).map(v => v.titulo)}, null, 1)}
+
+Regras:
+- A identidade precisa dar PROFUNDIDADE e um conceito próprio, ligada ao conteúdo real do canal; nada genérico.
+- Foto do canal: um símbolo ou mascote forte, centralizado, que funcione pequeno (redondo, 48 px); fundo simples; SEM texto, letras ou números.
+- Banner: uma cena ampla do universo do canal, com espaço livre no centro para o nome; SEM texto, letras, números ou logotipos.
+- Os prompts de imagem em INGLÊS, detalhados (estilo, luz, cores, composição), terminando com "no text, no letters, no watermark".
+- fonte: escolha UMA desta lista: ${FONTES.join(', ')}.
+- paleta: 4 cores em hex (fundo escuro, cor principal do texto, cor de destaque, cor de apoio).
+Responda SOMENTE JSON:
+{"conceito":"2 frases em português sobre a identidade","estilo":"o estilo visual em poucas palavras, em português","nome":"nome do canal como deve aparecer no banner (mantenha o nome atual)","frase":"frase curta do banner em português, até 40 caracteres","fonte":"…","paleta":["#…","#…","#…","#…"],"foto_prompts":["…","…","…"],"banner_prompts":["…","…"]}`;
+let AT = null; // {L, b, av, ban, avSeeds, banSeeds}
+async function openAtelie(L){
+  show('atelie'); window.scrollTo({top:0});
+  $('aTitle').textContent = 'Identidade de ' + L.nome; $('aSub').textContent = 'A partir da nota do canal, o Minos cria um conceito, 3 opções de foto e 2 de banner. O nome e a frase são escritos por ele, porque a IA erra as letras.';
+  AT = { L, ...(L.atelie || {}) };
+  if (!AT.b) await novoConceito(); else await montarAtelie();
+}
+async function novoConceito(){
+  const L = AT.L;
+  if (DEMO && !L.atelie) { toast('Nos exemplos o Ateliê mostra uma identidade pronta'); }
+  $('aBody').hidden = true; const st = $('aStatus'); st.hidden = false;
+  st.innerHTML = '<div class="st on"><i aria-hidden="true"></i><span>O Minos está criando o conceito da identidade…</span><small></small></div>';
+  try {
+    const b = DEMO ? DEMO_ATELIE : await gemJSON(briefPrompt(L));
+    if (!FONTES.includes(b.fonte)) b.fonte = 'Unbounded';
+    b.paleta = (b.paleta || []).filter(c => /^#[0-9a-f]{6}$/i.test(c)); while (b.paleta.length < 4) b.paleta.push(['#0b0a10','#f2efe9','#ff2a3d','#8a7f9c'][b.paleta.length]);
+    AT.b = b; AT.av = 0; AT.ban = 0;
+    AT.avSeeds = (b.foto_prompts||[]).slice(0,3).map(() => Math.floor(Math.random()*1e6));
+    AT.banSeeds = (b.banner_prompts||[]).slice(0,2).map(() => Math.floor(Math.random()*1e6));
+    AT.nome = b.nome || L.nome; AT.frase = b.frase || ''; AT.fonte = b.fonte;
+    salvarAtelie(); await montarAtelie();
+  } catch(e){ st.innerHTML = `<div class="st err"><i aria-hidden="true">!</i><span>${esc(e.message)}</span><small></small></div><div class="go"><button class="btn" type="button" onclick="novoConceito()">Tentar de novo</button></div>`; }
+}
+function salvarAtelie(){
+  const {L, ...rest} = AT; L.atelie = rest;
+  if (DEMO) return; const all = store.get('claudos', []); const i = all.findIndex(x => x.id === L.id); if (i >= 0) { all[i].atelie = rest; store.set('claudos', all); }
+}
+const avUrl = k => AT.b.foto_prompts[k] && polUrl(AT.b.foto_prompts[k], 1024, 1024, AT.avSeeds[k]);
+const banUrl = k => AT.b.banner_prompts[k] && polUrl(AT.b.banner_prompts[k], 1600, 900, AT.banSeeds[k]);
+function opcoes(el, n, urlOf, sel, kind){
+  el.innerHTML = Array.from({length:n}, (_,k) => `<div class="aop ${k===sel?'on':''}" role="button" tabindex="0" data-k="${k}" aria-label="Opção ${k+1}"><span class="ld">Desenhando…<br>pode levar até 1 minuto</span><button class="rg" type="button" data-rg="${k}" aria-label="Gerar outra">↻</button></div>`).join('');
+  for (let k = 0; k < n; k++) { const box = el.children[k]; const u = urlOf(k); loadImg(u).then(img => { if (urlOf(k) !== u) return; const im = document.createElement('img'); im.src = img.src; im.alt = ''; box.querySelector('.ld')?.remove(); box.prepend(im); if (k === (kind==='av'?AT.av:AT.ban)) desenhar(); }).catch(e => { const ld = box.querySelector('.ld'); if (ld) ld.innerHTML = 'Não veio.<br>Toque em ↻'; }); }
+}
+async function montarAtelie(){
+  const b = AT.b; $('aStatus').hidden = true; $('aBody').hidden = false;
+  $('aConc').textContent = b.conceito || ''; $('aEst').textContent = 'Estilo: ' + (b.estilo || '');
+  $('aNome').value = AT.nome; $('aFrase').value = AT.frase;
+  $('aFonte').innerHTML = FONTES.map(f => `<option ${f===AT.fonte?'selected':''}>${esc(f)}</option>`).join('');
+  $('aPal').innerHTML = b.paleta.map(c => `<span style="background:${esc(c)}" title="${esc(c)}"></span>`).join('');
+  $('aNomePrev').textContent = AT.L.nome; $('aMetaPrev').textContent = [AT.L.handle, AT.L.inscritos && AT.L.inscritos !== 'oculto' ? Number(AT.L.inscritos).toLocaleString('pt-BR') + ' inscritos' : null].filter(Boolean).join(' · ');
+  opcoes($('aAvs'), AT.avSeeds.length, avUrl, AT.av, 'av');
+  opcoes($('aBans'), AT.banSeeds.length, banUrl, AT.ban, 'ban');
+  await loadFont(AT.fonte); desenhar();
+}
+function cover(cx, img, x, y, w, hh){ const r = Math.max(w/img.width, hh/img.height), iw = img.width*r, ih = img.height*r; cx.drawImage(img, x + (w-iw)/2, y + (hh-ih)/2, iw, ih); }
+function fitText(cx, t, font, max, size){ let s = size; do { cx.font = font.replace('{s}', s); s -= 4; } while (cx.measureText(t).width > max && s > 20); return s + 4; }
+async function desenhar(){
+  if (!AT?.b) return; const b = AT.b, pal = b.paleta;
+  let av = null, ban = null;
+  try { av = await Promise.race([loadImg(avUrl(AT.av)), new Promise((_,r) => setTimeout(r, 50))]); } catch(e){}
+  try { ban = await Promise.race([loadImg(banUrl(AT.ban)), new Promise((_,r) => setTimeout(r, 50))]); } catch(e){}
+  const c = $('aBanner'), cx = c.getContext('2d');
+  cx.fillStyle = pal[0]; cx.fillRect(0,0,2560,1440);
+  if (ban) cover(cx, ban, 0, 0, 2560, 1440);
+  const g = cx.createLinearGradient(0, 508, 0, 931); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(.5,'rgba(0,0,0,.45)'); g.addColorStop(1,'rgba(0,0,0,0)'); cx.fillStyle = g; cx.fillRect(0, 420, 2560, 600);
+  const nome = AT.nome || '', frase = AT.frase || '';
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  const ns = fitText(cx, nome, `700 {s}px "${AT.fonte}", sans-serif`, 1400, 190);
+  cx.font = `700 ${ns}px "${AT.fonte}", sans-serif`; cx.shadowColor = 'rgba(0,0,0,.6)'; cx.shadowBlur = 30; cx.fillStyle = pal[1];
+  cx.fillText(nome, 1280, frase ? 690 : 720);
+  if (frase) { const fs = fitText(cx, frase, `400 {s}px "Space Grotesk", sans-serif`, 1300, 64); cx.font = `400 ${fs}px "Space Grotesk", sans-serif`; cx.fillStyle = pal[2]; cx.fillText(frase, 1280, 690 + ns*0.62 + 20); }
+  cx.shadowBlur = 0;
+  // prévia: faixa do computador (2560x423 no centro)
+  const p = $('aBanPrev').getContext('2d'); p.drawImage(c, 0, 508, 2560, 423, 0, 0, 1280, 212);
+  // guia da área segura só na tela
+  const prevBig = $('aBanner');
+  prevBig.dataset.safe = $('aSafe').checked ? '1' : '';
+  if ($('aSafe').checked) { cx.save(); cx.strokeStyle = 'rgba(255,42,61,.9)'; cx.setLineDash([18,14]); cx.lineWidth = 5; cx.strokeRect(507, 508, 1546, 423); cx.restore(); }
+  const a = $('aAvPrev').getContext('2d'); a.fillStyle = pal[0]; a.fillRect(0,0,160,160); if (av) cover(a, av, 0, 0, 160, 160);
+}
+['aNome','aFrase'].forEach(id => $(id).addEventListener('input', () => { AT.nome = $('aNome').value; AT.frase = $('aFrase').value; desenhar(); clearTimeout(AT.st); AT.st = setTimeout(salvarAtelie, 600); }));
+$('aFonte').addEventListener('change', async () => { AT.fonte = $('aFonte').value; await loadFont(AT.fonte); desenhar(); salvarAtelie(); });
+$('aSafe').addEventListener('change', desenhar);
+const pick = (el, kind) => el.addEventListener('click', e => {
+  const rg = e.target.closest('[data-rg]');
+  if (rg) { const k = +rg.dataset.rg; (kind==='av' ? AT.avSeeds : AT.banSeeds)[k] = Math.floor(Math.random()*1e6); salvarAtelie(); opcoes(el, kind==='av' ? AT.avSeeds.length : AT.banSeeds.length, kind==='av' ? avUrl : banUrl, kind==='av' ? AT.av : AT.ban, kind); return; }
+  const op = e.target.closest('.aop'); if (!op) return; const k = +op.dataset.k;
+  if (kind==='av') AT.av = k; else AT.ban = k; el.querySelectorAll('.aop').forEach((x,i) => x.classList.toggle('on', i===k)); salvarAtelie(); desenhar();
+});
+pick($('aAvs'), 'av'); pick($('aBans'), 'ban');
+function baixar(canvas, nome){ try { canvas.toBlob(b => { if (!b) { toast('O navegador não deixou exportar a imagem'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png'); } catch(e){ toast('O serviço de imagens não liberou o download: tente gerar de novo'); } }
+$('aDlBan').addEventListener('click', async () => { const s = $('aSafe').checked; $('aSafe').checked = false; await desenhar(); baixar($('aBanner'), slug(AT.nome||'canal').slice(2) + '-banner.png'); $('aSafe').checked = s; desenhar(); });
+$('aDlAv').addEventListener('click', async () => { let img; try { img = await loadImg(avUrl(AT.av)); } catch(e){ toast('A foto ainda não carregou'); return; } const c = document.createElement('canvas'); c.width = c.height = 800; cover(c.getContext('2d'), img, 0, 0, 800, 800); baixar(c, slug(AT.nome||'canal').slice(2) + '-foto.png'); });
+$('aRedo').addEventListener('click', () => novoConceito());
+$('aBack').addEventListener('click', () => { show('canal'); renderCRes(AT.L); });
 
 /* publicação */
 const UP_SCOPES = 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly';
@@ -1200,6 +1376,9 @@ const DEMO_CL = [{ id:'cx1', quando:new Date(Date.now()-864e5).toISOString(), yt
   fortes:['Promessa fácil de entender','Formato em partes com escolhas','Ambientação brasileira rara no nicho'], falta:['Foto e banner com o mesmo estilo das thumbs','Uma série com nome fixo','Calendário de postagem'],
   acoes:[{acao:'Trocar a foto por um close da criatura no estilo 3D', porque:'o canal fica reconhecível no feed e nos comentários'},{acao:'Banner com a escola à noite e o dia de postagem', porque:'ancora o universo e cria hábito'},{acao:'Nomear a série ("Relatos do Abismo · Ep. 1")', porque:'aumenta a maratona entre episódios'}],
   ident:{precisa_nova:false, direcao:'Manter o 3D toon escuro com o amarelo nas frases; levar esse mesmo estilo para foto e banner.'}, vids:[], viuVideo:false }];
+const DEMO_ATELIE = {conceito:'O universo do canal é a escola do interior depois que as luzes apagam: corredores, forro e a criatura que imita vozes. A identidade usa o 3D toon escuro das thumbs e o amarelo das frases.', estilo:'3D toon escuro, luz vermelha, amarelo de alerta', nome:'Relatos do Abismo', frase:'Não abre. Mesmo que seja a voz dela.', fonte:'Bebas Neue', paleta:['#0b0a10','#f4efe6','#ffd23f','#c0242f'],
+  foto_prompts:['3D toon render of a black shadow creature with big white eyes and sharp teeth peeking from a ceiling hatch, centered, simple dark red background, bold silhouette, icon style, no text, no letters, no watermark','3D toon render of a creepy wooden door slightly open with two white eyes in the dark gap, centered, red rim light, simple background, icon style, no text, no letters, no watermark','3D toon render of a smartphone glowing in the dark with a black creature hand on top, centered, simple background, icon style, no text, no letters, no watermark'],
+  banner_prompts:['wide 3D toon render of a Brazilian rural public school at night, empty corridor with red emergency light, ceiling hatch open with two white eyes, cinematic, dark, lots of empty space in the center, no text, no letters, no watermark','wide 3D toon render of a school courtyard at night under rain, lone street lamp, shadow creature on the roof, cinematic, empty center area, no text, no letters, no watermark']};
 refreshForm(); goHome();
 }
 </script>
