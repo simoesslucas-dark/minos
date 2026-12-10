@@ -171,6 +171,14 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .dlg{padding:22px;display:grid;gap:14px}
 .dlg ol{margin:0;padding-left:20px;display:grid;gap:4px;color:var(--muted);font-size:15px}
 .dlg .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.bk{border:1px solid rgba(232,179,106,.35);background:rgba(232,179,106,.06);border-radius:14px;padding:14px 16px;display:grid;gap:10px}
+.bk h3{margin:0;font:600 16px var(--sans)}
+.bk p{margin:0;color:var(--muted);font-size:14px}
+.bk .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bk label.ck{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);cursor:pointer}
+.bk label.ck input{width:18px;height:18px;accent-color:var(--red)}
+.bkprev{display:grid;gap:6px;font-size:15px}
+.bkprev ul{margin:0;padding-left:20px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:500;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px)}
 .toast.on{opacity:1}
 
@@ -518,6 +526,12 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
 
 <dialog id="cfg"><form class="dlg" method="dialog" id="cfgForm">
   <h2>Chave e ajustes</h2>
+  <div class="bk" id="bkBox">
+    <h3>Backup dos seus dados</h3>
+    <p>Guarda canais, laudos, envios e ajustes num arquivo. Use para levar o Minos para outro endereço ou outro navegador.</p>
+    <label class="ck"><input type="checkbox" id="bkKey"> Incluir minha chave de API do Gemini</label>
+    <div class="row"><button class="btn sm" type="button" id="bkDown">Baixar backup</button><button class="btn sm" type="button" id="bkCopy">Copiar backup</button><button class="btn sm" type="button" id="bkRest">Restaurar backup</button></div>
+  </div>
   <p class="muted">Quem assiste ao vídeo é o Gemini, do Google. A chave é grátis e fica guardada só neste navegador.</p>
   <ol><li>Abra <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> e entre com sua conta Google.</li><li>Toque em "Create API key" e copie a chave.</li><li>Cole aqui embaixo e salve.</li></ol>
   <label class="f">Chave do Gemini<input id="cKey" type="password" autocomplete="off" placeholder="AIza…"></label>
@@ -529,6 +543,14 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
   <label class="f" id="cWorkerL" hidden>Endereço do servidor de imagens<input id="cWorker" type="url" placeholder="https://minos-imagens.seu-nome.workers.dev" autocomplete="off"></label>
   <p class="muted" id="cTest" style="font-size:14px"></p>
   <div class="acts"><button class="btn" type="button" id="cTestBtn">Testar a chave</button><button class="btn" value="cancel" formnovalidate>Fechar</button><button class="btn pri" value="ok" id="cSave">Salvar</button></div>
+</form></dialog>
+<dialog id="bkDlg"><form class="dlg" method="dialog" id="bkForm">
+  <h2>Restaurar backup</h2>
+  <p class="muted">Cole o texto do backup ou escolha o arquivo .json baixado.</p>
+  <label class="f">Arquivo<input id="bkFile" type="file" accept=".json,application/json"></label>
+  <label class="f">Ou cole o texto<textarea id="bkTxt" placeholder='{"app":"minos", …}'></textarea></label>
+  <div class="bkprev" id="bkPrev" hidden></div>
+  <div class="acts"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pri" type="button" id="bkGo" disabled>Substituir meus dados</button></div>
 </form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1778,6 +1800,61 @@ const DEMO_CL = [{ id:'cx1', quando:new Date(Date.now()-864e5).toISOString(), yt
 const DEMO_ATELIE = {conceito:'O universo do canal é a escola do interior depois que as luzes apagam: corredores, forro e a criatura que imita vozes. A identidade usa o 3D toon escuro das thumbs e o amarelo das frases.', estilo:'3D toon escuro, luz vermelha, amarelo de alerta', nome:'Relatos do Abismo', frase:'Não abre. Mesmo que seja a voz dela.', fonte:'Bebas Neue', paleta:['#0b0a10','#f4efe6','#ffd23f','#c0242f'],
   foto_prompts:['3D toon render of a black shadow creature with big white eyes and sharp teeth peeking from a ceiling hatch, centered, simple dark red background, bold silhouette, icon style, no text, no letters, no watermark','3D toon render of a creepy wooden door slightly open with two white eyes in the dark gap, centered, red rim light, simple background, icon style, no text, no letters, no watermark','3D toon render of a smartphone glowing in the dark with a black creature hand on top, centered, simple background, icon style, no text, no letters, no watermark'],
   banner_prompts:['wide 3D toon render of a Brazilian rural public school at night, empty corridor with red emergency light, ceiling hatch open with two white eyes, cinematic, dark, lots of empty space in the center, no text, no letters, no watermark','wide 3D toon render of a school courtyard at night under rain, lone street lamp, shadow creature on the roof, cinematic, empty center area, no text, no letters, no watermark']};
+
+/* backup */
+const BK_KEY = 'minos.key';
+const bkMontar = (comChave) => {
+  const dados = {};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k || !k.startsWith('minos.')) continue; if (k === BK_KEY && !comChave) continue; dados[k] = localStorage.getItem(k); }
+  return JSON.stringify({ app:'minos', versao:1, criado:new Date().toISOString(), origem:location.origin, com_chave:!!(comChave && dados[BK_KEY]), dados }, null, 1);
+};
+const bkConta = (dados, k) => { try { const v = JSON.parse(dados['minos.'+k] ?? 'null'); return Array.isArray(v) ? v.length : (v && typeof v === 'object' ? Object.keys(v).length : 0); } catch(e){ return 0; } };
+const pl = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
+const hojeArq = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+$('bkDown').addEventListener('click', () => {
+  const txt = bkMontar($('bkKey').checked);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type:'application/json'})); a.download = 'minos-backup-' + hojeArq() + '.json';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast($('bkKey').checked ? 'Backup baixado (com a chave)' : 'Backup baixado (sem a chave)');
+});
+$('bkCopy').addEventListener('click', () => copy(bkMontar($('bkKey').checked), $('bkKey').checked ? 'Backup copiado (com a chave)' : 'Backup copiado (sem a chave)'));
+const bkDlg = $('bkDlg'); let bkLido = null;
+$('bkRest').addEventListener('click', () => {
+  bkLido = null; $('bkFile').value = ''; $('bkTxt').value = ''; $('bkPrev').hidden = true; $('bkGo').disabled = true;
+  if (typeof bkDlg.showModal === 'function') bkDlg.showModal(); else bkDlg.setAttribute('open','');
+});
+const bkLer = (txt) => {
+  const pv = $('bkPrev'); bkLido = null; $('bkGo').disabled = true;
+  if (!txt.trim()) { pv.hidden = true; return; }
+  pv.hidden = false;
+  let j; try { j = JSON.parse(txt); } catch(e){ pv.innerHTML = '<div class="warn">Esse texto não é um backup válido. Confira se copiou tudo, do primeiro { ao último }.</div>'; return; }
+  const dados = j && j.app === 'minos' && j.dados && typeof j.dados === 'object' ? j.dados : null;
+  const ok = dados && Object.keys(dados).length && Object.entries(dados).every(([k,v]) => k.startsWith('minos.') && typeof v === 'string');
+  if (!ok) { pv.innerHTML = '<div class="warn">Esse arquivo não é um backup do Minos.</div>'; return; }
+  bkLido = dados;
+  const temChave = typeof dados[BK_KEY] === 'string' && dados[BK_KEY].length > 2;
+  const quando = j.criado ? new Date(j.criado).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'}) : '';
+  pv.innerHTML = `<b>Vai entrar${quando ? ' (backup de ' + esc(quando) + ')' : ''}:</b><ul>
+    <li>${pl(bkConta(dados,'canais'),'canal','canais')}</li><li>${pl(bkConta(dados,'laudos'),'laudo de vídeo','laudos de vídeo')}</li><li>${pl(bkConta(dados,'claudos'),'laudo de canal','laudos de canal')}</li><li>${pl(bkConta(dados,'enviados'),'envio ao YouTube registrado','envios ao YouTube registrados')}</li>
+    <li>${temChave ? 'Chave do Gemini: incluída' : 'Chave do Gemini: não está no backup (a chave atual deste navegador fica como está)'}</li></ul>
+    <div class="warn">Os dados atuais do Minos neste navegador serão substituídos.</div>`;
+  $('bkGo').disabled = false;
+};
+$('bkTxt').addEventListener('input', () => bkLer($('bkTxt').value));
+$('bkFile').addEventListener('change', async () => { const f = $('bkFile').files[0]; if (!f) return; const t = await f.text(); $('bkTxt').value = t; bkLer(t); });
+$('bkGo').addEventListener('click', () => {
+  if (!bkLido) return;
+  const chaveAtual = localStorage.getItem(BK_KEY);
+  try {
+    Object.keys(localStorage).filter(k => k.startsWith('minos.')).forEach(k => localStorage.removeItem(k));
+    Object.entries(bkLido).forEach(([k,v]) => localStorage.setItem(k, v));
+    if (!(BK_KEY in bkLido) && chaveAtual != null) localStorage.setItem(BK_KEY, chaveAtual);
+  } catch(e){ toast('Não deu para restaurar: ' + e.message); return; }
+  sessionStorage.setItem('minos_bk_ok', '1');
+  bkDlg.close('cancel'); if (dlg.open) dlg.close('cancel');
+  location.reload();
+});
+if (sessionStorage.getItem('minos_bk_ok')) { sessionStorage.removeItem('minos_bk_ok'); setTimeout(() => toast('Backup restaurado'), 300); }
 refreshForm(); if (!lerPacote()) goHome();
 }
 </script>
