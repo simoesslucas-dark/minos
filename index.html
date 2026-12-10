@@ -488,7 +488,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
         <p class="muted" style="font-size:14px">Feito para crianças: Não.</p>
       </div>
       <div class="panel card"><div class="hd"><h3>5. Enviar</h3></div>
-        <div class="go" style="margin-top:0"><button class="btn pri" type="button" id="pubGo">Enviar ao YouTube</button><a class="btn" id="pubStudio" target="_blank" rel="noopener">Abrir o YouTube Studio</a></div>
+        <div class="go" style="margin-top:0"><button class="btn pri" type="button" id="pubGo">Enviar ao YouTube</button><button class="btn" type="button" id="pubCancel" hidden>Cancelar envio</button><a class="btn" id="pubStudio" target="_blank" rel="noopener">Abrir o YouTube Studio</a></div>
         <div class="pbar" id="pubBar" hidden><i id="pubBarI"></i></div><p class="muted" id="pubMsg" style="font-size:14px"></p>
         <details class="muted" style="font-size:14px;margin-top:8px" id="pubImp"><summary>Importante sobre o envio automático</summary><p>Enquanto o projeto do Google do Minos não passa pela auditoria da API do YouTube, os vídeos enviados por aqui ficam travados como privados. Até lá, use "Só enviar (privado)" para testar, ou publique pelo Studio copiando título, descrição e tags da Embalagem. A auditoria é gratuita e fica para a fase de publicação.</p></details>
       </div>
@@ -503,7 +503,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
     </div>
     <label class="f" id="shWhenL" style="margin-top:10px;max-width:320px">Primeiro Short (seu horário)<input type="datetime-local" id="shWhen"></label>
     <p class="muted" style="font-size:14px">Cada envio gasta 1.600 dos 10.000 pontos diários da API do YouTube: cabem 6 envios por dia, contando o vídeo longo. Se a cota acabar, o Minos para e você continua no dia seguinte.</p>
-    <div class="go" style="margin-top:0"><button class="btn pri" type="button" id="shGo">Enviar os Shorts</button></div>
+    <div class="go" style="margin-top:0"><button class="btn pri" type="button" id="shGo">Enviar os Shorts</button><button class="btn" type="button" id="shCancel" hidden>Cancelar envio</button></div>
     <div class="pbar" id="shBar" hidden><i id="shBarI"></i></div><p class="muted" id="shMsg" style="font-size:14px"></p>
   </div>
     </div>
@@ -1244,7 +1244,9 @@ $('pubGo').addEventListener('click', async () => {
   if ([...titulo].length > 100) { toast('O título passa de 100 caracteres'); return; }
   const desc = ($('eDesc').value || L.descricao || '').replace(/[<>]/g, '').slice(0, 5000);
   let tags = [], tot = 0; for (const t of L.tags) { const n = t.length + (t.includes(' ') ? 2 : 0) + 1; if (tot + n > 480) break; tags.push(t.replace(/[<>]/g,'')); tot += n; }
-  const btn = $('pubGo'); btn.disabled = true;
+  { const d = jaEnviado(pubVidF) || (L.pub ? {videoId: L.pub.videoId, quando: L.pub.quando} : null);
+    if (d && !confirm(`Este vídeo já foi enviado em ${fmtDH(d.quando)} (youtu.be/${d.videoId}).\n\nEnviar de novo cria um vídeo REPETIDO no canal. Enviar mesmo assim?`)) { pubMsg('Envio não feito: o vídeo já estava no canal.'); return; } }
+  const btn = $('pubGo'); btn.disabled = true; $('pubCancel').hidden = false; upBusy = true;
   try {
     pubMsg('Abrindo o login do Google: escolha a conta do canal ' + c.nome + '…');
     const H = await ytAuth(c);
@@ -1256,14 +1258,16 @@ $('pubGo').addEventListener('click', async () => {
     let thumbOk = null;
     if (pubThF) { pubMsg('Enviando a thumbnail…'); const r = await fetch('https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=' + encodeURIComponent(vid.id), { method:'POST', headers: {...H, 'Content-Type': pubThF.type || 'image/jpeg'}, body: pubThF }); thumbOk = r.ok ? true : ((await r.json().catch(()=>({}))).error?.message || 'erro ' + r.status); }
     L.pub = { videoId: vid.id, modo, publishAt, quando: new Date().toISOString(), titulo, status: vid.status || null };
+    marcaEnviado(pubVidF, {videoId: vid.id, quando: L.pub.quando, titulo});
     if (L.pacote) { L.pacote.julgamento = { nota: L.score, aprovado: L.score == null ? null : L.aprovado, titulo_final: titulo, agendado: publishAt, youtube_id: vid.id }; histUmbra(L, modo === 'agendar' ? 'agendou o vídeo' : modo === 'public' ? 'publicou o vídeo' : 'enviou o vídeo como privado'); }
     saveLaudo(L, {pub: L.pub, pubTitulo: titulo, pacote: L.pacote});
     renderPub(L);
     const travado = vid.status?.uploadStatus === 'rejected' || vid.status?.rejectionReason;
     pubMsg((modo === 'agendar' ? 'Pronto: agendado para ' + fmtDH(publishAt) + '.' : modo === 'public' ? 'Pronto: publicado.' : 'Pronto: enviado como privado.') + (thumbOk === true ? ' Thumbnail aplicada.' : thumbOk ? ' A thumbnail não entrou (' + thumbOk + '); coloque pelo Studio. Canais precisam estar verificados por telefone para usar thumbnail própria.' : '') + (travado ? ' O YouTube marcou o vídeo: confira no Studio.' : ''));
   } catch(e){ pubMsg(e.message); toast(e.message); }
-  finally { btn.disabled = false; }
+  finally { btn.disabled = false; $('pubCancel').hidden = true; upBusy = false; ytAbort = null; }
 });
+$('pubCancel').addEventListener('click', () => cancelar());
 
 /* envio ao YouTube: login, upload resumable e cota */
 async function ytAuth(c){
@@ -1274,12 +1278,25 @@ async function ytAuth(c){
   return H;
 }
 const ytErr = (j, st) => { const r = j?.error?.errors?.[0]?.reason || ''; if (/quotaExceeded/.test(r)) return 'A cota diária da API do YouTube acabou (10.000 pontos, cerca de 6 envios). Continue amanhã: ela renova às 5h, horário de Brasília.'; if (/uploadLimitExceeded/.test(r)) return 'O YouTube limitou os envios deste canal por hoje. Tente amanhã.'; return j?.error?.message || 'O YouTube recusou o envio (erro ' + st + ')'; };
+let ytAbort = null;
+const fpArq = f => [f.name, f.size, f.lastModified].join('|');
+const enviados = () => store.get('enviados', {});
+const marcaEnviado = (f, info) => { const e = enviados(); e[fpArq(f)] = info; const ks = Object.keys(e); if (ks.length > 200) delete e[ks[0]]; store.set('enviados', e); };
+const jaEnviado = f => enviados()[fpArq(f)] || null;
+const cancelar = () => { if (ytAbort) ytAbort.abort(); };
 async function ytSend(H, file, meta, onP){
-  const st = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', { method:'POST', headers: {...H, 'Content-Type':'application/json; charset=UTF-8', 'X-Upload-Content-Length': String(file.size), 'X-Upload-Content-Type': file.type || 'video/mp4'}, body: JSON.stringify(meta) });
+  const ac = new AbortController(); ytAbort = ac;
+  const cancelado = () => new Error('Envio cancelado. Nada foi criado no canal.');
+  if (ac.signal.aborted) throw cancelado();
+  let st;
+  try { st = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', { method:'POST', headers: {...H, 'Content-Type':'application/json; charset=UTF-8', 'X-Upload-Content-Length': String(file.size), 'X-Upload-Content-Type': file.type || 'video/mp4'}, body: JSON.stringify(meta), signal: ac.signal }); }
+  catch(e) { throw ac.signal.aborted ? cancelado() : e; }
   if (!st.ok) { const j = await st.json().catch(()=>({})); throw new Error(ytErr(j, st.status)); }
   const loc = st.headers.get('Location'); if (!loc) throw new Error('O YouTube não devolveu o endereço de envio');
   return new Promise((res, rej) => {
     const x = new XMLHttpRequest(); x.open('PUT', loc); x.setRequestHeader('Content-Type', file.type || 'video/mp4');
+    if (ac.signal.aborted) return rej(cancelado());
+    ac.signal.addEventListener('abort', () => { x.abort(); fetch(loc, {method:'DELETE', headers:H}).catch(()=>{}); rej(cancelado()); });
     x.upload.onprogress = e => { if (e.lengthComputable) onP(e.loaded / e.total * 100); };
     x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch(e){} x.status < 300 && j.id ? res(j) : rej(new Error(ytErr(j, x.status))); };
     x.onerror = () => rej(new Error('A conexão caiu durante o envio'));
@@ -1316,13 +1333,18 @@ $('shGo').addEventListener('click', async () => {
   const c = getCanais().find(x => x.id === L.canalId);
   if (!c || !c.conectado) { toast('Conecte o canal primeiro (passo 1)'); return; }
   const pend = L.shorts.filter(x => !x.videoId);
-  const fila = pend.map((sh, k) => [sh, shFiles[k]]).filter(([, f]) => f);
+  let fila = pend.map((sh, k) => [sh, shFiles[k]]).filter(([, f]) => f);
   if (!fila.length) { toast('Escolha os arquivos dos Shorts'); return; }
+  const dups = fila.filter(([, f]) => jaEnviado(f));
+  if (dups.length && !confirm(`${dups.map(([, f]) => f.name).join(', ')} já ${dups.length > 1 ? 'foram enviados' : 'foi enviado'} antes.\n\nOK: enviar de novo (cria vídeo REPETIDO no canal).\nCancelar: pular ${dups.length > 1 ? 'esses' : 'esse'} e enviar só os novos.`)) {
+    fila = fila.filter(([, f]) => !jaEnviado(f));
+    if (!fila.length) { $('shMsg').textContent = 'Nada enviado: todos os arquivos escolhidos já estavam no canal.'; return; }
+  }
   const modo = document.querySelector('input[name=shQ]:checked').value;
   let t0 = null;
   if (modo === 'agendar') { const w = $('shWhen').value; if (!w) { toast('Escolha a data do primeiro Short'); return; } t0 = new Date(w); if (t0.getTime() < Date.now() + 15*60e3) { toast('Agende para pelo menos 15 minutos à frente'); return; } }
   const longo = L.pub?.publishAt ? new Date(L.pub.publishAt) : null;
-  const btn = $('shGo'); btn.disabled = true; const msg = t => { $('shMsg').textContent = t; };
+  const btn = $('shGo'); btn.disabled = true; $('shCancel').hidden = false; upBusy = true; const msg = t => { $('shMsg').textContent = t; };
   let feitos = 0;
   try {
     msg('Abrindo o login do Google: escolha a conta do canal ' + c.nome + '…');
@@ -1336,20 +1358,21 @@ $('shGo').addEventListener('click', async () => {
         status: { privacyStatus: 'private', selfDeclaredMadeForKids: false, containsSyntheticMedia: $('pubSint').checked, ...(publishAt ? {publishAt} : {}) } };
       const vid = await ytSend(H, f, meta, p => { $('shBarI').style.width = ((k + p/100) / fila.length * 100) + '%'; msg(`Enviando a Parte ${sh.n} (${k+1} de ${fila.length})… ${p.toFixed(0)}%`); });
       Object.assign(sh, { videoId: vid.id, publishAt, quando: new Date().toISOString(), status: vid.status || null });
+      marcaEnviado(f, {videoId: vid.id, quando: sh.quando, titulo: sh.titulo});
       feitos++;
       histUmbra(L, `${publishAt ? 'agendou' : 'enviou'} o Short ${sh.n}`);
       saveLaudo(L, {shorts: L.shorts, pacote: L.pacote});
     }
-    shFiles = shFiles.slice(feitos);
-    $('shFiles').value = '';
+    shFiles = []; $('shFiles').value = '';
     renderShorts(L);
     const ult = fila[fila.length-1][0];
-    msg(`Pronto: ${feitos} ${feitos === 1 ? 'Short enviado' : 'Shorts enviados'}${t0 ? `, agendados de ${fmtDH(t0.toISOString())} até ${fmtDH(ult.publishAt)}` : ' como privados'}.${longo && t0 && t0 < longo ? ' Atenção: o primeiro Short sai antes do vídeo longo.' : ''} Confira no Studio se aparecem como Agendado; se aparecerem como "Privado (bloqueado)", é a trava de projeto sem auditoria.`);
+    msg(`Pronto: ${feitos} ${feitos === 1 ? 'Short enviado' : 'Shorts enviados'}${t0 ? (feitos === 1 ? `, agendado para ${fmtDH(ult.publishAt)}` : `, agendados de ${fmtDH(t0.toISOString())} até ${fmtDH(ult.publishAt)}`) : feitos === 1 ? ' como privado' : ' como privados'}.${longo && t0 && t0 < longo ? ' Atenção: o primeiro Short sai antes do vídeo longo.' : ''} Confira no Studio se aparecem como Agendado; se aparecerem como "Privado (bloqueado)", é a trava de projeto sem auditoria.`);
   } catch(e) {
-    shFiles = shFiles.slice(feitos); $('shFiles').value = ''; renderShorts(L);
-    msg((feitos ? `${feitos} enviado${feitos>1?'s':''}. ` : '') + e.message); toast(e.message);
-  } finally { btn.disabled = false; }
+    shFiles = []; $('shFiles').value = ''; renderShorts(L);
+    msg((feitos ? `${feitos} enviado${feitos>1?'s':''}. ` : '') + e.message + ' Escolha os arquivos de novo para continuar.'); toast(e.message);
+  } finally { btn.disabled = false; $('shCancel').hidden = true; upBusy = false; ytAbort = null; }
 });
+$('shCancel').addEventListener('click', cancelar);
 
 /* pacote Umbra vindo da Anima (#umbra=) */
 const normNome = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -1712,7 +1735,8 @@ $('againBtn').addEventListener('click', () => goHome());
 $('cpLaudo').addEventListener('click', () => { const L = curLaudo; if (!L) return; if (L.score == null) { toast('Este vídeo ainda não foi julgado'); return; } const nome = Object.fromEntries(CRIT.map(c => [c.k, c.n])); copy(`MINOS · laudo de "${L.titulo}"\nNota ${L.score}/100 · ${L.aprovado?'Aprovado':'Corrigir antes'} (mínima ${L.min})\n${L.resumo}\n\n` + CRIT.map(c => `${c.n}: ${L.notas[c.k]} — ${L.porque[c.k]||''}`).join('\n') + '\n\nCorrigir:\n' + L.problemas.map(p => `${p.t} [${nome[p.criterio]||p.criterio}, ${p.gravidade}] ${p.problema} → ${p.correcao}`).join('\n'), 'Laudo copiado'); });
 $('delLaudo').addEventListener('click', () => { if (!curLaudo) return; if (DEMO) { toast('Nos exemplos não dá para apagar'); return; } if ($('delLaudo').dataset.sure !== '1') { $('delLaudo').dataset.sure = '1'; $('delLaudo').textContent = 'Toque de novo para apagar'; setTimeout(() => { $('delLaudo').dataset.sure = ''; $('delLaudo').textContent = 'Apagar este laudo'; }, 3000); return; } store.set('laudos', store.get('laudos', []).filter(x => x.id !== curLaudo.id)); $('delLaudo').dataset.sure = ''; $('delLaudo').textContent = 'Apagar este laudo'; toast('Laudo apagado'); goHome(); });
 
-window.addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
+let upBusy = false;
+window.addEventListener('beforeunload', e => { if (busy || upBusy) { e.preventDefault(); e.returnValue = ''; } });
 
 $('hVideo').addEventListener('change', e => { const f = e.target.files[0]; if (f) { setVideo(f); show('novo'); } });
 wireDrop($('hDrop'), f => { setVideo(f); show('novo'); });
