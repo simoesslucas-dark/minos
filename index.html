@@ -287,6 +287,14 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .lr .cv{width:112px;aspect-ratio:16/9;border-radius:8px;background:linear-gradient(135deg,#2a2236,#16111f);object-fit:cover;display:block}
 .lr .tt2{font-weight:500}
 .lr small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.umb{border-color:rgba(255,42,61,.45);background:linear-gradient(180deg,rgba(255,42,61,.07),transparent)}
+.shl{display:grid;gap:8px;margin-top:12px}
+.shr{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.shr .n{font-family:var(--title);font-weight:600;white-space:nowrap}
+.shr input{width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.shr small{grid-column:2/4;color:var(--muted);font-size:13px}
+.shr .ok{color:#9be7b5;font-size:13px;white-space:nowrap}
+.shr a{font-size:13px}
 .lr .sc2{font-family:var(--title);font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
 .pill{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
 .pill.ok{color:#9be7b5;border-color:rgba(95,211,138,.4)}.pill.no{color:#ffb3ba;border-color:rgba(255,42,61,.45)}
@@ -458,6 +466,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
   <div id="lp-pub" class="emb" hidden>
     <div class="panel card" id="pubLock"><h3>Publicação travada</h3><p class="muted" id="pubLockTx"></p></div>
     <div id="pubOpen">
+      <div class="panel card umb" id="pubAnima" hidden></div>
       <div class="panel card" id="pubDone" hidden></div>
       <div class="panel card"><div class="hd"><h3>1. Canal</h3></div><div id="pubCanal"></div></div>
       <div class="panel card"><div class="hd"><h3>2. Título</h3></div><div id="pubTitles" class="opts"></div></div>
@@ -481,8 +490,22 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
       <div class="panel card"><div class="hd"><h3>5. Enviar</h3></div>
         <div class="go" style="margin-top:0"><button class="btn pri" type="button" id="pubGo">Enviar ao YouTube</button><a class="btn" id="pubStudio" target="_blank" rel="noopener">Abrir o YouTube Studio</a></div>
         <div class="pbar" id="pubBar" hidden><i id="pubBarI"></i></div><p class="muted" id="pubMsg" style="font-size:14px"></p>
-        <details class="muted" style="font-size:14px;margin-top:8px"><summary>Importante sobre o envio automático</summary><p>Enquanto o projeto do Google do Minos não passa pela auditoria da API do YouTube, os vídeos enviados por aqui ficam travados como privados. Até lá, use "Só enviar (privado)" para testar, ou publique pelo Studio copiando título, descrição e tags da Embalagem. A auditoria é gratuita e fica para a fase de publicação.</p></details>
+        <details class="muted" style="font-size:14px;margin-top:8px" id="pubImp"><summary>Importante sobre o envio automático</summary><p>Enquanto o projeto do Google do Minos não passa pela auditoria da API do YouTube, os vídeos enviados por aqui ficam travados como privados. Até lá, use "Só enviar (privado)" para testar, ou publique pelo Studio copiando título, descrição e tags da Embalagem. A auditoria é gratuita e fica para a fase de publicação.</p></details>
       </div>
+  <div class="panel card" id="pubShorts" hidden style="margin-top:16px">
+    <div class="hd"><h3>6. Shorts</h3><span class="muted" style="font-size:14px" id="shN"></span></div>
+    <p class="muted" style="font-size:14px;margin:0 0 10px">Escolha os arquivos dos Shorts que a Anima gerou. Pode escolher só um para testar. Eles entram na ordem do número no nome do arquivo.</p>
+    <label class="f">Arquivos dos Shorts<input type="file" accept="video/*" multiple id="shFiles"></label>
+    <div id="shList" class="shl"></div>
+    <div class="opts" style="margin-top:12px">
+      <label class="opt"><input type="radio" name="shQ" value="agendar" checked><span><b>Agendar um por dia</b><br><span class="muted">O primeiro na data abaixo, os seguintes nos dias seguintes, no mesmo horário.</span></span></label>
+      <label class="opt"><input type="radio" name="shQ" value="private"><span><b>Só enviar (privado)</b><br><span class="muted">Sobem como rascunho para conferir no Studio.</span></span></label>
+    </div>
+    <label class="f" id="shWhenL" style="margin-top:10px;max-width:320px">Primeiro Short (seu horário)<input type="datetime-local" id="shWhen"></label>
+    <p class="muted" style="font-size:14px">Cada envio gasta 1.600 dos 10.000 pontos diários da API do YouTube: cabem 6 envios por dia, contando o vídeo longo. Se a cota acabar, o Minos para e você continua no dia seguinte.</p>
+    <div class="go" style="margin-top:0"><button class="btn pri" type="button" id="shGo">Enviar os Shorts</button></div>
+    <div class="pbar" id="shBar" hidden><i id="shBarI"></i></div><p class="muted" id="shMsg" style="font-size:14px"></p>
+  </div>
     </div>
   </div>
   <div class="go"><button class="btn pri" type="button" id="againBtn">Voltar ao painel</button><button class="btn" type="button" id="cpLaudo">Copiar laudo</button><button class="btn" type="button" id="delLaudo">Apagar este laudo</button></div>
@@ -623,7 +646,7 @@ const canalByName = n => getCanais().find(c => c.nome.toLowerCase() === String(n
 const fillCanais = () => { $('canais').innerHTML = getCanais().map(c => `<option value="${esc(c.nome)}">`).join(''); };
 const hue = s => { let x = 0; for (const ch of String(s)) x = (x*31 + ch.charCodeAt(0)) % 360; return x; };
 const avatar = (c, big) => c.foto ? `<span class="av ${big?'big':''}"><img src="${esc(c.foto)}" alt="" referrerpolicy="no-referrer"></span>` : `<span class="av ${big?'big':''}" style="background:hsl(${hue(c.nome)} 45% 72%)">${esc((c.nome||'?').trim().slice(0,1).toUpperCase())}</span>`;
-const avgOf = ls => ls.length ? Math.round(ls.reduce((a,l)=>a+l.score,0)/ls.length) : null;
+const avgOf = ls => { ls = ls.filter(l => l.score != null); return ls.length ? Math.round(ls.reduce((a,l)=>a+l.score,0)/ls.length) : null; };
 let selCanal = 'todos';
 function renderPainel(){
   const cs = getCanais(), ls = getLaudos(), min = cfg().min;
@@ -641,7 +664,7 @@ function renderPainel(){
     : `<div class="chh"><div class="tx"><h1>Todos os canais</h1><p class="meta">${cs.length} ${cs.length===1?'canal':'canais'} · ${ls.length} ${ls.length===1?'vídeo julgado':'vídeos julgados'}</p></div><button class="btn pri" type="button" id="pJudge">+ Julgar vídeo</button></div>`;
   const stats = `<div class="stats"><div class="panel sbox"><div class="k">Nota média</div><div class="v ${a==null?'':a>=min?'ok-t':'no-t'}">${a ?? '–'}</div></div><div class="panel sbox"><div class="k">Vídeos julgados</div><div class="v">${L.length}</div></div><div class="panel sbox"><div class="k">Aprovados</div><div class="v">${ap} <small>de ${L.length}</small></div></div>${(() => { const cl = c ? canalLaudoDe(c) : null; return cl ? `<button class="panel sbox sbtn" type="button" data-cl="${esc(cl.id)}"><div class="k">Nota do canal</div><div class="v ${cl.score>=cl.min?'ok-t':'no-t'}">${esc(cl.score)}</div></button>` : `<button class="panel sbox sbtn" type="button" data-clnew="1"><div class="k">Nota do canal</div><div class="v" style="font-size:16px;margin-top:10px">Julgar o canal →</div></button>`; })()}</div>`;
   const nomeC = id => (cs.find(x => x.id === id) || {}).nome || '';
-  const rows = L.length ? `<div class="lrs">${L.map(l => `<button class="lr" type="button" data-id="${esc(l.id)}">${l.capa ? `<img class="cv" src="${esc(l.capa)}" alt="">` : '<span class="cv"></span>'}<span><span class="tt2">${esc(l.titulo)}</span><small>${esc([selCanal==='todos' ? nomeC(l.canalId) || l.canal : null, new Date(l.quando).toLocaleDateString('pt-BR')].filter(Boolean).join(' · '))}</small></span><span class="sc2 ${l.score>=l.min?'ok-t':'no-t'}">${esc(l.score)}</span><span class="pill ${l.score>=l.min?'ok':'no'}">${l.pub ? (l.pub.modo==='agendar' && new Date(l.pub.publishAt) > new Date() ? 'Agendado' : l.pub.modo==='private' ? 'Enviado' : 'Publicado') : l.score>=l.min?'Aprovado':'Corrigir antes'}</span></button>`).join('')}</div>` : `<div class="panel empty">${c ? 'Nenhum vídeo deste canal julgado ainda.' : 'Nenhum vídeo julgado ainda.'}</div>`;
+  const rows = L.length ? `<div class="lrs">${L.map(l => `<button class="lr" type="button" data-id="${esc(l.id)}">${l.capa ? `<img class="cv" src="${esc(l.capa)}" alt="">` : '<span class="cv"></span>'}<span><span class="tt2">${esc(l.titulo)}</span><small>${esc([selCanal==='todos' ? nomeC(l.canalId) || l.canal : null, new Date(l.quando).toLocaleDateString('pt-BR')].filter(Boolean).join(' · '))}</small></span><span class="sc2 ${l.score==null?'':l.score>=l.min?'ok-t':'no-t'}">${l.score==null?'–':esc(l.score)}</span><span class="pill ${l.score==null||l.score>=l.min?'ok':'no'}">${l.pub ? (l.pub.modo==='agendar' && new Date(l.pub.publishAt) > new Date() ? 'Agendado' : l.pub.modo==='private' ? 'Enviado' : 'Publicado') : l.score==null?'Da Anima':l.score>=l.min?'Aprovado':'Corrigir antes'}</span></button>`).join('')}</div>` : `<div class="panel empty">${c ? 'Nenhum vídeo deste canal julgado ainda.' : 'Nenhum vídeo julgado ainda.'}</div>`;
   $('pMain').innerHTML = head + stats + `<label class="drop mdrop" id="pDrop"><input type="file" accept="video/*" id="pVideo" aria-label="Escolher o vídeo"><div><b style="font-size:16px">Arraste um vídeo${c ? ' de ' + esc(c.nome) : ''} para julgar</b></div></label>` + rows;
   const goJudge = f => { if (DEMO) { toast('Saia dos exemplos para julgar um vídeo de verdade'); return; } if (f) setVideo(f); if (c) $('fCanal').value = c.nome; show('novo'); };
   $('pJudge').onclick = () => goJudge();
@@ -1179,14 +1202,17 @@ function renderPub(L){
   if (!L.aprovado) return;
   const cs = getCanais(); const c = cs.find(x => x.id === L.canalId);
   $('pubCanal').innerHTML = c ? `<div class="pcan">${avatar(c)}<div><b>${esc(c.nome)}</b><br><span class="muted" style="font-size:14px">${c.conectado ? 'Conectado' + (c.email ? ' · ' + esc(c.email) : '') : 'Ainda não conectado ao YouTube'}</span></div></div>` + (c.conectado ? '' : '<button class="btn sm" type="button" id="pubConn" style="margin-top:12px">Conectar este canal</button>') : '<p class="muted">Este laudo não tem canal. Julgue o vídeo escolhendo o canal.</p>';
-  const tts = [{titulo:L.titulo, porque:'título da modelagem'}, ...L.titulos];
+  const tts = [{titulo:L.titulo, porque: L.pacote ? 'escolhido na Anima' : 'título da modelagem'}, ...L.titulos];
   const escolhido = L.pubTitulo || (L.titulos[0]?.titulo) || L.titulo;
   $('pubTitles').innerHTML = tts.map((t,i) => `<label class="opt"><input type="radio" name="pubT" value="${i}" ${t.titulo===escolhido?'checked':''}><span>${esc(t.titulo)}<br><span class="muted" style="font-size:13px">${esc(t.porque||'')} · ${[...(t.titulo||'')].length} caracteres</span></span></label>`).join('');
   pubVidF = vFile && vFile.name === L.video ? vFile : null;
   pubThF = tFile && curVideoName === L.video ? tFile : null;
   $('pubVid').value = ''; $('pubTh').value = '';
-  $('pubVidTx').textContent = pubVidF ? `Usando ${pubVidF.name}` : `Escolha o arquivo ${L.video || 'do vídeo'} de novo (o vídeo não fica guardado).`;
-  $('pubThTx').textContent = pubThF ? `Usando ${pubThF.name}` : 'Opcional: se não escolher, o YouTube usa um quadro do vídeo.';
+  $('pubVidTx').textContent = pubVidF ? `Usando ${pubVidF.name}` : L.pacote ? `Escolha ${L.video || 'o vídeo'} nos seus downloads.` : `Escolha o arquivo ${L.video || 'do vídeo'} de novo (o vídeo não fica guardado).`;
+  $('pubThTx').textContent = pubThF ? `Usando ${pubThF.name}` : L.pacote && L.thumbArq ? `Escolha ${L.thumbArq} nos seus downloads.` : 'Opcional: se não escolher, o YouTube usa um quadro do vídeo.';
+  $('pubAnima').hidden = !L.pacote;
+  if (L.pacote) $('pubAnima').innerHTML = `<h3>Veio da Anima, já preenchido</h3><p class="muted" style="margin:0">Canal, títulos, descrição${L.shorts?.length ? ' e Shorts' : ''} chegaram no pacote ${esc(L.pacote.id)}. Falta só escolher o vídeo e a thumbnail que a Anima baixou${L.video ? ` (<b>${esc(L.video)}</b>${L.thumbArq ? ` e <b>${esc(L.thumbArq)}</b>` : ''})` : ''}.${L.score == null ? ' O Minos ainda não deu nota: pode publicar direto ou julgar antes na aba Veredito.' : ''}</p>`;
+  renderShorts(L);
   $('pubWhen').value = $('pubWhen').value || amanha18();
   $('pubSint').checked = !!L.sintetico?.precisa;
   $('pubStudio').href = c && /^UC/.test(c.id) ? `https://studio.youtube.com/channel/${c.id}/videos/upload?d=ud` : 'https://studio.youtube.com';
@@ -1221,33 +1247,172 @@ $('pubGo').addEventListener('click', async () => {
   const btn = $('pubGo'); btn.disabled = true;
   try {
     pubMsg('Abrindo o login do Google: escolha a conta do canal ' + c.nome + '…');
-    const tok = await getToken(UP_SCOPES, c.email);
-    const H = {Authorization: 'Bearer ' + tok};
-    const ch = await (await fetch('https://www.googleapis.com/youtube/v3/channels?part=id&mine=true', {headers:H})).json();
-    if (ch.items?.[0]?.id && /^UC/.test(c.id) && ch.items[0].id !== c.id) throw new Error('Essa conta é de outro canal. Entre com a conta do ' + c.nome);
+    const H = await ytAuth(c);
     const meta = { snippet: { title: titulo, description: desc, tags, categoryId: '24', defaultLanguage: L.lang || 'pt-BR', defaultAudioLanguage: L.lang || 'pt-BR' },
       status: { privacyStatus: modo === 'public' ? 'public' : 'private', selfDeclaredMadeForKids: false, containsSyntheticMedia: $('pubSint').checked, ...(publishAt ? {publishAt} : {}) } };
     pubMsg('Preparando o envio…');
-    const st = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', { method:'POST', headers: {...H, 'Content-Type':'application/json; charset=UTF-8', 'X-Upload-Content-Length': String(pubVidF.size), 'X-Upload-Content-Type': pubVidF.type || 'video/mp4'}, body: JSON.stringify(meta) });
-    if (!st.ok) { const j = await st.json().catch(()=>({})); throw new Error(j.error?.message || 'O YouTube recusou o envio (erro ' + st.status + ')'); }
-    const loc = st.headers.get('Location'); if (!loc) throw new Error('O YouTube não devolveu o endereço de envio');
     $('pubBar').hidden = false; $('pubBarI').style.width = '0';
-    const vid = await new Promise((res, rej) => {
-      const x = new XMLHttpRequest(); x.open('PUT', loc); x.setRequestHeader('Content-Type', pubVidF.type || 'video/mp4');
-      x.upload.onprogress = e => { if (e.lengthComputable) { const p = e.loaded / e.total * 100; $('pubBarI').style.width = p + '%'; pubMsg(`Enviando o vídeo… ${p.toFixed(0)}% de ${(pubVidF.size/1048576).toFixed(0)} MB. Não feche esta página.`); } };
-      x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch(e){} x.status < 300 && j.id ? res(j) : rej(new Error(j.error?.message || 'Envio falhou (erro ' + x.status + ')')); };
-      x.onerror = () => rej(new Error('A conexão caiu durante o envio'));
-      x.send(pubVidF);
-    });
+    const vid = await ytSend(H, pubVidF, meta, p => { $('pubBarI').style.width = p + '%'; pubMsg(`Enviando o vídeo… ${p.toFixed(0)}% de ${(pubVidF.size/1048576).toFixed(0)} MB. Não feche esta página.`); });
     let thumbOk = null;
     if (pubThF) { pubMsg('Enviando a thumbnail…'); const r = await fetch('https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=' + encodeURIComponent(vid.id), { method:'POST', headers: {...H, 'Content-Type': pubThF.type || 'image/jpeg'}, body: pubThF }); thumbOk = r.ok ? true : ((await r.json().catch(()=>({}))).error?.message || 'erro ' + r.status); }
-    L.pub = { videoId: vid.id, modo, publishAt, quando: new Date().toISOString(), titulo };
-    const all = store.get('laudos', []); const i = all.findIndex(x => x.id === L.id); if (i >= 0) { all[i].pub = L.pub; all[i].pubTitulo = titulo; store.set('laudos', all); }
+    L.pub = { videoId: vid.id, modo, publishAt, quando: new Date().toISOString(), titulo, status: vid.status || null };
+    if (L.pacote) { L.pacote.julgamento = { nota: L.score, aprovado: L.score == null ? null : L.aprovado, titulo_final: titulo, agendado: publishAt, youtube_id: vid.id }; histUmbra(L, modo === 'agendar' ? 'agendou o vídeo' : modo === 'public' ? 'publicou o vídeo' : 'enviou o vídeo como privado'); }
+    saveLaudo(L, {pub: L.pub, pubTitulo: titulo, pacote: L.pacote});
     renderPub(L);
     const travado = vid.status?.uploadStatus === 'rejected' || vid.status?.rejectionReason;
     pubMsg((modo === 'agendar' ? 'Pronto: agendado para ' + fmtDH(publishAt) + '.' : modo === 'public' ? 'Pronto: publicado.' : 'Pronto: enviado como privado.') + (thumbOk === true ? ' Thumbnail aplicada.' : thumbOk ? ' A thumbnail não entrou (' + thumbOk + '); coloque pelo Studio. Canais precisam estar verificados por telefone para usar thumbnail própria.' : '') + (travado ? ' O YouTube marcou o vídeo: confira no Studio.' : ''));
   } catch(e){ pubMsg(e.message); toast(e.message); }
   finally { btn.disabled = false; }
+});
+
+/* envio ao YouTube: login, upload resumable e cota */
+async function ytAuth(c){
+  const tok = await getToken(UP_SCOPES, c.email);
+  const H = {Authorization: 'Bearer ' + tok};
+  const ch = await (await fetch('https://www.googleapis.com/youtube/v3/channels?part=id&mine=true', {headers:H})).json();
+  if (ch.items?.[0]?.id && /^UC/.test(c.id) && ch.items[0].id !== c.id) throw new Error('Essa conta é de outro canal. Entre com a conta do ' + c.nome);
+  return H;
+}
+const ytErr = (j, st) => { const r = j?.error?.errors?.[0]?.reason || ''; if (/quotaExceeded/.test(r)) return 'A cota diária da API do YouTube acabou (10.000 pontos, cerca de 6 envios). Continue amanhã: ela renova às 5h, horário de Brasília.'; if (/uploadLimitExceeded/.test(r)) return 'O YouTube limitou os envios deste canal por hoje. Tente amanhã.'; return j?.error?.message || 'O YouTube recusou o envio (erro ' + st + ')'; };
+async function ytSend(H, file, meta, onP){
+  const st = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', { method:'POST', headers: {...H, 'Content-Type':'application/json; charset=UTF-8', 'X-Upload-Content-Length': String(file.size), 'X-Upload-Content-Type': file.type || 'video/mp4'}, body: JSON.stringify(meta) });
+  if (!st.ok) { const j = await st.json().catch(()=>({})); throw new Error(ytErr(j, st.status)); }
+  const loc = st.headers.get('Location'); if (!loc) throw new Error('O YouTube não devolveu o endereço de envio');
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); x.open('PUT', loc); x.setRequestHeader('Content-Type', file.type || 'video/mp4');
+    x.upload.onprogress = e => { if (e.lengthComputable) onP(e.loaded / e.total * 100); };
+    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch(e){} x.status < 300 && j.id ? res(j) : rej(new Error(ytErr(j, x.status))); };
+    x.onerror = () => rej(new Error('A conexão caiu durante o envio'));
+    x.send(file);
+  });
+}
+const saveLaudo = (L, patch) => { if (DEMO) return; const all = store.get('laudos', []); const i = all.findIndex(x => x.id === L.id); if (i >= 0) { Object.assign(all[i], patch); store.set('laudos', all); } };
+const histUmbra = (L, fez) => { if (!L.pacote) return; L.pacote.historico = (L.pacote.historico || []).concat([{quando: new Date().toISOString(), quem: 'minos', fez}]).slice(-20); };
+
+/* Shorts do pacote */
+let shFiles = [];
+const shNum = f => { const m = f.name.match(/(\d+)(?!.*\d)/); return m ? +m[1] : 0; };
+function renderShorts(L){
+  const S = L.shorts || [];
+  $('pubShorts').hidden = !S.length;
+  if (!S.length) return;
+  const env = S.filter(x => x.videoId).length;
+  $('shN').textContent = `${S.length} da Anima · ${env} enviados`;
+  const pend = S.filter(x => !x.videoId);
+  const fOf = sh => { const k = pend.indexOf(sh); return k >= 0 ? shFiles[k] : null; };
+  $('shList').innerHTML = S.map((sh, i) => { const f = fOf(sh); return `<div class="shr"><span class="n">Parte ${esc(sh.n)}</span><input type="text" data-sh="${i}" value="${esc(sh.titulo)}" maxlength="100" aria-label="Título do Short ${esc(sh.n)}" ${sh.videoId ? 'disabled' : ''}>${sh.videoId ? `<span class="ok">${sh.publishAt ? 'Agendado ' + esc(fmtDH(sh.publishAt)) : 'Enviado'}</span>` : '<span></span>'}<small>${sh.videoId ? `<a href="https://studio.youtube.com/video/${esc(sh.videoId)}/edit" target="_blank" rel="noopener">Abrir no Studio</a>` : f ? 'Arquivo: ' + esc(f.name) : 'Sem arquivo escolhido'}${sh.dur ? ' · ' + Math.round(sh.dur) + ' s' : ''}</small></div>`; }).join('');
+  if (!$('shWhen').dataset.user) { const lp = L.pub?.publishAt ? new Date(new Date(L.pub.publishAt).getTime() + 864e5) : null; const z = n => String(n).padStart(2,'0'); $('shWhen').value = lp ? `${lp.getFullYear()}-${z(lp.getMonth()+1)}-${z(lp.getDate())}T${z(lp.getHours())}:${z(lp.getMinutes())}` : amanha18(); }
+  $('shWhenL').hidden = document.querySelector('input[name=shQ]:checked').value !== 'agendar';
+}
+$('shWhen').addEventListener('change', () => { $('shWhen').dataset.user = '1'; });
+$('shFiles').addEventListener('change', e => { shFiles = [...e.target.files].sort((a,b) => shNum(a) - shNum(b) || a.name.localeCompare(b.name)); if (curLaudo) renderShorts(curLaudo); });
+document.querySelectorAll('input[name=shQ]').forEach(r => r.addEventListener('change', () => curLaudo && renderShorts(curLaudo)));
+$('shList').addEventListener('change', e => { const i = e.target.dataset.sh; if (i == null || !curLaudo) return; curLaudo.shorts[+i].titulo = e.target.value.trim(); saveLaudo(curLaudo, {shorts: curLaudo.shorts}); });
+const shDesc = (L, sh) => { const tags = (L.descricao.match(/(^|\s)#[\wÀ-ÿ]+/g) || []).map(t => t.trim()).slice(0, 3); return [sh.titulo, '', L.pub?.videoId ? '▶️ O episódio completo: https://youtu.be/' + L.pub.videoId : '▶️ O episódio completo está no canal.', '', ['#shorts', ...tags.filter(t => t.toLowerCase() !== '#shorts')].join(' ')].join('\n'); };
+$('shGo').addEventListener('click', async () => {
+  const L = curLaudo; if (!L || !L.shorts) return;
+  if (DEMO) { toast('Nos exemplos não dá para enviar'); return; }
+  if (location.protocol === 'file:') { toast('O envio só funciona no site publicado'); return; }
+  const c = getCanais().find(x => x.id === L.canalId);
+  if (!c || !c.conectado) { toast('Conecte o canal primeiro (passo 1)'); return; }
+  const pend = L.shorts.filter(x => !x.videoId);
+  const fila = pend.map((sh, k) => [sh, shFiles[k]]).filter(([, f]) => f);
+  if (!fila.length) { toast('Escolha os arquivos dos Shorts'); return; }
+  const modo = document.querySelector('input[name=shQ]:checked').value;
+  let t0 = null;
+  if (modo === 'agendar') { const w = $('shWhen').value; if (!w) { toast('Escolha a data do primeiro Short'); return; } t0 = new Date(w); if (t0.getTime() < Date.now() + 15*60e3) { toast('Agende para pelo menos 15 minutos à frente'); return; } }
+  const longo = L.pub?.publishAt ? new Date(L.pub.publishAt) : null;
+  const btn = $('shGo'); btn.disabled = true; const msg = t => { $('shMsg').textContent = t; };
+  let feitos = 0;
+  try {
+    msg('Abrindo o login do Google: escolha a conta do canal ' + c.nome + '…');
+    const H = await ytAuth(c);
+    $('shBar').hidden = false;
+    for (let k = 0; k < fila.length; k++) {
+      const [sh, f] = fila[k];
+      if ([...sh.titulo].length > 100) throw new Error(`O título da Parte ${sh.n} passa de 100 caracteres`);
+      const publishAt = t0 ? new Date(t0.getTime() + k*864e5).toISOString() : null;
+      const meta = { snippet: { title: sh.titulo || `${L.titulo} (Parte ${sh.n})`, description: shDesc(L, sh), tags: ['shorts', ...L.tags.slice(0, 8)], categoryId: '24', defaultLanguage: L.lang || 'pt-BR', defaultAudioLanguage: L.lang || 'pt-BR' },
+        status: { privacyStatus: 'private', selfDeclaredMadeForKids: false, containsSyntheticMedia: $('pubSint').checked, ...(publishAt ? {publishAt} : {}) } };
+      const vid = await ytSend(H, f, meta, p => { $('shBarI').style.width = ((k + p/100) / fila.length * 100) + '%'; msg(`Enviando a Parte ${sh.n} (${k+1} de ${fila.length})… ${p.toFixed(0)}%`); });
+      Object.assign(sh, { videoId: vid.id, publishAt, quando: new Date().toISOString(), status: vid.status || null });
+      feitos++;
+      histUmbra(L, `${publishAt ? 'agendou' : 'enviou'} o Short ${sh.n}`);
+      saveLaudo(L, {shorts: L.shorts, pacote: L.pacote});
+    }
+    shFiles = shFiles.slice(feitos);
+    $('shFiles').value = '';
+    renderShorts(L);
+    const ult = fila[fila.length-1][0];
+    msg(`Pronto: ${feitos} ${feitos === 1 ? 'Short enviado' : 'Shorts enviados'}${t0 ? `, agendados de ${fmtDH(t0.toISOString())} até ${fmtDH(ult.publishAt)}` : ' como privados'}.${longo && t0 && t0 < longo ? ' Atenção: o primeiro Short sai antes do vídeo longo.' : ''} Confira no Studio se aparecem como Agendado; se aparecerem como "Privado (bloqueado)", é a trava de projeto sem auditoria.`);
+  } catch(e) {
+    shFiles = shFiles.slice(feitos); $('shFiles').value = ''; renderShorts(L);
+    msg((feitos ? `${feitos} enviado${feitos>1?'s':''}. ` : '') + e.message); toast(e.message);
+  } finally { btn.disabled = false; }
+});
+
+/* pacote Umbra vindo da Anima (#umbra=) */
+const normNome = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+function lerPacote(){
+  const m = location.hash.match(/^#umbra=([A-Za-z0-9_-]+)/); if (!m) return false;
+  history.replaceState(null, '', location.pathname + location.search);
+  let pk;
+  try { const b = m[1].replace(/-/g, '+').replace(/_/g, '/'); pk = JSON.parse(decodeURIComponent(escape(atob(b + '='.repeat((4 - b.length % 4) % 4))))); }
+  catch(e) { toast('Não consegui ler o pacote da Anima: o link veio cortado'); return false; }
+  const P = pk && pk.producao;
+  if (!pk || pk.versao !== 1 || !P || !P.titulo || !pk.id) { toast('O pacote da Anima veio incompleto (falta o título)'); return false; }
+  if (DEMO) { DEMO = false; $('demoBar').hidden = true; selCanal = 'todos'; }
+  const cn = pk.canal || {};
+  let c = getCanais().find(x => normNome(x.nome) === normNome(cn.nome) || normNome(x.nome) === normNome(cn.id) || normNome(x.handle) === normNome(cn.id));
+  if (!c) c = upsertCanal({ id: 'umbra-' + (String(cn.id || 'canal').replace(/[^a-z0-9-]/gi, '') || 'canal'), nome: String(cn.nome || cn.id || 'Canal da Anima').slice(0, 80), conectado: false });
+  const tits = [...new Set([P.titulo, ...(Array.isArray(P.titulos) ? P.titulos : [])].map(t => String(t || '').trim()).filter(Boolean))];
+  const arq = Array.isArray(P.arquivos) ? P.arquivos.map(String) : [];
+  const shortsIn = Array.isArray(P.shorts) ? P.shorts.map((x, i) => ({ n: +x.n || i + 1, titulo: String(x.titulo || '').slice(0, 100), dur: +x.dur || null }))
+    : Array.from({length: Math.min(Math.max(+P.shorts || 0, 0), 30)}, (_, i) => ({ n: i + 1, titulo: `${String(P.titulo).slice(0, 86)} (Parte ${i + 1})` }));
+  const all = store.get('laudos', []);
+  const i = all.findIndex(x => x.pacote && x.pacote.id === pk.id);
+  const old = i >= 0 ? all[i] : null;
+  const shorts = shortsIn.map(sh => { const o = old?.shorts?.find(x => x.n === sh.n && x.videoId); return o || sh; });
+  const pacote = { id: String(pk.id), versao: 1, canal: cn, alvo: pk.alvo || null, producao: { estado: P.estado || 'pronto', duracao: P.duracao || '', arquivos: arq, anima_projeto: P.anima_projeto || null }, julgamento: old?.pacote?.julgamento || null, historico: (Array.isArray(pk.historico) ? pk.historico : []).slice(-15) };
+  const base = { id: old ? old.id : 'u' + Date.now().toString(36), quando: new Date().toISOString(), titulo: tits[0], canal: c.nome, canalId: c.id, nicho: cn.nicho || '', lang: cn.lingua || 'pt-BR', modelo: 'Anima', min: cfg().min ?? 70,
+    score: null, aprovado: true, notas: {}, porque: {}, resumo: '', problemas: [], bons: [], sintetico: null, titulos: tits.slice(1).map(t => ({ titulo: t, porque: 'opção da Anima' })), descricao: String(P.descricao || ''), tags: [], capitulos: [], thumb: null, med: {},
+    video: arq[0] || '', thumbArq: arq[1] || '', capa: null, pubTitulo: tits[0], pacote, shorts };
+  const L = old && old.score != null ? Object.assign({}, old, { titulos: base.titulos, descricao: base.descricao, pacote, shorts, video: base.video, thumbArq: base.thumbArq, pubTitulo: base.pubTitulo }) : Object.assign(base, old ? { pub: old.pub } : {});
+  if (old?.pub) L.pacote.julgamento = old.pacote?.julgamento || L.pacote.julgamento;
+  histUmbra(L, 'recebeu da Anima');
+  if (old) all[i] = L; else all.unshift(L);
+  if (!store.set('laudos', all.slice(0, 40))) toast('O navegador não deixou guardar o pacote');
+  selCanal = 'todos';
+  renderLaudo(L); show('laudo'); setLt('pub');
+  toast(old ? 'Pacote da Anima atualizado' : 'Pacote da Anima recebido');
+  return true;
+}
+window.addEventListener('hashchange', lerPacote);
+function renderSemNota(L){
+  $('lScore').textContent = '–'; $('ringLbl').setAttribute('aria-label', 'Ainda sem nota');
+  $('arc').style.strokeDashoffset = 326.7;
+  $('lVerd').innerHTML = '<span class="vtag ok">Da Anima · sem nota</span>';
+  $('lTitle').textContent = L.titulo;
+  $('lSum').textContent = 'Recebido pronto da Anima. O Minos ainda não julgou este vídeo: você pode publicar direto pela aba Publicação ou julgar antes.';
+  const dt = new Date(L.quando);
+  $('lMeta').textContent = [(getCanais().find(c => c.id === L.canalId) || {}).nome || L.canal, 'recebido em ' + dt.toLocaleDateString('pt-BR') + ' ' + dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), L.pacote?.producao?.duracao ? L.pacote.producao.duracao + ' de vídeo' : null, 'pacote ' + (L.pacote?.id || '')].filter(Boolean).join(' · ');
+  $('lChips').innerHTML = (L.shorts?.length ? `<span class="chip">${L.shorts.length} Shorts prontos</span>` : '') + (L.video ? `<span class="chip">${esc(L.video)}</span>` : '');
+  $('lVideo').hidden = true; $('lNoVid').hidden = true;
+  $('lCrit').classList.add('umb');
+  $('lCrit').innerHTML = `<h3>Ainda sem nota</h3><p class="muted">Julgar é opcional para vídeos que vieram da Anima. Se quiser a nota, escolha o arquivo baixado (${esc(L.video || 'o vídeo')}) e o Minos julga com o canal e o título já preenchidos.</p><div class="go" style="margin-top:12px"><button class="btn pri" type="button" id="lJulgar">Julgar este vídeo</button><button class="btn" type="button" data-lt2="pub">Ir para a Publicação</button></div>`;
+  $('lProbs').innerHTML = '<p class="muted">Aparece depois do julgamento.</p>'; $('lGood').innerHTML = '<li class="muted" style="list-style:none">—</li>';
+  const tl = t => `<span class="len">${[...t].length} caracteres</span>`;
+  $('eTitles').innerHTML = [{titulo: L.titulo, porque: 'escolhido na Anima'}, ...L.titulos].map((t, k) => `<div class="tt${k ? '' : ' orig'}"><span class="tx">${esc(t.titulo)}</span><button class="btn sm cp" type="button" data-cp="${esc(t.titulo)}">Copiar</button><span class="why">${esc(t.porque)} · ${tl(t.titulo)}</span></div>`).join('');
+  $('eDesc').value = L.descricao; $('eCapL').hidden = true;
+  $('eTags').innerHTML = '<span class="muted">A Anima não manda tags. Julgue o vídeo se quiser as tags sugeridas.</span>';
+  $('eThumbCard').hidden = true;
+  renderPub(L);
+  setLt('pub');
+}
+$('lCrit').addEventListener('click', e => {
+  if (e.target.closest('[data-lt2]')) { setLt('pub'); return; }
+  if (e.target.id !== 'lJulgar' || !curLaudo) return;
+  const L = curLaudo; show('novo'); $('fTitle').value = L.titulo; $('fCanal').value = L.canal || ''; if (L.nicho) $('fNicho').value = L.nicho; refreshForm(); toast('Escolha o arquivo ' + (L.video || 'do vídeo') + ' para julgar');
 });
 
 /* passos */
@@ -1486,6 +1651,8 @@ function buildLaudo(d, ctx, model, min){
 let curVideoUrl = null, curVideoName = null, curLaudo = null;
 function renderLaudo(L){
   curLaudo = L;
+  if (L.score == null) return renderSemNota(L);
+  $('lCrit').classList.remove('umb');
   $('lScore').textContent = L.score; $('ringLbl').setAttribute('aria-label', `Nota ${L.score} de 100`);
   const arc = $('arc'); arc.style.stroke = L.aprovado ? '#ece6f3' : '#ff2a3d'; arc.style.strokeDashoffset = 326.7;
   requestAnimationFrame(() => requestAnimationFrame(() => { arc.style.strokeDashoffset = (326.7*(1-L.score/100)).toFixed(1); }));
@@ -1542,7 +1709,7 @@ $('cpTags').addEventListener('click', () => curLaudo && copy(curLaudo.tags.join(
 const setLt = k => { ['ver','emb','pub'].forEach(x => { const on = x === k; $('lt-'+x).setAttribute('aria-selected', on); $('lt-'+x).setAttribute('aria-current', on ? 'page' : 'false'); $('lp-'+x).hidden = !on; }); };
 document.querySelectorAll('[data-lt]').forEach(b => b.addEventListener('click', () => setLt(b.dataset.lt)));
 $('againBtn').addEventListener('click', () => goHome());
-$('cpLaudo').addEventListener('click', () => { const L = curLaudo; if (!L) return; const nome = Object.fromEntries(CRIT.map(c => [c.k, c.n])); copy(`MINOS · laudo de "${L.titulo}"\nNota ${L.score}/100 · ${L.aprovado?'Aprovado':'Corrigir antes'} (mínima ${L.min})\n${L.resumo}\n\n` + CRIT.map(c => `${c.n}: ${L.notas[c.k]} — ${L.porque[c.k]||''}`).join('\n') + '\n\nCorrigir:\n' + L.problemas.map(p => `${p.t} [${nome[p.criterio]||p.criterio}, ${p.gravidade}] ${p.problema} → ${p.correcao}`).join('\n'), 'Laudo copiado'); });
+$('cpLaudo').addEventListener('click', () => { const L = curLaudo; if (!L) return; if (L.score == null) { toast('Este vídeo ainda não foi julgado'); return; } const nome = Object.fromEntries(CRIT.map(c => [c.k, c.n])); copy(`MINOS · laudo de "${L.titulo}"\nNota ${L.score}/100 · ${L.aprovado?'Aprovado':'Corrigir antes'} (mínima ${L.min})\n${L.resumo}\n\n` + CRIT.map(c => `${c.n}: ${L.notas[c.k]} — ${L.porque[c.k]||''}`).join('\n') + '\n\nCorrigir:\n' + L.problemas.map(p => `${p.t} [${nome[p.criterio]||p.criterio}, ${p.gravidade}] ${p.problema} → ${p.correcao}`).join('\n'), 'Laudo copiado'); });
 $('delLaudo').addEventListener('click', () => { if (!curLaudo) return; if (DEMO) { toast('Nos exemplos não dá para apagar'); return; } if ($('delLaudo').dataset.sure !== '1') { $('delLaudo').dataset.sure = '1'; $('delLaudo').textContent = 'Toque de novo para apagar'; setTimeout(() => { $('delLaudo').dataset.sure = ''; $('delLaudo').textContent = 'Apagar este laudo'; }, 3000); return; } store.set('laudos', store.get('laudos', []).filter(x => x.id !== curLaudo.id)); $('delLaudo').dataset.sure = ''; $('delLaudo').textContent = 'Apagar este laudo'; toast('Laudo apagado'); goHome(); });
 
 window.addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
@@ -1587,7 +1754,7 @@ const DEMO_CL = [{ id:'cx1', quando:new Date(Date.now()-864e5).toISOString(), yt
 const DEMO_ATELIE = {conceito:'O universo do canal é a escola do interior depois que as luzes apagam: corredores, forro e a criatura que imita vozes. A identidade usa o 3D toon escuro das thumbs e o amarelo das frases.', estilo:'3D toon escuro, luz vermelha, amarelo de alerta', nome:'Relatos do Abismo', frase:'Não abre. Mesmo que seja a voz dela.', fonte:'Bebas Neue', paleta:['#0b0a10','#f4efe6','#ffd23f','#c0242f'],
   foto_prompts:['3D toon render of a black shadow creature with big white eyes and sharp teeth peeking from a ceiling hatch, centered, simple dark red background, bold silhouette, icon style, no text, no letters, no watermark','3D toon render of a creepy wooden door slightly open with two white eyes in the dark gap, centered, red rim light, simple background, icon style, no text, no letters, no watermark','3D toon render of a smartphone glowing in the dark with a black creature hand on top, centered, simple background, icon style, no text, no letters, no watermark'],
   banner_prompts:['wide 3D toon render of a Brazilian rural public school at night, empty corridor with red emergency light, ceiling hatch open with two white eyes, cinematic, dark, lots of empty space in the center, no text, no letters, no watermark','wide 3D toon render of a school courtyard at night under rain, lone street lamp, shadow creature on the roof, cinematic, empty center area, no text, no letters, no watermark']};
-refreshForm(); goHome();
+refreshForm(); if (!lerPacote()) goHome();
 }
 </script>
 </body>
