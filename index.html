@@ -295,6 +295,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .lr .cv{width:112px;aspect-ratio:16/9;border-radius:8px;background:linear-gradient(135deg,#2a2236,#16111f);object-fit:cover;display:block}
 .lr .tt2{font-weight:500}
 .lr small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.cota{font-size:14px;color:var(--muted);margin:10px 0 0}.cota b{color:var(--ink)}.cota.fim{padding:10px 14px;border-radius:12px;border:1px solid rgba(255,42,61,.45);background:var(--red-soft);color:#ffc2c8}
+.priv{margin:0 0 12px}.priv ol{margin:6px 0 0;padding-left:20px;display:grid;gap:2px}.priv p{margin:6px 0 0}
+.wel h2{margin:0}.wel .pts{display:grid;gap:8px;margin:0;padding:0;list-style:none}.wel .pts li{display:flex;gap:10px;align-items:flex-start;font-size:15px}.wel .pts b.n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--red-soft);color:var(--red);display:grid;place-items:center;font-size:13px}
+.wel .ok{color:var(--ok)}.wel .bad{color:#ffb3ba}
 .umb{border-color:rgba(255,42,61,.45);background:linear-gradient(180deg,rgba(255,42,61,.07),transparent)}
 .shl{display:grid;gap:8px;margin-top:12px}
 .shr{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
@@ -365,10 +369,10 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
     <div class="panel fields">
       <label class="f">Título da modelagem<input id="fTitle" placeholder="O título que veio do vídeo modelo" autocomplete="off"></label>
       <div class="row2">
-        <label class="f">Canal<input id="fCanal" list="canais" placeholder="Ex.: Relatos do Abismo" autocomplete="off"><datalist id="canais"></datalist></label>
+        <label class="f">Canal<input id="fCanal" list="canais" placeholder="Ex.: Meu Canal de Mistérios" autocomplete="off"><datalist id="canais"></datalist></label>
         <label class="f">Língua do vídeo<select id="fLang"><option value="pt-BR">Português (Brasil)</option><option value="en">Inglês</option><option value="es">Espanhol</option><option value="fr">Francês</option><option value="it">Italiano</option></select></label>
       </div>
-      <label class="f">Nicho e formato<input id="fNicho" placeholder="Ex.: terror POV animado, lista de animais" autocomplete="off"></label>
+      <label class="f">Nicho e formato<input id="fNicho" placeholder="Ex.: mistério narrado, curiosidades em lista" autocomplete="off"></label>
       <div class="f" style="gap:6px"><span>Thumbnail (opcional, para testar no tamanho do celular)</span>
         <div class="thumbin"><img id="thPrev" alt="" hidden><label class="btn sm" style="position:relative">Escolher imagem<input type="file" id="fThumb" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer" aria-label="Escolher a thumbnail"></label></div>
       </div>
@@ -400,7 +404,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
   <div id="cForm" class="cform">
     <div><h1>Nota do canal</h1><p class="muted cintro">O Minos olha o canal inteiro: nome, foto, banner, descrição, os últimos vídeos com títulos e thumbnails, e assiste ao começo do vídeo mais recente. Ele diz se o canal tem conceito, roupagem e profundidade, ou se é genérico.</p></div>
     <div class="panel card cbox">
-      <label class="f">Link ou @ do canal<input id="cLink" placeholder="https://youtube.com/@corvo1618 ou @corvo1618" autocomplete="off"></label>
+      <label class="f">Link ou @ do canal<input id="cLink" placeholder="https://youtube.com/@seucanal ou @seucanal" autocomplete="off"></label>
       <div class="go" style="margin-top:0"><button class="btn pri" type="button" id="cGo">Julgar o canal</button><span class="muted" id="cHint" style="font-size:14px">Abre o login do Google (só leitura) para ler o canal pelo YouTube.</span></div>
       <div id="cSteps" class="csteps" hidden></div>
     </div>
@@ -496,9 +500,10 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
         <p class="muted" style="font-size:14px">Feito para crianças: Não.</p>
       </div>
       <div class="panel card"><div class="hd"><h3>5. Enviar</h3></div>
+        <div class="warn priv" data-priv></div>
         <div class="go" style="margin-top:0"><button class="btn pri" type="button" id="pubGo">Enviar ao YouTube</button><button class="btn" type="button" id="pubCancel" hidden>Cancelar envio</button><a class="btn" id="pubStudio" target="_blank" rel="noopener">Abrir o YouTube Studio</a></div>
         <div class="pbar" id="pubBar" hidden><i id="pubBarI"></i></div><p class="muted" id="pubMsg" style="font-size:14px"></p>
-        <details class="muted" style="font-size:14px;margin-top:8px" id="pubImp"><summary>Importante sobre o envio automático</summary><p>Enquanto o projeto do Google do Minos não passa pela auditoria da API do YouTube, os vídeos enviados por aqui ficam travados como privados. Até lá, use "Só enviar (privado)" para testar, ou publique pelo Studio copiando título, descrição e tags da Embalagem. A auditoria é gratuita e fica para a fase de publicação.</p></details>
+        <p class="cota" data-cota></p>
       </div>
   <div class="panel card" id="pubShorts" hidden style="margin-top:16px">
     <div class="hd"><h3>6. Shorts</h3><span class="muted" style="font-size:14px" id="shN"></span></div>
@@ -510,7 +515,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
       <label class="opt"><input type="radio" name="shQ" value="private"><span><b>Só enviar (privado)</b><br><span class="muted">Sobem como rascunho para conferir no Studio.</span></span></label>
     </div>
     <label class="f" id="shWhenL" style="margin-top:10px;max-width:320px">Primeiro Short (seu horário)<input type="datetime-local" id="shWhen"></label>
-    <p class="muted" style="font-size:14px">Cada envio gasta 1.600 dos 10.000 pontos diários da API do YouTube: cabem 6 envios por dia, contando o vídeo longo. Se a cota acabar, o Minos para e você continua no dia seguinte.</p>
+    <div class="warn priv" data-priv></div><p class="cota" data-cota style="margin:0 0 10px"></p>
     <div class="go" style="margin-top:0"><button class="btn pri" type="button" id="shGo">Enviar os Shorts</button><button class="btn" type="button" id="shCancel" hidden>Cancelar envio</button></div>
     <div class="pbar" id="shBar" hidden><i id="shBarI"></i></div><p class="muted" id="shMsg" style="font-size:14px"></p>
   </div>
@@ -543,6 +548,25 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
   <label class="f" id="cWorkerL" hidden>Endereço do servidor de imagens<input id="cWorker" type="url" placeholder="https://minos-imagens.seu-nome.workers.dev" autocomplete="off"></label>
   <p class="muted" id="cTest" style="font-size:14px"></p>
   <div class="acts"><button class="btn" type="button" id="cTestBtn">Testar a chave</button><button class="btn" value="cancel" formnovalidate>Fechar</button><button class="btn pri" value="ok" id="cSave">Salvar</button></div>
+</form></dialog>
+<dialog id="privDlg"><form class="dlg" method="dialog">
+  <h2>Antes de enviar</h2>
+  <div class="priv" id="privTx"></div>
+  <label class="capt"><input type="checkbox" id="privNao"> <span>Entendi, não mostrar de novo</span></label>
+  <div class="acts"><button class="btn" value="cancel" formnovalidate>Voltar</button><button class="btn pri" value="ok">Entendi, enviar</button></div>
+</form></dialog>
+<dialog id="welDlg"><form class="dlg wel" method="dialog">
+  <h2>Bem-vindo ao Minos</h2>
+  <p class="muted" style="margin:0">O juiz dos seus vídeos: você envia o vídeo, o Minos dá a nota, aponta o que corrigir e prepara título, descrição e tags.</p>
+  <p style="margin:0"><b>Para começar, falta só a chave do Gemini.</b> É grátis, leva 1 minuto e fica guardada só neste navegador.</p>
+  <ul class="pts">
+    <li><b class="n">1</b><span>Abra <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> e entre com sua conta Google.</span></li>
+    <li><b class="n">2</b><span>Toque em <b>"Create API key"</b> e copie a chave (começa com <b>AIza</b>).</span></li>
+    <li><b class="n">3</b><span>Cole aqui embaixo e toque em <b>Testar</b>.</span></li>
+  </ul>
+  <label class="f">Chave do Gemini<input id="wKey" type="password" autocomplete="off" placeholder="AIza…"></label>
+  <p class="muted" id="wTest" style="font-size:14px;margin:0" aria-live="polite"></p>
+  <div class="acts"><button class="btn" value="depois" formnovalidate>Fazer depois</button><button class="btn" type="button" id="wTestBtn">Testar</button><button class="btn pri" type="button" id="wSave" disabled>Salvar e começar</button></div>
 </form></dialog>
 <dialog id="bkDlg"><form class="dlg" method="dialog" id="bkForm">
   <h2>Restaurar backup</h2>
@@ -606,7 +630,7 @@ const imgMotor = () => { const m = store.get('imgMotor',''); if (m) return m; re
 $('cImg').addEventListener('change', () => { $('cWorkerL').hidden = $('cImg').value !== 'worker'; });
 const PREF = ['gemini-flash-latest','gemini-3.5-flash','gemini-4-hydrogen','gemini-3-flash','gemini-2.5-pro','gemini-pro-latest'];
 let MODELS = store.get('models', []), IMG_MODELS = store.get('imgModels', []);
-async function loadModels(key){
+async function loadModels(key, out){
   try {
     const r = await fetch(API+'/v1beta/models?pageSize=200', {headers:{'x-goog-api-key':key}});
     if (!r.ok) throw new Error(await errText(r));
@@ -618,7 +642,7 @@ async function loadModels(key){
     sel.innerHTML = '<option value="auto">Automático (o melhor disponível)</option>' + MODELS.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
     sel.value = MODELS.includes(cur) ? cur : 'auto';
     return MODELS;
-  } catch(e){ $('cTest').textContent = 'Não consegui ler os modelos: ' + e.message; return null; }
+  } catch(e){ (out || $('cTest')).textContent = 'Não consegui ler os modelos: ' + e.message; return null; }
 }
 $('cTestBtn').addEventListener('click', async () => {
   const k = $('cKey').value.trim(); if (!k){ $('cTest').textContent = 'Cole a chave primeiro.'; return; }
@@ -1217,6 +1241,7 @@ let pubVidF = null, pubThF = null;
 const amanha18 = () => { const d = new Date(Date.now() + 864e5); d.setHours(18, 0, 0, 0); const z = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T18:00`; };
 const fmtDH = s => new Date(s).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'});
 function renderPub(L){
+  renderCota(); renderPriv();
   const min = L.min ?? 70;
   $('lt-pub').textContent = L.aprovado ? 'Publicação' : 'Publicação 🔒';
   $('pubLock').hidden = !!L.aprovado; $('pubOpen').hidden = !L.aprovado;
@@ -1268,6 +1293,8 @@ $('pubGo').addEventListener('click', async () => {
   let tags = [], tot = 0; for (const t of L.tags) { const n = t.length + (t.includes(' ') ? 2 : 0) + 1; if (tot + n > 480) break; tags.push(t.replace(/[<>]/g,'')); tot += n; }
   { const d = jaEnviado(pubVidF) || (L.pub ? {videoId: L.pub.videoId, quando: L.pub.quando} : null);
     if (d && !confirm(`Este vídeo já foi enviado em ${fmtDH(d.quando)} (youtu.be/${d.videoId}).\n\nEnviar de novo cria um vídeo REPETIDO no canal. Enviar mesmo assim?`)) { pubMsg('Envio não feito: o vídeo já estava no canal.'); return; } }
+  if (!cotaConfirma()) { pubMsg('Envio não feito: a cota de hoje acabou.'); return; }
+  if (!(await confirmaEnvio())) { pubMsg('Envio não feito.'); return; }
   const btn = $('pubGo'); btn.disabled = true; $('pubCancel').hidden = false; upBusy = true;
   try {
     pubMsg('Abrindo o login do Google: escolha a conta do canal ' + c.nome + '…');
@@ -1280,12 +1307,12 @@ $('pubGo').addEventListener('click', async () => {
     let thumbOk = null;
     if (pubThF) { pubMsg('Enviando a thumbnail…'); const r = await fetch('https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=' + encodeURIComponent(vid.id), { method:'POST', headers: {...H, 'Content-Type': pubThF.type || 'image/jpeg'}, body: pubThF }); thumbOk = r.ok ? true : ((await r.json().catch(()=>({}))).error?.message || 'erro ' + r.status); }
     L.pub = { videoId: vid.id, modo, publishAt, quando: new Date().toISOString(), titulo, status: vid.status || null };
-    marcaEnviado(pubVidF, {videoId: vid.id, quando: L.pub.quando, titulo});
+    marcaEnviado(pubVidF, {videoId: vid.id, quando: L.pub.quando, titulo}); if (thumbOk === true) { cotaGasta(50); renderCota(); }
     if (L.pacote) { L.pacote.julgamento = { nota: L.score, aprovado: L.score == null ? null : L.aprovado, titulo_final: titulo, agendado: publishAt, youtube_id: vid.id }; histUmbra(L, modo === 'agendar' ? 'agendou o vídeo' : modo === 'public' ? 'publicou o vídeo' : 'enviou o vídeo como privado'); }
     saveLaudo(L, {pub: L.pub, pubTitulo: titulo, pacote: L.pacote});
     renderPub(L);
     const travado = vid.status?.uploadStatus === 'rejected' || vid.status?.rejectionReason;
-    pubMsg((modo === 'agendar' ? 'Pronto: agendado para ' + fmtDH(publishAt) + '.' : modo === 'public' ? 'Pronto: publicado.' : 'Pronto: enviado como privado.') + (thumbOk === true ? ' Thumbnail aplicada.' : thumbOk ? ' A thumbnail não entrou (' + thumbOk + '); coloque pelo Studio. Canais precisam estar verificados por telefone para usar thumbnail própria.' : '') + (travado ? ' O YouTube marcou o vídeo: confira no Studio.' : ''));
+    pubMsg((modo === 'agendar' ? 'Pronto: agendado para ' + fmtDH(publishAt) + '.' : modo === 'public' ? 'Pronto: publicado.' : 'Pronto: enviado como privado.') + (thumbOk === true ? ' Thumbnail aplicada.' : thumbOk ? ' A thumbnail não entrou (' + thumbOk + '); coloque pelo Studio. Canais precisam estar verificados por telefone para usar thumbnail própria.' : '') + (travado ? ' O YouTube marcou o vídeo: confira no Studio.' : '') + (!YT_AUDITADO && modo !== 'private' ? ' Até a auditoria, ele chega privado: libere ou programe a data no Studio (passo a passo acima).' : ''));
   } catch(e){ pubMsg(e.message); toast(e.message); }
   finally { btn.disabled = false; $('pubCancel').hidden = true; upBusy = false; ytAbort = null; }
 });
@@ -1299,8 +1326,35 @@ async function ytAuth(c){
   if (ch.items?.[0]?.id && /^UC/.test(c.id) && ch.items[0].id !== c.id) throw new Error('Essa conta é de outro canal. Entre com a conta do ' + c.nome);
   return H;
 }
-const ytErr = (j, st) => { const r = j?.error?.errors?.[0]?.reason || ''; if (/quotaExceeded/.test(r)) return 'A cota diária da API do YouTube acabou (10.000 pontos, cerca de 6 envios). Continue amanhã: ela renova às 5h, horário de Brasília.'; if (/uploadLimitExceeded/.test(r)) return 'O YouTube limitou os envios deste canal por hoje. Tente amanhã.'; return j?.error?.message || 'O YouTube recusou o envio (erro ' + st + ')'; };
+const ytErr = (j, st) => { const r = j?.error?.errors?.[0]?.reason || ''; if (/quotaExceeded/.test(r)) { cotaFim(); renderCota(); } if (/quotaExceeded/.test(r)) return 'A cota diária da API do YouTube acabou (10.000 pontos, cerca de 6 envios). Continue amanhã: ela renova às 5h, horário de Brasília.'; if (/uploadLimitExceeded/.test(r)) return 'O YouTube limitou os envios deste canal por hoje. Tente amanhã.'; return j?.error?.message || 'O YouTube recusou o envio (erro ' + st + ')'; };
 let ytAbort = null;
+/* cota diária: renova à meia-noite do Pacífico; conta só o que este navegador gastou */
+const YT_AUDITADO = false; // virar true quando a auditoria da API do YouTube sair
+const COTA = 10000, CUSTO = 1600;
+const cotaHoje = () => new Intl.DateTimeFormat('en-CA', {timeZone:'America/Los_Angeles'}).format(new Date());
+const cotaPts = () => { const c = store.get('cota', null); return c && c.dia === cotaHoje() ? c.pts : 0; };
+const cotaGasta = n => store.set('cota', {dia: cotaHoje(), pts: Math.min(COTA, cotaPts() + n)});
+const cotaFim = () => store.set('cota', {dia: cotaHoje(), pts: COTA});
+const cabem = () => Math.max(0, Math.floor((COTA - cotaPts()) / CUSTO));
+const renderCota = () => { const n = cabem(), pts = cotaPts();
+  document.querySelectorAll('[data-cota]').forEach(el => {
+    el.classList.toggle('fim', n === 0);
+    el.innerHTML = n === 0
+      ? '<b>A cota de envios de hoje acabou.</b> O YouTube libera mais envios por volta das 5h (horário de Brasília). Os vídeos não se perdem: volte amanhã e envie daqui mesmo.'
+      : `Cota de hoje: <b>cabe${n > 1 ? 'm' : ''} mais ${n} envio${n > 1 ? 's' : ''}</b> (cada envio gasta ${CUSTO.toLocaleString('pt-BR')} dos ${COTA.toLocaleString('pt-BR')} pontos diários${pts ? '; ' + pts.toLocaleString('pt-BR') + ' já usados neste navegador' : ''}). Renova por volta das 5h, horário de Brasília.`;
+  }); };
+const PRIV_HTML = `<b>Os vídeos enviados pelo Minos chegam ao YouTube como privados.</b> Isso dura até sair a auditoria da API do YouTube. Nada se perde: o vídeo fica no seu canal, só que visível apenas para você.
+  <p><b>Para liberar no YouTube Studio:</b></p>
+  <ol><li>Abra o <a href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube Studio</a> e vá em <b>Conteúdo</b>.</li><li>Passe o mouse no vídeo e toque no lápis (<b>Detalhes</b>).</li><li>Na aba <b>Visibilidade</b>, escolha <b>Público</b> ou <b>Programar</b> (data e hora) e toque em <b>Salvar</b>.</li></ol>
+  <p>Por isso, até a auditoria, o horário marcado em "Agendar" precisa ser marcado de novo no Studio. Se o Studio não deixar mudar a visibilidade, envie o arquivo pelo próprio Studio, copiando título, descrição e tags da aba Embalagem.</p>`;
+const renderPriv = () => document.querySelectorAll('[data-priv]').forEach(el => { el.hidden = YT_AUDITADO; el.innerHTML = PRIV_HTML; });
+const confirmaEnvio = () => new Promise(res => {
+  if (YT_AUDITADO || store.get('privOk', false)) return res(true);
+  const d = $('privDlg'); $('privTx').innerHTML = PRIV_HTML; $('privNao').checked = false;
+  d.onclose = () => { const ok = d.returnValue === 'ok'; if (ok && $('privNao').checked) store.set('privOk', true); res(ok); };
+  d.returnValue = ''; d.showModal();
+});
+const cotaConfirma = () => cabem() > 0 || confirm('Pela conta deste navegador, a cota de envios de hoje acabou.\n\nSe outra pessoa ou outro aparelho não usou a cota, pode ser que ainda dê. Tentar mesmo assim?');
 const fpArq = f => [f.name, f.size, f.lastModified].join('|');
 const enviados = () => store.get('enviados', {});
 const marcaEnviado = (f, info) => { const e = enviados(); e[fpArq(f)] = info; const ks = Object.keys(e); if (ks.length > 200) delete e[ks[0]]; store.set('enviados', e); };
@@ -1320,7 +1374,7 @@ async function ytSend(H, file, meta, onP){
     if (ac.signal.aborted) return rej(cancelado());
     ac.signal.addEventListener('abort', () => { x.abort(); fetch(loc, {method:'DELETE', headers:H}).catch(()=>{}); rej(cancelado()); });
     x.upload.onprogress = e => { if (e.lengthComputable) onP(e.loaded / e.total * 100); };
-    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch(e){} x.status < 300 && j.id ? res(j) : rej(new Error(ytErr(j, x.status))); };
+    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch(e){} if (x.status < 300 && j.id) { cotaGasta(1600); renderCota(); res(j); } else rej(new Error(ytErr(j, x.status))); };
     x.onerror = () => rej(new Error('A conexão caiu durante o envio'));
     x.send(file);
   });
@@ -1366,6 +1420,9 @@ $('shGo').addEventListener('click', async () => {
   let t0 = null;
   if (modo === 'agendar') { const w = $('shWhen').value; if (!w) { toast('Escolha a data do primeiro Short'); return; } t0 = new Date(w); if (t0.getTime() < Date.now() + 15*60e3) { toast('Agende para pelo menos 15 minutos à frente'); return; } }
   const longo = L.pub?.publishAt ? new Date(L.pub.publishAt) : null;
+  if (!cotaConfirma()) { $('shMsg').textContent = 'Envio não feito: a cota de hoje acabou.'; return; }
+  { const n = cabem(); if (n > 0 && fila.length > n && !confirm(`Hoje cabem mais ${n} envio${n > 1 ? 's' : ''} na cota do YouTube, e você escolheu ${fila.length} Shorts.\n\nO Minos envia ${n > 1 ? 'os primeiros ' + n : 'o primeiro'} e para; os outros você envia amanhã daqui mesmo. Continuar?`)) { $('shMsg').textContent = 'Envio não feito.'; return; } }
+  if (!(await confirmaEnvio())) { $('shMsg').textContent = 'Envio não feito.'; return; }
   const btn = $('shGo'); btn.disabled = true; $('shCancel').hidden = false; upBusy = true; const msg = t => { $('shMsg').textContent = t; };
   let feitos = 0;
   try {
@@ -1388,7 +1445,7 @@ $('shGo').addEventListener('click', async () => {
     shFiles = []; $('shFiles').value = '';
     renderShorts(L);
     const ult = fila[fila.length-1][0];
-    msg(`Pronto: ${feitos} ${feitos === 1 ? 'Short enviado' : 'Shorts enviados'}${t0 ? (feitos === 1 ? `, agendado para ${fmtDH(ult.publishAt)}` : `, agendados de ${fmtDH(t0.toISOString())} até ${fmtDH(ult.publishAt)}`) : feitos === 1 ? ' como privado' : ' como privados'}.${longo && t0 && t0 < longo ? ' Atenção: o primeiro Short sai antes do vídeo longo.' : ''} Confira no Studio se aparecem como Agendado; se aparecerem como "Privado (bloqueado)", é a trava de projeto sem auditoria.`);
+    msg(`Pronto: ${feitos} ${feitos === 1 ? 'Short enviado' : 'Shorts enviados'}${t0 ? (feitos === 1 ? `, agendado para ${fmtDH(ult.publishAt)}` : `, agendados de ${fmtDH(t0.toISOString())} até ${fmtDH(ult.publishAt)}`) : feitos === 1 ? ' como privado' : ' como privados'}.${longo && t0 && t0 < longo ? ' Atenção: o primeiro Short sai antes do vídeo longo.' : ''}${!YT_AUDITADO ? ' Até a auditoria, eles chegam privados: libere ou programe as datas no Studio (passo a passo acima).' : ''}`);
   } catch(e) {
     shFiles = []; $('shFiles').value = ''; renderShorts(L);
     msg((feitos ? `${feitos} enviado${feitos>1?'s':''}. ` : '') + e.message + ' Escolha os arquivos de novo para continuar.'); toast(e.message);
@@ -1770,36 +1827,36 @@ $('tabNovo').addEventListener('click', () => { if (DEMO) { DEMO = false; $('demo
 
 /* exemplos para navegar */
 const DEMO_C = [
-  {id:'d-relatos', nome:'Relatos do Abismo', handle:'@relatosdoabismo', inscritos:2400, conectado:true, email:'relatos@exemplo.com'},
-  {id:'d-animais', nome:'Animais em Lista', handle:'@animaisemlista', inscritos:310, conectado:true, email:'animais@exemplo.com'},
-  {id:'d-manhwa', nome:'Manhwa Recap', handle:'', inscritos:null, conectado:false},
+  {id:'d-exemplo', nome:'Canal Exemplo', handle:'@canalexemplo', inscritos:2400, conectado:true, email:'contato@exemplo.com'},
+  {id:'d-curio', nome:'Curiosidades Exemplo', handle:'@curiosidadesexemplo', inscritos:310, conectado:true, email:'curiosidades@exemplo.com'},
+  {id:'d-resumo', nome:'Resumos Exemplo', handle:'', inscritos:null, conectado:false},
 ];
 const dl = (id, canalId, titulo, notas, dias, extra) => { const sc = Math.round(CRIT.reduce((a,c)=>a+notas[c.k]*c.w,0)/100); return Object.assign({ id, canalId, titulo, quando: new Date(Date.now()-dias*864e5).toISOString(), modelo:'exemplo', min:70, score:sc, aprovado:sc>=70, notas, lang:'pt-BR',
   porque:{gancho:'Promete o mistério logo no primeiro segundo.', ritmo:'Trocas de imagem a cada 4 s, mas a parte 3 se arrasta.', sentido:'A história fecha e cumpre o título.', som:'Vozes claras; música alta no final.', imagem:'Poucos defeitos de IA.', politicas:'Roteiro próprio, baixo risco.'},
   resumo:'Exemplo de laudo: um vídeo bom, com um trecho lento no meio e a música alta no final.',
   problemas:[{t:'3:42',criterio:'ritmo',gravidade:'alta',problema:'A mesma cena fica 11 s parada.',correcao:'Cortar para 4 s ou trocar por duas imagens.'},{t:'7:10',criterio:'som',gravidade:'media',problema:'A música cobre a última fala.',correcao:'Baixar a música 6 dB nesse trecho.'},{t:'0:18',criterio:'gancho',gravidade:'baixa',problema:'O logo do canal aparece antes da primeira fala.',correcao:'Tirar o logo da abertura.'}],
-  bons:['Gancho forte nos primeiros 10 s','Vozes com emoção','Final que pede o próximo episódio'], sintetico:{precisa:false},
-  titulos:[{titulo:titulo+' (Parte 1)',porque:'avisa que é série'},{titulo:titulo.toUpperCase().slice(0,60),porque:'mais chamativo'},{titulo:'NUNCA '+titulo.toLowerCase().slice(0,50),porque:'curiosidade'}],
-  descricao:'🚪 Ela bateu na porta às 3 da manhã. Com a voz da sua melhor amiga.\n👁️ Você abriria?\n\nNuma escola do interior, uma coisa vive no forro e repete tudo o que já ouviu.\n\nQuando o celular vibra, a mensagem não faz sentido… 🌑\n\n💬 E você, abriria a porta? Conta aqui embaixo.\n🔔 Ativa o sininho para não perder o episódio 2.\n\n#terror #relatos #historiasdeterror', tags:['exemplo','terror','minos'], capitulos:[{t:'0:00',titulo:'A ligação'},{t:'2:09',titulo:'O forro'},{t:'4:05',titulo:'A voz no corredor'},{t:'5:54',titulo:'Não abre'}], thumb:null, med:{dur:534,w:1920,h:1080,cutsMin:14.2,lufs:-14.3,silences:1,blackSec:0}, video:'' }, extra||{}); };
+  bons:['Gancho forte nos primeiros 10 s','Narração com emoção','Final que pede o próximo episódio'], sintetico:{precisa:false},
+  titulos:[{titulo:titulo+' (Parte 1)',porque:'avisa que é série'},{titulo:titulo.toUpperCase().slice(0,60),porque:'mais chamativo'},{titulo:'NINGUÉM EXPLICA: '+titulo.toLowerCase().slice(0,50),porque:'curiosidade'}],
+  descricao:'🌊 O farol estava apagado havia 40 anos. Ontem, ele acendeu sozinho.\n👁️ Quem subiu lá?\n\nNuma vila de pescadores, todo mundo jura que ninguém entra no farol desde o naufrágio.\n\nMas alguém deixou pegadas molhadas na escada… 🌑\n\n💬 E você, subiria até o topo? Conta aqui embaixo.\n🔔 Ativa o sininho para não perder a parte 2.\n\n#misterio #historias #exemplo', tags:['exemplo','mistério','minos'], capitulos:[{t:'0:00',titulo:'A luz no mar'},{t:'2:09',titulo:'A vila'},{t:'4:05',titulo:'A escada'},{t:'5:54',titulo:'O topo'}], thumb:null, med:{dur:534,w:1920,h:1080,cutsMin:14.2,lufs:-14.3,silences:1,blackSec:0}, video:'' }, extra||{}); };
 const DEMO_L = [
-  dl('x1','d-relatos','Mesmo que seja a voz dela',{gancho:88,ritmo:82,sentido:90,som:80,imagem:78,politicas:85},1),
-  dl('x2','d-animais','Os 10 piores vizinhos do reino animal',{gancho:74,ritmo:66,sentido:78,som:72,imagem:70,politicas:80},2),
-  dl('x3','d-animais','Animais que nunca dormem',{gancho:80,ritmo:75,sentido:82,som:76,imagem:74,politicas:85},4,{pub:{videoId:'exemplo',modo:'agendar',publishAt:new Date(Date.now()+2*864e5).toISOString(),quando:new Date().toISOString()}}),
-  dl('x4','d-animais','Os pais mais cruéis da natureza',{gancho:62,ritmo:55,sentido:70,som:60,imagem:66,politicas:75},6),
-  dl('x5','d-manhwa','O rei que voltou do inferno',{gancho:60,ritmo:50,sentido:64,som:62,imagem:58,politicas:55},3),
+  dl('x1','d-exemplo','O farol que acendeu sozinho',{gancho:88,ritmo:82,sentido:90,som:80,imagem:78,politicas:85},1),
+  dl('x2','d-curio','10 lugares onde ninguém pode entrar',{gancho:74,ritmo:66,sentido:78,som:72,imagem:70,politicas:80},2),
+  dl('x3','d-curio','Invenções que nasceram por acidente',{gancho:80,ritmo:75,sentido:82,som:76,imagem:74,politicas:85},4,{pub:{videoId:'exemplo',modo:'agendar',publishAt:new Date(Date.now()+2*864e5).toISOString(),quando:new Date().toISOString()}}),
+  dl('x4','d-curio','Os sons mais estranhos já gravados',{gancho:62,ritmo:55,sentido:70,som:60,imagem:66,politicas:75},6),
+  dl('x5','d-resumo','O herói que perdeu tudo',{gancho:60,ritmo:50,sentido:64,som:62,imagem:58,politicas:55},3),
 ];
 
-const DEMO_CL = [{ id:'cx1', quando:new Date(Date.now()-864e5).toISOString(), ytId:'', canalId:'d-relatos', nome:'Relatos do Abismo', handle:'@relatosdoabismo', foto:'', banner:'', inscritos:2400, total:31, modelo:'exemplo', min:70, score:74, aprovado:true,
+const DEMO_CL = [{ id:'cx1', quando:new Date(Date.now()-864e5).toISOString(), ytId:'', canalId:'d-exemplo', nome:'Canal Exemplo', handle:'@canalexemplo', foto:'', banner:'', inscritos:2400, total:31, modelo:'exemplo', min:70, score:74, aprovado:true,
   notas:{conceito:80, roupagem:68, profundidade:72, consistencia:70, embalagem:78},
-  porque:{conceito:'Terror em primeira pessoa no interior do Brasil: promessa clara e pouco explorada em português.', roupagem:'Foto e banner ainda não conversam com o estilo 3D das thumbs.', profundidade:'Histórias com regras próprias da criatura e reviravolta, não só sustos.', consistencia:'Formato fixo em partes, mas a frequência oscila.', embalagem:'Thumbs com frase curta em amarelo funcionam bem no celular.'},
-  frase:'Histórias de terror em primeira pessoa, com cara de jogo, passadas no interior do Brasil.', generico:{e_generico:false, motivo:'O ângulo do interior brasileiro e o formato POV com escolhas fogem do terror genérico narrado.'}, publico:'Jovens de 14 a 24 anos que jogam e assistem terror de criaturas e POV.',
+  porque:{conceito:'Mistérios do litoral contados em primeira pessoa: promessa clara e pouco explorada em português.', roupagem:'Foto e banner ainda não conversam com o estilo das thumbs.', profundidade:'Histórias com pistas, regras próprias e reviravolta, não só sustos.', consistencia:'Formato fixo em partes, mas a frequência oscila.', embalagem:'Thumbs com frase curta em amarelo funcionam bem no celular.'},
+  frase:'Mistérios do litoral brasileiro contados como se você estivesse lá.', generico:{e_generico:false, motivo:'O cenário do litoral e a narração em primeira pessoa fogem do mistério genérico narrado.'}, publico:'Jovens de 16 a 30 anos que gostam de mistério e histórias narradas.',
   resumo:'Canal com conceito claro e próprio. Falta amarrar a roupagem: foto, banner e thumbs ainda parecem de canais diferentes.',
-  fortes:['Promessa fácil de entender','Formato em partes com escolhas','Ambientação brasileira rara no nicho'], falta:['Foto e banner com o mesmo estilo das thumbs','Uma série com nome fixo','Calendário de postagem'],
-  acoes:[{acao:'Trocar a foto por um close da criatura no estilo 3D', porque:'o canal fica reconhecível no feed e nos comentários'},{acao:'Banner com a escola à noite e o dia de postagem', porque:'ancora o universo e cria hábito'},{acao:'Nomear a série ("Relatos do Abismo · Ep. 1")', porque:'aumenta a maratona entre episódios'}],
-  ident:{precisa_nova:false, direcao:'Manter o 3D toon escuro com o amarelo nas frases; levar esse mesmo estilo para foto e banner.'}, vids:[], viuVideo:false }];
-const DEMO_ATELIE = {conceito:'O universo do canal é a escola do interior depois que as luzes apagam: corredores, forro e a criatura que imita vozes. A identidade usa o 3D toon escuro das thumbs e o amarelo das frases.', estilo:'3D toon escuro, luz vermelha, amarelo de alerta', nome:'Relatos do Abismo', frase:'Não abre. Mesmo que seja a voz dela.', fonte:'Bebas Neue', paleta:['#0b0a10','#f4efe6','#ffd23f','#c0242f'],
-  foto_prompts:['3D toon render of a black shadow creature with big white eyes and sharp teeth peeking from a ceiling hatch, centered, simple dark red background, bold silhouette, icon style, no text, no letters, no watermark','3D toon render of a creepy wooden door slightly open with two white eyes in the dark gap, centered, red rim light, simple background, icon style, no text, no letters, no watermark','3D toon render of a smartphone glowing in the dark with a black creature hand on top, centered, simple background, icon style, no text, no letters, no watermark'],
-  banner_prompts:['wide 3D toon render of a Brazilian rural public school at night, empty corridor with red emergency light, ceiling hatch open with two white eyes, cinematic, dark, lots of empty space in the center, no text, no letters, no watermark','wide 3D toon render of a school courtyard at night under rain, lone street lamp, shadow creature on the roof, cinematic, empty center area, no text, no letters, no watermark']};
+  fortes:['Promessa fácil de entender','Formato em partes','Cenário brasileiro raro no nicho'], falta:['Foto e banner com o mesmo estilo das thumbs','Uma série com nome fixo','Calendário de postagem'],
+  acoes:[{acao:'Trocar a foto por um close do farol aceso no estilo das thumbs', porque:'o canal fica reconhecível no feed e nos comentários'},{acao:'Banner com a vila à noite e o dia de postagem', porque:'ancora o universo e cria hábito'},{acao:'Nomear a série ("Canal Exemplo · Ep. 1")', porque:'aumenta a maratona entre episódios'}],
+  ident:{precisa_nova:false, direcao:'Manter o 3D escuro com o amarelo nas frases; levar esse mesmo estilo para foto e banner.'}, vids:[], viuVideo:false }];
+const DEMO_ATELIE = {conceito:'O universo do canal é uma vila de pescadores depois que o farol apaga: neblina, cais vazio e luzes que acendem sozinhas. A identidade usa o 3D escuro das thumbs e o amarelo das frases.', estilo:'3D escuro, neblina azulada, amarelo de alerta', nome:'Canal Exemplo', frase:'Alguém acendeu o farol.', fonte:'Bebas Neue', paleta:['#0b0a10','#f4efe6','#ffd23f','#2a5d8f'],
+  foto_prompts:['3D render of an old lighthouse with its light suddenly on, centered, simple dark blue background, bold silhouette, icon style, no text, no letters, no watermark','3D render of a lighthouse window glowing yellow in thick fog, centered, simple background, icon style, no text, no letters, no watermark','3D render of wet footprints going up a spiral stone staircase, centered, dramatic light, icon style, no text, no letters, no watermark'],
+  banner_prompts:['wide 3D render of a small Brazilian fishing village at night, old lighthouse glowing on the cliff, fog over the sea, cinematic, dark, lots of empty space in the center, no text, no letters, no watermark','wide 3D render of an empty wooden pier at night under rain, lighthouse beam crossing the fog, cinematic, empty center area, no text, no letters, no watermark']};
 
 /* backup */
 const BK_KEY = 'minos.key';
@@ -1855,7 +1912,22 @@ $('bkGo').addEventListener('click', () => {
   location.reload();
 });
 if (sessionStorage.getItem('minos_bk_ok')) { sessionStorage.removeItem('minos_bk_ok'); setTimeout(() => toast('Backup restaurado'), 300); }
-refreshForm(); if (!lerPacote()) goHome();
+
+/* primeiro acesso: boas-vindas e chave do Gemini */
+const wel = $('welDlg');
+const abreBoasVindas = () => { $('wKey').value = ''; $('wTest').textContent = ''; $('wTest').className = 'muted'; $('wSave').disabled = true; wel.returnValue = ''; wel.showModal(); setTimeout(() => $('wKey').focus(), 50); };
+$('wKey').addEventListener('input', () => { $('wSave').disabled = true; $('wTest').textContent = ''; });
+$('wTestBtn').addEventListener('click', async () => {
+  const k = $('wKey').value.trim(), out = $('wTest');
+  if (!k) { out.textContent = 'Cole a chave primeiro.'; return; }
+  out.className = 'muted'; out.textContent = 'Testando…'; $('wTestBtn').disabled = true;
+  const ms = await loadModels(k, out); $('wTestBtn').disabled = false;
+  if (ms && ms.length) { out.className = 'ok'; out.textContent = '✓ Chave funcionando. Pode salvar.'; $('wSave').disabled = false; }
+  else { out.className = 'bad'; out.textContent = /not valid|invalid|API_KEY|400|403/i.test(out.textContent) ? 'O Google recusou essa chave. Confira se copiou ela inteira (começa com AIza) e tente de novo.' : (out.textContent || 'Não consegui testar agora. Confira a internet e tente de novo.'); }
+});
+$('wSave').addEventListener('click', () => { store.set('key', $('wKey').value.trim()); store.set('boasVindas', true); wel.close('ok'); refreshForm(); toast('Tudo pronto. Pode julgar seu primeiro vídeo.'); });
+wel.addEventListener('close', () => { if (wel.returnValue !== 'ok') store.set('boasVindas', true); });
+renderCota(); renderPriv(); refreshForm(); if (!lerPacote()) { goHome(); if (!cfg().key && !store.get('boasVindas', false)) abreBoasVindas(); }
 }
 </script>
 </body>
