@@ -508,8 +508,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
       </div>
   <div class="panel card" id="pubShorts" hidden style="margin-top:16px">
     <div class="hd"><h3>6. Shorts</h3><span class="muted" style="font-size:14px" id="shN"></span></div>
-    <p class="muted" style="font-size:14px;margin:0 0 10px">Escolha os arquivos dos Shorts que a Anima gerou. Pode escolher só um para testar. Eles entram na ordem do número no nome do arquivo.</p>
-    <label class="f">Arquivos dos Shorts<input type="file" accept="video/*" multiple id="shFiles"></label>
+    <p class="muted" style="font-size:14px;margin:0 0 10px">Escolha os Shorts que a Anima gerou, soltos ou o .zip inteiro. Cada arquivo vai para a parte do mesmo número no nome (…-short-6.mp4 vai para a Parte 6). Pode escolher só um para testar.</p>
+    <label class="f">Arquivos dos Shorts (os vídeos ou o .zip da Anima)<input type="file" accept="video/*,.zip,application/zip" multiple id="shFiles"></label>
     <div id="shList" class="shl"></div>
     <div class="opts" style="margin-top:12px">
       <label class="opt"><input type="radio" name="shQ" value="agendar" checked><span><b>Agendar um por dia</b><br><span class="muted">O primeiro na data abaixo, os seguintes nos dias seguintes, no mesmo horário.</span></span></label>
@@ -1387,21 +1387,62 @@ const histUmbra = (L, fez) => { if (!L.pacote) return; L.pacote.historico = (L.p
 
 /* Shorts do pacote */
 let shFiles = [];
-const shNum = f => { const m = f.name.match(/(\d+)(?!.*\d)/); return m ? +m[1] : 0; };
+const shNum = f => { const m = f.name.replace(/\.[a-z0-9]{2,4}$/i, '').match(/(\d+)(?!.*\d)/); return m ? +m[1] : null; };
+/* casa cada arquivo com a parte de mesmo número; o que não tiver número de parte entra na ordem */
+const shAssign = L => {
+  const S = L.shorts || [], map = new Map(), usados = new Set(), ignorados = [];
+  const pend = S.filter(x => !x.videoId);
+  shFiles.forEach(f => { const n = shNum(f); if (n == null) return; const sh = pend.find(x => +x.n === n && !map.has(x)); if (sh) { map.set(sh, f); usados.add(f); } else if (S.some(x => +x.n === n && x.videoId)) { ignorados.push(f); usados.add(f); } });
+  const resto = shFiles.filter(f => !usados.has(f));
+  pend.filter(x => !map.has(x)).forEach(sh => { const f = resto.shift(); if (f) map.set(sh, f); });
+  return { map, ignorados, sobra: resto };
+};
+/* lê os vídeos de dentro de um .zip, sem biblioteca */
+async function unzipVideos(zf){
+  const u16 = (d, o) => d.getUint16(o, true), u32 = (d, o) => d.getUint32(o, true);
+  const tl = Math.min(zf.size, 65557), tail = new DataView(await zf.slice(zf.size - tl).arrayBuffer());
+  let e = -1; for (let i = tl - 22; i >= 0; i--) if (u32(tail, i) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error(zf.name + ' não parece um .zip válido');
+  const n = u16(tail, e + 10), cdSize = u32(tail, e + 12), cdOff = u32(tail, e + 16);
+  if (cdOff === 0xffffffff) throw new Error(zf.name + ' é grande demais para abrir aqui: descompacte e escolha os vídeos');
+  const cd = new DataView(await zf.slice(cdOff, cdOff + cdSize).arrayBuffer()), td = new TextDecoder();
+  const out = []; let p = 0;
+  for (let i = 0; i < n; i++) {
+    if (u32(cd, p) !== 0x02014b50) break;
+    const metodo = u16(cd, p + 10), csize = u32(cd, p + 20), nl = u16(cd, p + 28), xl = u16(cd, p + 30), cl = u16(cd, p + 32), lo = u32(cd, p + 42);
+    const nome = td.decode(new Uint8Array(cd.buffer, cd.byteOffset + p + 46, nl)); p += 46 + nl + xl + cl;
+    const base = nome.split('/').pop();
+    if (!base || /^__MACOSX\//.test(nome) || base.startsWith('.') || !/\.(mp4|mov|webm|m4v)$/i.test(base)) continue;
+    const lh = new DataView(await zf.slice(lo, lo + 30).arrayBuffer()); const ini = lo + 30 + u16(lh, 26) + u16(lh, 28);
+    const bruto = zf.slice(ini, ini + csize), tipo = /\.webm$/i.test(base) ? 'video/webm' : /\.mov$/i.test(base) ? 'video/quicktime' : 'video/mp4';
+    let blob; if (metodo === 0) blob = bruto; else if (metodo === 8) blob = await new Response(bruto.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob(); else throw new Error(base + ': compressão do .zip não suportada');
+    out.push(new File([blob], base, {type: tipo, lastModified: zf.lastModified}));
+  }
+  return out;
+}
 function renderShorts(L){
   const S = L.shorts || [];
   $('pubShorts').hidden = !S.length;
   if (!S.length) return;
   const env = S.filter(x => x.videoId).length;
   $('shN').textContent = `${S.length} da Anima · ${env} enviados`;
-  const pend = S.filter(x => !x.videoId);
-  const fOf = sh => { const k = pend.indexOf(sh); return k >= 0 ? shFiles[k] : null; };
+  const A = shAssign(L);
+  const fOf = sh => A.map.get(sh) || null;
   $('shList').innerHTML = S.map((sh, i) => { const f = fOf(sh); return `<div class="shr"><span class="n">Parte ${esc(sh.n)}</span><input type="text" data-sh="${i}" value="${esc(sh.titulo)}" maxlength="100" aria-label="Título do Short ${esc(sh.n)}" ${sh.videoId ? 'disabled' : ''}>${sh.videoId ? `<span class="ok">${sh.publishAt ? 'Agendado ' + esc(fmtDH(sh.publishAt)) : 'Enviado'}</span>` : '<span></span>'}<small>${sh.videoId ? `<a href="https://studio.youtube.com/video/${esc(sh.videoId)}/edit" target="_blank" rel="noopener">Abrir no Studio</a>` : f ? 'Arquivo: ' + esc(f.name) : 'Sem arquivo escolhido'}${sh.dur ? ' · ' + Math.round(sh.dur) + ' s' : ''}</small></div>`; }).join('');
   if (!$('shWhen').dataset.user) { const lp = L.pub?.publishAt ? new Date(new Date(L.pub.publishAt).getTime() + 864e5) : null; const z = n => String(n).padStart(2,'0'); $('shWhen').value = lp ? `${lp.getFullYear()}-${z(lp.getMonth()+1)}-${z(lp.getDate())}T${z(lp.getHours())}:${z(lp.getMinutes())}` : amanha18(); }
   $('shWhenL').hidden = document.querySelector('input[name=shQ]:checked').value !== 'agendar';
 }
 $('shWhen').addEventListener('change', () => { $('shWhen').dataset.user = '1'; });
-$('shFiles').addEventListener('change', e => { shFiles = [...e.target.files].sort((a,b) => shNum(a) - shNum(b) || a.name.localeCompare(b.name)); if (curLaudo) renderShorts(curLaudo); });
+$('shFiles').addEventListener('change', async e => {
+  const escolhidos = [...e.target.files]; let lista = [];
+  try {
+    for (const f of escolhidos) { if (/\.zip$/i.test(f.name) || /zip/.test(f.type)) { $('shMsg').textContent = 'Abrindo ' + f.name + '…'; lista.push(...await unzipVideos(f)); } else lista.push(f); }
+  } catch(err) { $('shMsg').textContent = err.message; toast(err.message); shFiles = []; if (curLaudo) renderShorts(curLaudo); return; }
+  shFiles = lista.sort((a,b) => (shNum(a) ?? 1e9) - (shNum(b) ?? 1e9) || a.name.localeCompare(b.name));
+  if (curLaudo) renderShorts(curLaudo);
+  const A = curLaudo ? shAssign(curLaudo) : null;
+  $('shMsg').textContent = !lista.length ? 'Nenhum vídeo encontrado nos arquivos escolhidos.' : (k => `${k} vídeo${k !== 1 ? 's' : ''} pronto${k !== 1 ? 's' : ''}, cada um na parte do mesmo número.`)(A ? A.map.size : lista.length) + (A && A.ignorados.length ? ` Ignorado${A.ignorados.length > 1 ? 's' : ''} (parte já enviada): ${A.ignorados.map(f => f.name).join(', ')}.` : '') + (A && A.sobra.length ? ` Sem parte para: ${A.sobra.map(f => f.name).join(', ')}.` : '');
+});
 document.querySelectorAll('input[name=shQ]').forEach(r => r.addEventListener('change', () => curLaudo && renderShorts(curLaudo)));
 $('shList').addEventListener('change', e => { const i = e.target.dataset.sh; if (i == null || !curLaudo) return; curLaudo.shorts[+i].titulo = e.target.value.trim(); saveLaudo(curLaudo, {shorts: curLaudo.shorts}); });
 const shDesc = (L, sh) => { const tags = (L.descricao.match(/(^|\s)#[\wÀ-ÿ]+/g) || []).map(t => t.trim()).slice(0, 3); return [sh.titulo, '', L.pub?.videoId ? '▶️ O episódio completo: https://youtu.be/' + L.pub.videoId : '▶️ O episódio completo está no canal.', '', ['#shorts', ...tags.filter(t => t.toLowerCase() !== '#shorts')].join(' ')].join('\n'); };
@@ -1412,7 +1453,7 @@ $('shGo').addEventListener('click', async () => {
   const c = getCanais().find(x => x.id === L.canalId);
   if (!c || !c.conectado) { toast('Conecte o canal primeiro (passo 1)'); return; }
   const pend = L.shorts.filter(x => !x.videoId);
-  let fila = pend.map((sh, k) => [sh, shFiles[k]]).filter(([, f]) => f);
+  const A = shAssign(L); let fila = pend.filter(sh => A.map.has(sh)).map(sh => [sh, A.map.get(sh)]);
   if (!fila.length) { toast('Escolha os arquivos dos Shorts'); return; }
   const dups = fila.filter(([, f]) => jaEnviado(f));
   if (dups.length && !confirm(`${dups.map(([, f]) => f.name).join(', ')} já ${dups.length > 1 ? 'foram enviados' : 'foi enviado'} antes.\n\nOK: enviar de novo (cria vídeo REPETIDO no canal).\nCancelar: pular ${dups.length > 1 ? 'esses' : 'esse'} e enviar só os novos.`)) {
