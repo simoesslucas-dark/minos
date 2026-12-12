@@ -333,6 +333,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
     <button class="btn sm" type="button" id="tabPainel" hidden>Painel</button>
     <button class="btn sm" type="button" id="tabCanal">Nota do canal</button>
     <button class="btn sm" type="button" data-go="novo" id="tabNovo">+ Julgar vídeo</button>
+    <button class="btn sm" type="button" id="tabPost">Só publicar</button>
     <button class="btn sm" type="button" id="cfgBtn">Ajustes</button>
   </nav>
 </div></header>
@@ -551,6 +552,16 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
   <div class="acts"><button class="btn" type="button" id="cTestBtn">Testar a chave</button><button class="btn" value="cancel" formnovalidate>Fechar</button><button class="btn pri" value="ok" id="cSave">Salvar</button></div>
   <p style="margin:0;text-align:center"><button class="btn sm" type="button" id="umbraSair" style="border:0;color:var(--muted);text-decoration:underline">Sair da conta Umbra</button></p>
 </form></dialog>
+<dialog id="postDlg"><form class="dlg" method="dialog" id="postForm">
+  <h2>Só publicar</h2>
+  <p class="muted" style="margin:0">Para postar sem julgar. Preencha o básico; na próxima tela você escolhe o vídeo, a thumbnail e quando publicar.</p>
+  <label class="f">Canal<select id="poCanal"></select></label>
+  <p class="warn" id="poSemCanal" hidden style="margin:0">Nenhum canal ainda. Conecte o canal do YouTube primeiro.</p>
+  <label class="f">Título<input id="poTit" maxlength="100" autocomplete="off" placeholder="O título que vai no YouTube"><span class="muted" id="poTitN" style="font-size:13px"></span></label>
+  <label class="f">Descrição (opcional)<textarea id="poDesc" placeholder="Pode colar a descrição pronta"></textarea></label>
+  <label class="f">Tags (opcional)<input id="poTags" autocomplete="off" placeholder="Separadas por vírgula: mistério, histórias, terror"></label>
+  <div class="acts"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn" type="button" id="poConnect" hidden>Conectar canal</button><button class="btn pri" type="button" id="poGo">Ir para a publicação</button></div>
+</form></dialog>
 <dialog id="privDlg"><form class="dlg" method="dialog">
   <h2>Antes de enviar</h2>
   <div class="priv" id="privTx"></div>
@@ -709,14 +720,15 @@ function renderPainel(){
   if (!c) selCanal = 'todos';
   const L = selCanal === 'todos' ? ls : by(selCanal);
   const ap = L.filter(l => l.score >= min).length, a = avgOf(L);
-  const head = c ? `<div class="chh">${avatar(c, true)}<div class="tx"><h1>${esc(c.nome)}</h1><p class="meta">${esc([c.handle, c.inscritos!=null ? Number(c.inscritos).toLocaleString('pt-BR')+' inscritos' : null, c.conectado ? 'conectado ao YouTube' + (c.email ? ' · ' + c.email : '') : 'ainda não conectado ao YouTube'].filter(Boolean).join(' · '))}</p></div>${c.conectado ? '' : '<button class="btn" type="button" id="pConnect">Conectar ao YouTube</button>'}<button class="btn pri" type="button" id="pJudge">+ Julgar vídeo</button></div>`
-    : `<div class="chh"><div class="tx"><h1>Todos os canais</h1><p class="meta">${cs.length} ${cs.length===1?'canal':'canais'} · ${ls.length} ${ls.length===1?'vídeo julgado':'vídeos julgados'}</p></div><button class="btn pri" type="button" id="pJudge">+ Julgar vídeo</button></div>`;
+  const head = c ? `<div class="chh">${avatar(c, true)}<div class="tx"><h1>${esc(c.nome)}</h1><p class="meta">${esc([c.handle, c.inscritos!=null ? Number(c.inscritos).toLocaleString('pt-BR')+' inscritos' : null, c.conectado ? 'conectado ao YouTube' + (c.email ? ' · ' + c.email : '') : 'ainda não conectado ao YouTube'].filter(Boolean).join(' · '))}</p></div>${c.conectado ? '' : '<button class="btn" type="button" id="pConnect">Conectar ao YouTube</button>'}<span class="go" style="margin:0;gap:8px"><button class="btn" type="button" id="pPost">Só publicar</button><button class="btn pri" type="button" id="pJudge">+ Julgar vídeo</button></span></div>`
+    : `<div class="chh"><div class="tx"><h1>Todos os canais</h1><p class="meta">${cs.length} ${cs.length===1?'canal':'canais'} · ${ls.length} ${ls.length===1?'vídeo julgado':'vídeos julgados'}</p></div><span class="go" style="margin:0;gap:8px"><button class="btn" type="button" id="pPost">Só publicar</button><button class="btn pri" type="button" id="pJudge">+ Julgar vídeo</button></span></div>`;
   const stats = `<div class="stats"><div class="panel sbox"><div class="k">Nota média</div><div class="v ${a==null?'':a>=min?'ok-t':'no-t'}">${a ?? '–'}</div></div><div class="panel sbox"><div class="k">Vídeos julgados</div><div class="v">${L.length}</div></div><div class="panel sbox"><div class="k">Aprovados</div><div class="v">${ap} <small>de ${L.length}</small></div></div>${(() => { const cl = c ? canalLaudoDe(c) : null; return cl ? `<button class="panel sbox sbtn" type="button" data-cl="${esc(cl.id)}"><div class="k">Nota do canal</div><div class="v ${cl.score>=cl.min?'ok-t':'no-t'}">${esc(cl.score)}</div></button>` : `<button class="panel sbox sbtn" type="button" data-clnew="1"><div class="k">Nota do canal</div><div class="v" style="font-size:16px;margin-top:10px">Julgar o canal →</div></button>`; })()}</div>`;
   const nomeC = id => (cs.find(x => x.id === id) || {}).nome || '';
-  const rows = L.length ? `<div class="lrs">${L.map(l => `<button class="lr" type="button" data-id="${esc(l.id)}">${l.capa ? `<img class="cv" src="${esc(l.capa)}" alt="">` : '<span class="cv"></span>'}<span><span class="tt2">${esc(l.titulo)}</span><small>${esc([selCanal==='todos' ? nomeC(l.canalId) || l.canal : null, new Date(l.quando).toLocaleDateString('pt-BR')].filter(Boolean).join(' · '))}</small></span><span class="sc2 ${l.score==null?'':l.score>=l.min?'ok-t':'no-t'}">${l.score==null?'–':esc(l.score)}</span><span class="pill ${l.score==null||l.score>=l.min?'ok':'no'}">${l.pub ? (l.pub.modo==='agendar' && new Date(l.pub.publishAt) > new Date() ? 'Agendado' : l.pub.modo==='private' ? 'Enviado' : 'Publicado') : l.score==null?'Da Anima':l.score>=l.min?'Aprovado':'Corrigir antes'}</span></button>`).join('')}</div>` : `<div class="panel empty">${c ? 'Nenhum vídeo deste canal julgado ainda.' : 'Nenhum vídeo julgado ainda.'}</div>`;
+  const rows = L.length ? `<div class="lrs">${L.map(l => `<button class="lr" type="button" data-id="${esc(l.id)}">${l.capa ? `<img class="cv" src="${esc(l.capa)}" alt="">` : '<span class="cv"></span>'}<span><span class="tt2">${esc(l.titulo)}</span><small>${esc([selCanal==='todos' ? nomeC(l.canalId) || l.canal : null, new Date(l.quando).toLocaleDateString('pt-BR')].filter(Boolean).join(' · '))}</small></span><span class="sc2 ${l.score==null?'':l.score>=l.min?'ok-t':'no-t'}">${l.score==null?'–':esc(l.score)}</span><span class="pill ${l.score==null||l.score>=l.min?'ok':'no'}">${l.pub ? (l.pub.modo==='agendar' && new Date(l.pub.publishAt) > new Date() ? 'Agendado' : l.pub.modo==='private' ? 'Enviado' : 'Publicado') : l.score==null?(l.pacote?'Da Anima':'Sem nota'):l.score>=l.min?'Aprovado':'Corrigir antes'}</span></button>`).join('')}</div>` : `<div class="panel empty">${c ? 'Nenhum vídeo deste canal julgado ainda.' : 'Nenhum vídeo julgado ainda.'}</div>`;
   $('pMain').innerHTML = head + stats + `<label class="drop mdrop" id="pDrop"><input type="file" accept="video/*" id="pVideo" aria-label="Escolher o vídeo"><div><b style="font-size:16px">Arraste um vídeo${c ? ' de ' + esc(c.nome) : ''} para julgar</b></div></label>` + rows;
   const goJudge = f => { if (DEMO) { toast('Saia dos exemplos para julgar um vídeo de verdade'); return; } if (f) setVideo(f); if (c) $('fCanal').value = c.nome; show('novo'); };
   $('pJudge').onclick = () => goJudge();
+  $('pPost').onclick = () => abrePost(c ? c.id : '');
   $('pVideo').onchange = e => goJudge(e.target.files[0]);
   wireDrop($('pDrop'), goJudge);
   if ($('pConnect')) $('pConnect').onclick = () => connect(c);
@@ -1252,13 +1264,13 @@ function renderPub(L){
   if (!L.aprovado) return;
   const cs = getCanais(); const c = cs.find(x => x.id === L.canalId);
   $('pubCanal').innerHTML = c ? `<div class="pcan">${avatar(c)}<div><b>${esc(c.nome)}</b><br><span class="muted" style="font-size:14px">${c.conectado ? 'Conectado' + (c.email ? ' · ' + esc(c.email) : '') : 'Ainda não conectado ao YouTube'}</span></div></div>` + (c.conectado ? '' : '<button class="btn sm" type="button" id="pubConn" style="margin-top:12px">Conectar este canal</button>') : '<p class="muted">Este laudo não tem canal. Julgue o vídeo escolhendo o canal.</p>';
-  const tts = [{titulo:L.titulo, porque: L.pacote ? 'escolhido na Anima' : 'título da modelagem'}, ...L.titulos];
+  const tts = [{titulo:L.titulo, porque: L.pacote ? 'escolhido na Anima' : L.modelo === 'Direto' ? 'seu título' : 'título da modelagem'}, ...L.titulos];
   const escolhido = L.pubTitulo || (L.titulos[0]?.titulo) || L.titulo;
   $('pubTitles').innerHTML = tts.map((t,i) => `<label class="opt"><input type="radio" name="pubT" value="${i}" ${t.titulo===escolhido?'checked':''}><span>${esc(t.titulo)}<br><span class="muted" style="font-size:13px">${esc(t.porque||'')} · ${[...(t.titulo||'')].length} caracteres</span></span></label>`).join('');
   pubVidF = vFile && vFile.name === L.video ? vFile : null;
   pubThF = tFile && curVideoName === L.video ? tFile : null;
   $('pubVid').value = ''; $('pubTh').value = '';
-  $('pubVidTx').textContent = pubVidF ? `Usando ${pubVidF.name}` : L.pacote ? `Escolha ${L.video || 'o vídeo'} nos seus downloads.` : `Escolha o arquivo ${L.video || 'do vídeo'} de novo (o vídeo não fica guardado).`;
+  $('pubVidTx').textContent = pubVidF ? `Usando ${pubVidF.name}` : L.pacote ? `Escolha ${L.video || 'o vídeo'} nos seus downloads.` : L.video ? `Escolha o arquivo ${L.video} de novo (o vídeo não fica guardado).` : 'Escolha o arquivo do vídeo.';
   $('pubThTx').textContent = pubThF ? `Usando ${pubThF.name}` : L.pacote && L.thumbArq ? `Escolha ${L.thumbArq} nos seus downloads.` : 'Opcional: se não escolher, o YouTube usa um quadro do vídeo.';
   $('pubAnima').hidden = !L.pacote;
   if (L.pacote) $('pubAnima').innerHTML = `<h3>Veio da Anima, já preenchido</h3><p class="muted" style="margin:0">Canal, títulos, descrição${L.shorts?.length ? ' e Shorts' : ''} chegaram no pacote ${esc(L.pacote.id)}. Falta só escolher o vídeo e a thumbnail que a Anima baixou${L.video ? ` (<b>${esc(L.video)}</b>${L.thumbArq ? ` e <b>${esc(L.thumbArq)}</b>` : ''})` : ''}.${L.score == null ? ' O Minos ainda não deu nota: pode publicar direto ou julgar antes na aba Veredito.' : ''}</p>`;
@@ -1537,20 +1549,21 @@ window.addEventListener('hashchange', lerPacote);
 function renderSemNota(L){
   $('lScore').textContent = '–'; $('ringLbl').setAttribute('aria-label', 'Ainda sem nota');
   $('arc').style.strokeDashoffset = 326.7;
-  $('lVerd').innerHTML = '<span class="vtag ok">Da Anima · sem nota</span>';
+  const an = !!L.pacote;
+  $('lVerd').innerHTML = `<span class="vtag ok">${an ? 'Da Anima · sem nota' : 'Só publicar · sem nota'}</span>`;
   $('lTitle').textContent = L.titulo;
-  $('lSum').textContent = 'Recebido pronto da Anima. O Minos ainda não julgou este vídeo: você pode publicar direto pela aba Publicação ou julgar antes.';
+  $('lSum').textContent = an ? 'Recebido pronto da Anima. O Minos ainda não julgou este vídeo: você pode publicar direto pela aba Publicação ou julgar antes.' : 'Você escolheu publicar sem julgar. Se quiser a nota antes, toque em Julgar este vídeo.';
   const dt = new Date(L.quando);
-  $('lMeta').textContent = [(getCanais().find(c => c.id === L.canalId) || {}).nome || L.canal, 'recebido em ' + dt.toLocaleDateString('pt-BR') + ' ' + dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), L.pacote?.producao?.duracao ? L.pacote.producao.duracao + ' de vídeo' : null, 'pacote ' + (L.pacote?.id || '')].filter(Boolean).join(' · ');
+  $('lMeta').textContent = [(getCanais().find(c => c.id === L.canalId) || {}).nome || L.canal, (an ? 'recebido em ' : 'criado em ') + dt.toLocaleDateString('pt-BR') + ' ' + dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), L.pacote?.producao?.duracao ? L.pacote.producao.duracao + ' de vídeo' : null, an ? 'pacote ' + L.pacote.id : null].filter(Boolean).join(' · ');
   $('lChips').innerHTML = (L.shorts?.length ? `<span class="chip">${L.shorts.length} Shorts prontos</span>` : '') + (L.video ? `<span class="chip">${esc(L.video)}</span>` : '');
   $('lVideo').hidden = true; $('lNoVid').hidden = true;
   $('lCrit').classList.add('umb');
-  $('lCrit').innerHTML = `<h3>Ainda sem nota</h3><p class="muted">Julgar é opcional para vídeos que vieram da Anima. Se quiser a nota, escolha o arquivo baixado (${esc(L.video || 'o vídeo')}) e o Minos julga com o canal e o título já preenchidos.</p><div class="go" style="margin-top:12px"><button class="btn pri" type="button" id="lJulgar">Julgar este vídeo</button><button class="btn" type="button" data-lt2="pub">Ir para a Publicação</button></div>`;
+  $('lCrit').innerHTML = `<h3>Ainda sem nota</h3><p class="muted">${an ? `Julgar é opcional para vídeos que vieram da Anima. Se quiser a nota, escolha o arquivo baixado (${esc(L.video || 'o vídeo')}) e o Minos julga com o canal e o título já preenchidos.` : 'Julgar é opcional. Se quiser a nota, o Minos abre o julgamento com o canal e o título já preenchidos.'}</p><div class="go" style="margin-top:12px"><button class="btn pri" type="button" id="lJulgar">Julgar este vídeo</button><button class="btn" type="button" data-lt2="pub">Ir para a Publicação</button></div>`;
   $('lProbs').innerHTML = '<p class="muted">Aparece depois do julgamento.</p>'; $('lGood').innerHTML = '<li class="muted" style="list-style:none">—</li>';
   const tl = t => `<span class="len">${[...t].length} caracteres</span>`;
-  $('eTitles').innerHTML = [{titulo: L.titulo, porque: 'escolhido na Anima'}, ...L.titulos].map((t, k) => `<div class="tt${k ? '' : ' orig'}"><span class="tx">${esc(t.titulo)}</span><button class="btn sm cp" type="button" data-cp="${esc(t.titulo)}">Copiar</button><span class="why">${esc(t.porque)} · ${tl(t.titulo)}</span></div>`).join('');
+  $('eTitles').innerHTML = [{titulo: L.titulo, porque: an ? 'escolhido na Anima' : 'seu título'}, ...L.titulos].map((t, k) => `<div class="tt${k ? '' : ' orig'}"><span class="tx">${esc(t.titulo)}</span><button class="btn sm cp" type="button" data-cp="${esc(t.titulo)}">Copiar</button><span class="why">${esc(t.porque)} · ${tl(t.titulo)}</span></div>`).join('');
   $('eDesc').value = L.descricao; $('eCapL').hidden = true;
-  $('eTags').innerHTML = '<span class="muted">A Anima não manda tags. Julgue o vídeo se quiser as tags sugeridas.</span>';
+  $('eTags').innerHTML = L.tags?.length ? L.tags.map(t => `<span class="chip">${esc(t)}</span>`).join(' ') : `<span class="muted">${an ? 'A Anima não manda tags.' : 'Sem tags.'} Julgue o vídeo se quiser as tags sugeridas.</span>`;
   $('eThumbCard').hidden = true;
   renderPub(L);
   setLt('pub');
@@ -1971,6 +1984,35 @@ $('wTestBtn').addEventListener('click', async () => {
 });
 $('wSave').addEventListener('click', () => { store.set('key', $('wKey').value.trim()); store.set('boasVindas', true); wel.close('ok'); refreshForm(); toast('Tudo pronto. Pode julgar seu primeiro vídeo.'); });
 wel.addEventListener('close', () => { if (wel.returnValue !== 'ok') store.set('boasVindas', true); });
+
+/* só publicar: cria um item sem nota e vai direto para a Publicação */
+const postDlg = $('postDlg');
+const abrePost = (canalId) => {
+  if (DEMO) { toast('Saia dos exemplos para publicar um vídeo seu'); return; }
+  const cs = getCanais(); const sel = $('poCanal');
+  sel.innerHTML = cs.map(c => `<option value="${esc(c.id)}">${esc(c.nome)}${c.conectado ? '' : ' (não conectado)'}</option>`).join('');
+  const pref = canalId && cs.find(c => c.id === canalId) ? canalId : (cs.find(c => c.id === selCanal) || cs.find(c => c.conectado) || cs[0] || {}).id;
+  if (pref) sel.value = pref;
+  $('poSemCanal').hidden = !!cs.length; sel.parentElement.hidden = !cs.length; $('poConnect').hidden = !!cs.length; $('poGo').disabled = !cs.length;
+  $('poTit').value = ''; $('poDesc').value = ''; $('poTags').value = ''; $('poTitN').textContent = '';
+  postDlg.showModal(); setTimeout(() => (cs.length ? $('poTit') : $('poConnect')).focus(), 50);
+};
+$('tabPost').addEventListener('click', () => { if (!busy) abrePost(curLaudo && !$('v-laudo').hidden ? curLaudo.canalId : selCanal); });
+$('poConnect').addEventListener('click', () => { postDlg.close(); connect(); });
+$('poTit').addEventListener('input', () => { const n = [...$('poTit').value].length; $('poTitN').textContent = n ? `${n} de 100 caracteres${n > 70 ? ' · acima de 70 pode cortar no celular' : ''}` : ''; });
+$('poGo').addEventListener('click', () => {
+  const c = getCanais().find(x => x.id === $('poCanal').value), titulo = $('poTit').value.trim();
+  if (!c) { toast('Escolha o canal'); return; }
+  if (!titulo) { toast('Escreva o título'); $('poTit').focus(); return; }
+  const tags = [...new Set($('poTags').value.split(',').map(t => t.trim().replace(/^#/, '')).filter(Boolean))].slice(0, 30);
+  const L = { id: 'p' + Date.now().toString(36), quando: new Date().toISOString(), titulo, canal: c.nome, canalId: c.id, nicho: '', lang: 'pt-BR', modelo: 'Direto', min: cfg().min ?? 70,
+    score: null, aprovado: true, notas: {}, porque: {}, resumo: '', problemas: [], bons: [], sintetico: null, titulos: [], descricao: $('poDesc').value.trim().slice(0, 5000), tags, capitulos: [], thumb: null, med: {}, video: '', thumbArq: '', capa: null, pubTitulo: titulo, shorts: [] };
+  const all = store.get('laudos', []); all.unshift(L);
+  if (!store.set('laudos', all.slice(0, 40))) { toast('O navegador não deixou guardar'); return; }
+  postDlg.close('ok'); selCanal = c.id;
+  renderLaudo(L); show('laudo'); setLt('pub');
+  toast('Agora escolha o vídeo e quando publicar');
+});
 renderCota(); renderPriv(); refreshForm(); if (!lerPacote()) { goHome(); if (!cfg().key && !store.get('boasVindas', false)) abreBoasVindas(); }
 }
 </script>
