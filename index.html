@@ -307,6 +307,16 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .shr small{grid-column:2/4;color:var(--muted);font-size:13px}
 .shr .ok{color:#9be7b5;font-size:13px;white-space:nowrap}
 .shr a{font-size:13px}
+.shr .sht{grid-column:2/4;font-size:13px;padding:4px 8px;color:#c9b8f0}
+.shx{display:grid;gap:10px;margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px}
+.shx h4{margin:0;font:600 15px var(--sans)}
+.shx p{margin:0;font-size:14px}
+.shx .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rlist{display:grid;gap:6px;max-height:300px;overflow:auto}
+.rlist button{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;text-align:left;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;cursor:pointer}
+.rlist button:hover,.rlist button[aria-pressed=true]{border-color:rgba(255,42,61,.6)}
+.rlist img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.rlist small{color:var(--muted)}
 .lr .sc2{font-family:var(--title);font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
 .pill{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
 .pill.ok{color:#9be7b5;border-color:rgba(95,211,138,.4)}.pill.no{color:#ffb3ba;border-color:rgba(255,42,61,.45)}
@@ -517,6 +527,26 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
       <label class="opt"><input type="radio" name="shQ" value="private"><span><b>Só enviar (privado)</b><br><span class="muted">Sobem como rascunho para conferir no Studio.</span></span></label>
     </div>
     <label class="f" id="shWhenL" style="margin-top:10px;max-width:320px">Primeiro Short (seu horário)<input type="datetime-local" id="shWhen"></label>
+    <div class="shx">
+      <h4>Hashtags</h4>
+      <p class="muted">As 3 primeiras aparecem em cima do título do Short. Prefira hashtags do assunto de cada parte, não as genéricas (#viral, #fyp).</p>
+      <label class="f">Do canal (entram em todos os Shorts)<input id="shTagC" autocomplete="off" placeholder="#misterio #historiasreais"></label>
+      <div class="row"><button class="btn sm" type="button" id="shTagGo">Sugerir hashtags para cada parte</button><span class="muted" id="shTagMsg" style="font-size:14px"></span></div>
+      <p class="muted">As hashtags de cada parte ficam embaixo do título dela, na lista acima, e dá para editar.</p>
+    </div>
+    <div class="shx">
+      <h4>Vídeo relacionado</h4>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="shRel" value="sim"><span><b>Sim, relacionar a um vídeo</b><br><span class="muted">Cada Short leva o link do vídeo na descrição, para quem gostou ir ao vídeo completo.</span></span></label>
+        <label class="opt"><input type="radio" name="shRel" value="nao"><span><b>Não relacionar</b><br><span class="muted">Os Shorts seguem sozinhos, sem link para outro vídeo.</span></span></label>
+      </div>
+      <div id="shRelBox" style="display:grid;gap:10px">
+        <p id="shRelTx" style="font-size:15px"></p>
+        <div class="row"><input id="shRelLink" class="btn" style="flex:1;min-width:220px;cursor:text" autocomplete="off" placeholder="Cole o link do vídeo (youtube.com/watch?v=… ou youtu.be/…)"><button class="btn sm" type="button" id="shRelLista">Escolher dos vídeos do canal</button></div>
+        <div class="rlist" id="shRelList" hidden></div>
+        <p class="muted">O botão "Vídeo relacionado" que aparece dentro do Short o YouTube só deixa ligar pelo Studio. Depois do envio, use o atalho "Abrir no Studio" de cada parte e escolha o vídeo em "Vídeo relacionado".</p>
+      </div>
+    </div>
     <div class="warn priv" data-priv></div><p class="cota" data-cota style="margin:0 0 10px"></p>
     <div class="go" style="margin-top:0"><button class="btn pri" type="button" id="shGo">Enviar os Shorts</button><button class="btn" type="button" id="shCancel" hidden>Cancelar envio</button></div>
     <div class="pbar" id="shBar" hidden><i id="shBarI"></i></div><p class="muted" id="shMsg" style="font-size:14px"></p>
@@ -1440,7 +1470,9 @@ function renderShorts(L){
   $('shN').textContent = `${S.length} da Anima · ${env} enviados`;
   const A = shAssign(L);
   const fOf = sh => A.map.get(sh) || null;
-  $('shList').innerHTML = S.map((sh, i) => { const f = fOf(sh); return `<div class="shr"><span class="n">Parte ${esc(sh.n)}</span><input type="text" data-sh="${i}" value="${esc(sh.titulo)}" maxlength="100" aria-label="Título do Short ${esc(sh.n)}" ${sh.videoId ? 'disabled' : ''}>${sh.videoId ? `<span class="ok">${sh.publishAt ? 'Agendado ' + esc(fmtDH(sh.publishAt)) : 'Enviado'}</span>` : '<span></span>'}<small>${sh.videoId ? `<a href="https://studio.youtube.com/video/${esc(sh.videoId)}/edit" target="_blank" rel="noopener">Abrir no Studio</a>` : f ? 'Arquivo: ' + esc(f.name) : 'Sem arquivo escolhido'}${sh.dur ? ' · ' + Math.round(sh.dur) + ' s' : ''}</small></div>`; }).join('');
+  $('shList').innerHTML = S.map((sh, i) => { const f = fOf(sh); return `<div class="shr"><span class="n">Parte ${esc(sh.n)}</span><input type="text" data-sh="${i}" value="${esc(sh.titulo)}" maxlength="100" aria-label="Título do Short ${esc(sh.n)}" ${sh.videoId ? 'disabled' : ''}>${sh.videoId ? `<span class="ok">${sh.publishAt ? 'Agendado ' + esc(fmtDH(sh.publishAt)) : 'Enviado'}</span>` : '<span></span>'}<small>${sh.videoId ? `<a href="https://studio.youtube.com/video/${esc(sh.videoId)}/edit" target="_blank" rel="noopener">Abrir no Studio</a>` : f ? 'Arquivo: ' + esc(f.name) : 'Sem arquivo escolhido'}${sh.dur ? ' · ' + Math.round(sh.dur) + ' s' : ''}</small><input type="text" class="sht" data-sht="${esc(sh.n)}" value="${esc((L.shTags?.partes?.[sh.n] || []).join(' '))}" placeholder="#hashtags desta parte" aria-label="Hashtags da Parte ${esc(sh.n)}" ${sh.videoId ? 'disabled' : ''}></div>`; }).join('');
+  if (document.activeElement !== $('shTagC')) $('shTagC').value = shComuns(L).join(' ');
+  renderRel(L);
   if (!$('shWhen').dataset.user) { const lp = L.pub?.publishAt ? new Date(new Date(L.pub.publishAt).getTime() + 864e5) : null; const z = n => String(n).padStart(2,'0'); $('shWhen').value = lp ? `${lp.getFullYear()}-${z(lp.getMonth()+1)}-${z(lp.getDate())}T${z(lp.getHours())}:${z(lp.getMinutes())}` : amanha18(); }
   $('shWhenL').hidden = document.querySelector('input[name=shQ]:checked').value !== 'agendar';
 }
@@ -1456,8 +1488,72 @@ $('shFiles').addEventListener('change', async e => {
   $('shMsg').textContent = !lista.length ? 'Nenhum vídeo encontrado nos arquivos escolhidos.' : (k => `${k} vídeo${k !== 1 ? 's' : ''} pronto${k !== 1 ? 's' : ''}, cada um na parte do mesmo número.`)(A ? A.map.size : lista.length) + (A && A.ignorados.length ? ` Ignorado${A.ignorados.length > 1 ? 's' : ''} (parte já enviada): ${A.ignorados.map(f => f.name).join(', ')}.` : '') + (A && A.sobra.length ? ` Sem parte para: ${A.sobra.map(f => f.name).join(', ')}.` : '');
 });
 document.querySelectorAll('input[name=shQ]').forEach(r => r.addEventListener('change', () => curLaudo && renderShorts(curLaudo)));
-$('shList').addEventListener('change', e => { const i = e.target.dataset.sh; if (i == null || !curLaudo) return; curLaudo.shorts[+i].titulo = e.target.value.trim(); saveLaudo(curLaudo, {shorts: curLaudo.shorts}); });
-const shDesc = (L, sh) => { const tags = (L.descricao.match(/(^|\s)#[\wÀ-ÿ]+/g) || []).map(t => t.trim()).slice(0, 3); return [sh.titulo, '', L.pub?.videoId ? '▶️ O episódio completo: https://youtu.be/' + L.pub.videoId : '▶️ O episódio completo está no canal.', '', ['#shorts', ...tags.filter(t => t.toLowerCase() !== '#shorts')].join(' ')].join('\n'); };
+$('shList').addEventListener('change', e => { const n = e.target.dataset.sht; if (n != null && curLaudo) { const L = curLaudo; L.shTags = Object.assign({comuns: shComuns(L), partes: {}}, L.shTags); L.shTags.partes = Object.assign({}, L.shTags.partes, {[n]: tagList(e.target.value).filter(t => t.toLowerCase() !== '#shorts')}); e.target.value = L.shTags.partes[n].join(' '); saveLaudo(L, {shTags: L.shTags}); return; } const i = e.target.dataset.sh; if (i == null || !curLaudo) return; curLaudo.shorts[+i].titulo = e.target.value.trim(); saveLaudo(curLaudo, {shorts: curLaudo.shorts}); });
+const tagNorm = t => { const x = String(t || '').replace(/^#+/, '').replace(/[^\wÀ-ÿ]/g, ''); return x.length > 1 ? '#' + x : ''; };
+const TAG_BAN = new Set(['#viral','#fyp','#foryou','#foryoupage','#paravoce','#pravoce','#trend','#trending','#youtube','#video','#videos','#inscrevase','#explore','#shortsvideo','#ytshorts']);
+const tagList = txt => [...new Set(String(txt || '').split(/[\s,;]+/).map(tagNorm).filter(Boolean))];
+const tagArr = a => [...new Set((Array.isArray(a) ? a : []).map(t => tagNorm(String(t).replace(/\s+/g, '')).toLowerCase()).filter(t => t && t !== '#shorts' && !TAG_BAN.has(t)))];
+const shComuns = L => L.shTags?.comuns ?? (L.descricao.match(/(^|\s)#[\wÀ-ÿ]+/g) || []).map(t => t.trim()).filter(t => t.toLowerCase() !== '#shorts').slice(0, 3);
+const shHashtags = (L, sh) => { const c = shComuns(L), p = L.shTags?.partes?.[sh.n] || [], out = [], vis = new Set();
+  [p[0], c[0], p[1], c[1], ...p.slice(2), ...c.slice(2), '#shorts'].forEach(t => { t = tagNorm(t); if (t && !vis.has(t.toLowerCase())) { vis.add(t.toLowerCase()); out.push(t); } });
+  return out.slice(0, 7); };
+const shRelId = L => { const r = L.shRel || {}; if (r.on === false) return null; return r.id || L.pub?.videoId || null; };
+const shDesc = (L, sh) => { const rel = shRelId(L), on = L.shRel?.on !== false && (L.shRel?.on || L.pub?.videoId || L.pacote);
+  const linha = rel ? `▶️ ${L.shRel?.id && L.shRel.id !== L.pub?.videoId ? 'Vídeo completo' + (L.shRel.titulo ? ' (' + L.shRel.titulo + ')' : '') : L.pacote ? 'O episódio completo' : 'Vídeo completo'}: https://youtu.be/${rel}` : on && L.pacote ? '▶️ O episódio completo está no canal.' : null;
+  return [sh.titulo, '', ...(linha ? [linha, ''] : []), shHashtags(L, sh).join(' ')].join('\n'); };
+/* vídeo relacionado */
+const ytIdDe = t => { t = String(t || '').trim(); const m = t.match(/(?:youtu\.be\/|v=|shorts\/|live\/|embed\/)([\w-]{11})/) || t.match(/^([\w-]{11})$/); return m ? m[1] : null; };
+function renderRel(L){
+  const r = L.shRel || {}, temLongo = !!L.pub?.videoId, on = r.on ?? (temLongo || !!L.pacote);
+  document.querySelector(`input[name=shRel][value=${on ? 'sim' : 'nao'}]`).checked = true;
+  $('shRelBox').hidden = !on;
+  const id = shRelId(L);
+  $('shRelTx').innerHTML = id ? `Relacionado a: <b>${esc(r.id && r.id !== L.pub?.videoId ? (r.titulo || 'o vídeo do link colado') : (L.pubTitulo || L.titulo))}</b> · <a href="https://youtu.be/${esc(id)}" target="_blank" rel="noopener">youtu.be/${esc(id)}</a>${r.id && temLongo && r.id !== L.pub.videoId ? ' · <a href="#" id="shRelLongo">usar o vídeo longo deste pacote</a>' : ''}`
+    : `<span class="muted">${L.pacote ? 'Envie o vídeo longo primeiro (passo 5) e ele entra aqui sozinho, ou escolha outro vídeo:' : 'Escolha o vídeo:'}</span>`;
+  const b = $('shRelLongo'); if (b) b.onclick = e => { e.preventDefault(); L.shRel = {on: true}; saveLaudo(L, {shRel: L.shRel}); renderRel(L); };
+}
+document.querySelectorAll('input[name=shRel]').forEach(x => x.addEventListener('change', () => { const L = curLaudo; if (!L) return; L.shRel = Object.assign({}, L.shRel, {on: x.value === 'sim'}); saveLaudo(L, {shRel: L.shRel}); renderRel(L); }));
+$('shRelLink').addEventListener('change', () => { const L = curLaudo; if (!L) return; const v = $('shRelLink').value; if (!v.trim()) return; const id = ytIdDe(v); if (!id) { toast('Não reconheci esse link do YouTube'); return; } L.shRel = {on: true, id, titulo: ''}; saveLaudo(L, {shRel: L.shRel}); $('shRelLink').value = ''; renderRel(L); toast('Vídeo relacionado escolhido'); });
+$('shRelLista').addEventListener('click', async () => {
+  const L = curLaudo; if (!L) return; if (DEMO) { toast('Nos exemplos não dá'); return; }
+  const c = getCanais().find(x => x.id === L.canalId); if (!c || !c.conectado) { toast('Conecte o canal primeiro (passo 1)'); return; }
+  const box = $('shRelList'); box.hidden = false; box.innerHTML = '<p class="muted">Abrindo o login do Google…</p>';
+  try {
+    const H = {Authorization: 'Bearer ' + await getToken(UP_SCOPES, c.email)};
+    const ch = await (await fetch('https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true', {headers: H})).json();
+    const up = ch.items?.[0]?.contentDetails?.relatedPlaylists?.uploads; if (!up) throw new Error(ytErr(ch) || 'Não achei os vídeos do canal');
+    const pl = await (await fetch('https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=25&playlistId=' + encodeURIComponent(up), {headers: H})).json();
+    const vs = (pl.items || []).map(it => ({ id: it.snippet?.resourceId?.videoId, titulo: it.snippet?.title || '', thumb: it.snippet?.thumbnails?.medium?.url || it.snippet?.thumbnails?.default?.url || '', quando: it.snippet?.publishedAt })).filter(v => v.id && !(L.shorts || []).some(sh => sh.videoId === v.id));
+    box.innerHTML = vs.length ? vs.map(v => `<button type="button" data-rv="${esc(v.id)}" data-rt="${esc(v.titulo)}">${v.thumb ? `<img src="${esc(v.thumb)}" alt="">` : '<span></span>'}<span>${esc(v.titulo)}<br><small>${v.quando ? new Date(v.quando).toLocaleDateString('pt-BR') : ''}</small></span></button>`).join('') : '<p class="muted">Nenhum vídeo no canal ainda.</p>';
+  } catch(e) { box.innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+});
+$('shRelList').addEventListener('click', e => { const b = e.target.closest('[data-rv]'); const L = curLaudo; if (!b || !L) return; L.shRel = {on: true, id: b.dataset.rv, titulo: b.dataset.rt}; saveLaudo(L, {shRel: L.shRel}); $('shRelList').hidden = true; renderRel(L); toast('Vídeo relacionado escolhido'); });
+/* hashtags por parte */
+$('shTagC').addEventListener('change', () => { const L = curLaudo; if (!L) return; L.shTags = Object.assign({partes: {}}, L.shTags, {comuns: tagList($('shTagC').value)}); $('shTagC').value = L.shTags.comuns.join(' '); saveLaudo(L, {shTags: L.shTags}); });
+$('shTagGo').addEventListener('click', async () => {
+  const L = curLaudo; if (!L) return; if (!cfg().key) { toast('Coloque a chave do Gemini em Ajustes'); $('cfgBtn').click(); return; }
+  const btn = $('shTagGo'), out = $('shTagMsg'); btn.disabled = true; out.textContent = 'Pensando nas hashtags…';
+  try {
+    const c = getCanais().find(x => x.id === L.canalId) || {};
+    const r = await gemJSON(`Você escolhe hashtags para YouTube Shorts em ${L.lang || 'pt-BR'}. Canal: ${c.nome || L.canal || ''}. Nicho: ${L.nicho || L.pacote?.canal?.nicho || 'deduza pelos títulos'}.
+Vídeo longo: ${L.pubTitulo || L.titulo}
+Descrição do vídeo longo: ${String(L.descricao || '').slice(0, 1200)}
+Shorts (parte e título): ${JSON.stringify((L.shorts || []).map(sh => ({n: sh.n, titulo: sh.titulo})))}
+Regras:
+- "comuns": 2 hashtags do nicho e do universo do canal, que entram em todos os Shorts (ex.: o tipo de história e o tema da série).
+- "partes": para CADA parte, 3 hashtags sobre o assunto específico daquela parte (o lugar, a criatura, o objeto, a situação, a emoção), que alguém buscaria ou seguiria.
+- Proibido genéricas: #viral #fyp #foryou #paravoce #trend #shorts #youtube #video #inscrevase.
+- Em minúsculas, sem acento, sem espaço, curtas (até 20 letras), começando com #. Prefira termos que já existem e são buscados.
+Responda SOMENTE JSON: {"comuns":["#..","#.."],"partes":[{"n":1,"hashtags":["#..","#..","#.."]}]}`);
+    const partes = {}; (r.partes || []).forEach(x => { const t = tagArr(x.hashtags).slice(0, 3); if (t.length) partes[+x.n] = t; });
+    const comuns = tagArr(r.comuns).slice(0, 3);
+    if (!comuns.length && !Object.keys(partes).length) throw new Error('O Gemini não mandou hashtags. Tente de novo.');
+    (L.shorts || []).filter(sh => sh.videoId && L.shTags?.partes?.[sh.n]).forEach(sh => { partes[sh.n] = L.shTags.partes[sh.n]; });
+    L.shTags = {comuns, partes}; saveLaudo(L, {shTags: L.shTags}); renderShorts(L);
+    out.textContent = 'Pronto. Confira e edite se quiser.';
+  } catch(e) { out.textContent = e.message; }
+  finally { btn.disabled = false; }
+});
 $('shGo').addEventListener('click', async () => {
   const L = curLaudo; if (!L || !L.shorts) return;
   if (DEMO) { toast('Nos exemplos não dá para enviar'); return; }
@@ -1501,7 +1597,7 @@ $('shGo').addEventListener('click', async () => {
     shFiles = []; $('shFiles').value = '';
     renderShorts(L);
     const ult = fila[fila.length-1][0];
-    msg(`Pronto: ${feitos} ${feitos === 1 ? 'Short enviado' : 'Shorts enviados'}${t0 ? (feitos === 1 ? `, agendado para ${fmtDH(ult.publishAt)}` : `, agendados de ${fmtDH(t0.toISOString())} até ${fmtDH(ult.publishAt)}`) : feitos === 1 ? ' como privado' : ' como privados'}.${longo && t0 && t0 < longo ? ' Atenção: o primeiro Short sai antes do vídeo longo.' : ''}${!YT_AUDITADO ? ' Até a auditoria, eles chegam privados: libere ou programe as datas no Studio (passo a passo acima).' : ''}`);
+    msg(`Pronto: ${feitos} ${feitos === 1 ? 'Short enviado' : 'Shorts enviados'}${t0 ? (feitos === 1 ? `, agendado para ${fmtDH(ult.publishAt)}` : `, agendados de ${fmtDH(t0.toISOString())} até ${fmtDH(ult.publishAt)}`) : feitos === 1 ? ' como privado' : ' como privados'}.${longo && t0 && t0 < longo ? ' Atenção: o primeiro Short sai antes do vídeo longo.' : ''}${!YT_AUDITADO ? ' Até a auditoria, eles chegam privados: libere ou programe as datas no Studio (passo a passo acima).' : ''}${shRelId(L) ? ' Para o botão "Vídeo relacionado" aparecer no Short, toque em Abrir no Studio em cada parte e escolha o vídeo em "Vídeo relacionado".' : ''}`.replace('eles chegam privados', feitos === 1 ? 'ele chega privado' : 'eles chegam privados').replace('programe as datas', feitos === 1 ? 'programe a data' : 'programe as datas').replace('em cada parte', feitos === 1 ? 'nessa parte' : 'em cada parte'));
   } catch(e) {
     shFiles = []; $('shFiles').value = ''; renderShorts(L);
     msg((feitos ? `${feitos} enviado${feitos>1?'s':''}. ` : '') + e.message + ' Escolha os arquivos de novo para continuar.'); toast(e.message);
