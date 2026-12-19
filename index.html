@@ -330,6 +330,21 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
 .lnk{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}.lnk:hover{color:var(--ink)}
 .ytc{display:grid;gap:6px}.ytc div{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px}
 
+.umenu{background:#07060b;border-bottom:1px solid var(--line);font-size:13px}
+.umenu .wrap{display:flex;align-items:center;gap:4px;min-height:34px;overflow-x:auto;scrollbar-width:none}
+.umenu .wrap::-webkit-scrollbar{display:none}
+.umenu b{font-family:var(--title);font-weight:500;letter-spacing:.08em;color:var(--red);margin-right:8px;font-size:12px}
+.umenu a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:99px;white-space:nowrap;min-height:30px;display:inline-flex;align-items:center}
+.umenu a:hover,.umenu a:focus-visible{color:var(--ink);background:rgba(236,230,243,.06);outline:none}
+.umenu a[aria-current=page]{color:var(--ink);background:rgba(255,42,61,.14);box-shadow:inset 0 0 0 1px rgba(255,42,61,.4)}
+.fqueue{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.fqueue span{font-size:13px;color:var(--muted);align-self:center}
+.fqueue button{font:inherit;font-size:13px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer;text-align:left}
+.fqueue button:hover,.fqueue button:focus-visible{border-color:var(--red);outline:none}
+.fhint{font-size:13px;color:var(--muted)}
+.fiel{padding:20px;display:grid;gap:10px;align-content:start}
+.fiel .fi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.fiel .fi i{font-style:normal;font-weight:600;grid-row:span 2}.fiel .fi.ok i{color:#7fd69a}.fiel .fi.no i{color:var(--red)}.fiel .fi.na i{color:var(--muted)}
+.fiel .fi.no{border-color:rgba(255,42,61,.35)}.fiel .fi small{color:var(--muted);font-size:14px}
 @media(max-width:860px){.form,.lhead,.grid2{grid-template-columns:1fr}.intro{grid-template-columns:1fr}}
 @media(max-width:560px){header.top .wrap{flex-wrap:wrap;padding-block:8px;gap:8px}nav.tabs{margin-left:0;width:100%}.verd{grid-template-columns:1fr;justify-items:center;text-align:center}.row2{grid-template-columns:1fr}.logo .sig{display:none}nav.tabs .btn{padding:0 12px}}
 @media(prefers-reduced-motion:reduce){.arc{transition:none}.st.on i{animation:none}}
@@ -337,6 +352,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
 </head>
 <body>
 <script src="https://acesso.umbradark.com.br/umbra-acesso.js" data-ferramenta="minos"></script>
+<nav class="umenu" aria-label="Ferramentas da Umbra"><div class="wrap"><b>UMBRA</b><a href="/criar/">Umbra Core</a><a href="/sorge/">Sorge</a><a href="/minos/" aria-current="page">Minos</a><a href="/cerebi/">Cerebi</a></div></nav>
 <header class="top"><div class="wrap">
   <a class="logo" href="#" id="home" aria-label="Minos, início">
     <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 74C9 52 6 30 1 6C14 22 26 44 31 60H69C74 44 86 22 99 6C94 30 91 52 92 74Z" fill="#ece6f3"/><rect x="4" y="80" width="92" height="12" rx="2" fill="#ece6f3"/><circle cx="50" cy="38" r="9" fill="#ff2a3d"/></svg>
@@ -383,10 +399,12 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
     </label>
     <div class="panel fields">
       <label class="f">Título da modelagem<input id="fTitle" placeholder="O título que veio do vídeo modelo" autocomplete="off"></label>
+      <div class="fqueue" id="fQueue" hidden></div>
       <div class="row2">
         <label class="f">Canal<input id="fCanal" list="canais" placeholder="Ex.: Meu Canal de Mistérios" autocomplete="off"><datalist id="canais"></datalist></label>
         <label class="f">Língua do vídeo<select id="fLang"><option value="pt-BR">Português (Brasil)</option><option value="en">Inglês</option><option value="es">Espanhol</option><option value="fr">Francês</option><option value="it">Italiano</option></select></label>
       </div>
+      <div class="f" id="fFichaBox" hidden><label class="f" style="gap:6px">Ficha do canal (Umbra Core)<select id="fFicha"><option value="">Sem ficha: julgar como sempre</option></select></label><span class="fhint" id="fFichaHint"></span></div>
       <label class="f">Nicho e formato<input id="fNicho" placeholder="Ex.: mistério narrado, curiosidades em lista" autocomplete="off"></label>
       <div class="f" style="gap:6px"><span>Thumbnail (opcional, para testar no tamanho do celular)</span>
         <div class="thumbin"><img id="thPrev" alt="" hidden><label class="btn sm" style="position:relative">Escolher imagem<input type="file" id="fThumb" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer" aria-label="Escolher a thumbnail"></label></div>
@@ -481,6 +499,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 30p
     <div class="panel crit" id="lCrit"></div>
     <div style="display:grid;gap:16px;align-content:start">
       <div class="panel probs"><h3>O que corrigir</h3><div id="lProbs" style="display:grid;gap:10px"></div></div>
+      <div class="panel fiel" id="lFiel" hidden></div>
       <div class="panel good"><h3>O que está bom</h3><ul id="lGood" style="margin:0;padding:0;display:grid;gap:6px"></ul></div>
     </div>
   </div>
@@ -663,6 +682,7 @@ const CRIT = [
   {k:'imagem', n:'Imagem', w:10, d:'Defeitos de IA, resolução, legendas legíveis'},
   {k:'politicas', n:'Políticas', w:15, d:'Conteúdo reutilizado, direitos, aviso de sintético'},
 ];
+const FICHA_W = 15; // peso da fidelidade à ficha do Core, só quando o canal tem ficha
 const cfg = () => ({ key: store.get('key',''), model: store.get('model','auto'), min: store.get('min',70) });
 
 /* navegação */
@@ -753,7 +773,40 @@ const getLaudos = () => DEMO ? DEMO_L : store.get('laudos', []);
 const saveCanais = c => store.set('canais', c);
 const upsertCanal = ch => { const all = store.get('canais', []); const i = all.findIndex(x => x.id === ch.id || (!x.conectado && x.nome.toLowerCase() === ch.nome.toLowerCase())); if (i >= 0) { const old = all[i]; all[i] = {...old, ...ch}; if (old.id !== ch.id) { const L = store.get('laudos', []); L.forEach(l => { if (l.canalId === old.id) l.canalId = ch.id; }); store.set('laudos', L); } } else all.push(ch); saveCanais(all); return ch; };
 const canalByName = n => getCanais().find(c => c.nome.toLowerCase() === String(n).trim().toLowerCase());
-const fillCanais = () => { $('canais').innerHTML = getCanais().map(c => `<option value="${esc(c.nome)}">`).join(''); };
+const fillCanais = () => { $('canais').innerHTML = getCanais().map(c => `<option value="${esc(c.nome)}">`).join(''); fillFichas(); };
+/* fichas do Umbra Core: só leitura (localStorage "umbra.canais", mesmo endereço) */
+const getFichas = () => { try { const v = JSON.parse(localStorage.getItem('umbra.canais') || '[]'); return Array.isArray(v) ? v.filter(x => x && x.id != null && x.ficha && typeof x.ficha === 'object') : []; } catch(e){ return []; } };
+const arrobaN = s => String(s || '').trim().toLowerCase().replace(/^@+/, '').replace(/\s+/g, '');
+const fTxt = v => v == null ? '' : Array.isArray(v) ? v.map(fTxt).filter(Boolean).join('; ') : typeof v === 'object' ? Object.values(v).map(fTxt).filter(Boolean).join('; ') : String(v).trim();
+const fichaDoCanal = c => { if (!c) return null; const h = arrobaN(c.handle); if (!h) return null; return getFichas().find(f => arrobaN(f.arroba) === h) || null; };
+const fichaSel = () => { const id = $('fFicha').value; return id ? getFichas().find(f => String(f.id) === id) || null : null; };
+let fichaManual = false;
+function fillFichas(){
+  const F = getFichas(); $('fFichaBox').hidden = !F.length || DEMO;
+  if (!F.length) { $('fFicha').value = ''; renderQueue(); return; }
+  const cur = $('fFicha').value;
+  $('fFicha').innerHTML = '<option value="">Sem ficha: julgar como sempre</option>' + F.map(f => `<option value="${esc(String(f.id))}">${esc(f.nome || 'Canal')}${f.arroba ? ' (@' + esc(arrobaN(f.arroba)) + ')' : ''}</option>`).join('');
+  if (cur && F.some(f => String(f.id) === cur)) $('fFicha').value = cur;
+  autoFicha();
+}
+function autoFicha(){
+  if (!getFichas().length) return;
+  const nome = $('fCanal').value.trim(); const c = nome ? canalByName(nome) : null; const f = fichaDoCanal(c);
+  if (f) { $('fFicha').value = String(f.id); fichaManual = false; $('fFichaHint').textContent = `Ligada pelo ${c.handle}: a nota vai conferir se o vídeo é fiel a esta ficha.`; }
+  else { if (!fichaManual) $('fFicha').value = ''; $('fFichaHint').textContent = nome ? 'Nenhuma ficha tem o mesmo @ deste canal. Se ele tiver uma, escolha na lista.' : 'Escolha o canal ou a ficha dele, se tiver uma.'; }
+  renderQueue();
+}
+function renderQueue(){
+  const f = fichaSel(); const v = f && Array.isArray(f.videos) ? f.videos.filter(x => x && x.titulo) : [];
+  $('fQueue').hidden = !v.length;
+  const h = v.length ? '<span>Da fila do Core:</span>' + v.slice(0, 8).map(x => `<button type="button" data-qt="${esc(x.titulo)}" title="${esc(x.gancho || '')}">${esc(x.titulo)}</button>`).join('') : '';
+  if (renderQueue._h !== h) { renderQueue._h = h; $('fQueue').innerHTML = h; } // não recria no blur do Canal: o clique se perderia
+}
+$('fCanal').addEventListener('input', autoFicha);
+$('fCanal').addEventListener('change', autoFicha);
+$('fFicha').addEventListener('change', () => { fichaManual = true; const f = fichaSel(); if (f && !$('fNicho').value.trim() && f.nicho) $('fNicho').value = fTxt(f.nicho); $('fFichaHint').textContent = f ? 'A nota vai conferir se o vídeo é fiel a esta ficha.' : 'Sem ficha: o Minos julga como sempre.'; renderQueue(); });
+$('fQueue').addEventListener('click', e => { const b = e.target.closest('[data-qt]'); if (!b) return; $('fTitle').value = b.dataset.qt; refreshForm(); toast('Título da fila do Core: ponto de partida'); });
+const fichaCtx = f => { const x = f.ficha || {}; return { id: String(f.id), nome: f.nome || '', arroba: f.arroba || '', nicho: fTxt(f.nicho), conceito: fTxt(f.conceito), formula_titulo: fTxt(x.formula_titulo), regra_thumb: fTxt(x.regra_thumb), nunca: Array.isArray(x.nunca) ? x.nunca.map(fTxt).filter(Boolean) : fTxt(x.nunca) ? [fTxt(x.nunca)] : [], tom: fTxt(x.tom), publico: fTxt(x.publico), temas: fTxt(x.temas), frase: fTxt(x.frase), fila: (Array.isArray(f.videos) ? f.videos : []).map(v => v && v.titulo).filter(Boolean).slice(0, 12) }; };
 const hue = s => { let x = 0; for (const ch of String(s)) x = (x*31 + ch.charCodeAt(0)) % 360; return x; };
 const avatar = (c, big) => c.foto ? `<span class="av ${big?'big':''}"><img src="${esc(c.foto)}" alt="" referrerpolicy="no-referrer"></span>` : `<span class="av ${big?'big':''}" style="background:hsl(${hue(c.nome)} 45% 72%)">${esc((c.nome||'?').trim().slice(0,1).toUpperCase())}</span>`;
 const avgOf = ls => { ls = ls.filter(l => l.score != null); return ls.length ? Math.round(ls.reduce((a,l)=>a+l.score,0)/ls.length) : null; };
@@ -1692,7 +1745,7 @@ function renderSemNota(L){
 $('lCrit').addEventListener('click', e => {
   if (e.target.closest('[data-lt2]')) { setLt('pub'); return; }
   if (e.target.id !== 'lJulgar' || !curLaudo) return;
-  const L = curLaudo; show('novo'); $('fTitle').value = L.titulo; $('fCanal').value = L.canal || ''; if (L.nicho) $('fNicho').value = L.nicho; refreshForm(); toast('Escolha o arquivo ' + (L.video || 'do vídeo') + ' para julgar');
+  const L = curLaudo; show('novo'); $('fTitle').value = L.titulo; $('fCanal').value = L.canal || ''; if (L.nicho) $('fNicho').value = L.nicho; autoFicha(); if (L.fiel && getFichas().some(f => String(f.id) === L.fiel.ficha.id)) { $('fFicha').value = L.fiel.ficha.id; fichaManual = true; renderQueue(); } refreshForm(); toast('Escolha o arquivo ' + (L.video || 'do vídeo') + ' para julgar');
 });
 
 /* passos */
@@ -1809,6 +1862,25 @@ async function waitActive(f, key, signal){
 }
 const fileB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
 
+function fichaPrompt(ctx){
+  const f = ctx.ficha;
+  return `
+FICHA DO CANAL (criada no Umbra Core: é a identidade que o canal prometeu seguir; julgue também se o vídeo é FIEL a ela)
+- Canal: ${f.nome}${f.arroba ? ' (@' + arrobaN(f.arroba) + ')' : ''}${f.conceito ? ' · conceito: ' + f.conceito : ''}${f.frase ? ' · frase: ' + f.frase : ''}
+- Fórmula de título: ${f.formula_titulo || 'não definida'}
+- Regra da thumbnail: ${f.regra_thumb || 'não definida'}
+- NUNCA faz: ${f.nunca.length ? f.nunca.map(x => '"' + x + '"').join('; ') : 'nada listado'}
+- Tom: ${f.tom || 'não definido'} · Público: ${f.publico || 'não definido'} · Temas: ${f.temas || 'não definidos'}
+${ctx.daFila ? '- O título da modelagem veio da fila de vídeos planejados desta ficha.\n' : ''}
+FIDELIDADE À FICHA (campo "ficha" do JSON; nota 0-100, 100 = totalmente fiel)
+- k "titulo": o título segue a fórmula de título?
+- k "thumb": ${ctx.thumb ? 'a thumbnail enviada segue a regra da thumbnail?' : 'não foi enviada thumbnail: devolva ok null e detalhe "sem thumbnail para conferir".'}
+- k "nunca": título, descrição sugerida, tags ou o próprio vídeo fazem algo da lista NUNCA? ok false se fizerem, dizendo qual item e onde.
+- k "tom": o tom da narração e do texto bate com o tom e o público da ficha?
+- k "tema": o assunto está dentro dos temas da ficha?
+Se algo da lista NUNCA aparecer no vídeo, registre também em "problemas" com gravidade alta.
+`;
+}
 function prompt(ctx){
   return `Você é o MINOS, o juiz da Umbra: um avaliador rigoroso e honesto de vídeos longos para YouTube de canais faceless (sem rosto). Assista ao vídeo inteiro, com som, antes de concluir. Seja específico: toda crítica precisa de um momento mm:ss que você realmente viu. Não invente nada que não esteja no vídeo.
 
@@ -1820,7 +1892,7 @@ CONTEXTO
 - Duração: ${mmss(ctx.m.dur)} · ${ctx.m.w}x${ctx.m.h}
 - Medições feitas por código (use como apoio): trocas de imagem por minuto ≈ ${ctx.m.cutsMin.toFixed(1)}; volume integrado ≈ ${ctx.m.lufs!=null ? ctx.m.lufs.toFixed(1)+' LUFS (YouTube normaliza em -14)' : 'não medido'}; silêncios de 1,5 s ou mais: ${ctx.m.silences ?? 'não medido'}; segundos de tela preta: ${ctx.m.blackSec}.
 ${ctx.thumb ? '- A imagem enviada junto é a thumbnail planejada.' : ''}
-
+${ctx.ficha ? fichaPrompt(ctx) : ''}
 CRITÉRIOS (nota de 0 a 100 em cada um; seja exigente: 70 é "bom o bastante para publicar", 90+ é excelente)
 1. gancho: os primeiros 30 s prometem algo claro e prendem? Há introdução lenta, logo, tela parada?
 2. ritmo: ritmo de edição e de narração; pausas mortas, imagens que ficam tempo demais, repetição, partes que se arrastam.
@@ -1830,7 +1902,7 @@ CRITÉRIOS (nota de 0 a 100 em cada um; seja exigente: 70 é "bom o bastante par
 6. politicas: risco pelas regras do YouTube (conteúdo reutilizado ou repetitivo/produzido em massa sem valor, direitos de imagem/música, violência ou choque, enganação). Nota alta = baixo risco.
 
 EMBALAGEM (na língua do vídeo)
-- titulos: 3 versões que mudam POUCO o título da modelagem (mantenha a ideia e as palavras-chave que fizeram ele estourar), cada uma com até 70 caracteres, com o motivo da mudança.
+- titulos: 3 versões que mudam POUCO o título da modelagem (mantenha a ideia e as palavras-chave que fizeram ele estourar), cada uma com até 70 caracteres, com o motivo da mudança.${ctx.ficha ? ' As 3 PRECISAM seguir a fórmula de título da ficha e não podem fazer nada da lista NUNCA; diga no motivo como seguem a fórmula.' : ''}${ctx.ficha ? '\n  A descrição também segue a ficha: o tom dela, falando com o público dela, dentro dos temas dela, sem nada da lista NUNCA.' : ''}
 - descricao: pronta para colar, bonita e fácil de ler no celular, SEM capítulos e SEM tempos (os capítulos vão separados). Estrutura, com uma linha em branco entre os blocos:
   1) 2 linhas de gancho (aparecem antes do "mais"): uma pergunta ou promessa forte que faz clicar, cada linha começando com 1 emoji que combine com o tom do vídeo (ex.: terror 👁️🚪🩸🌑, animais 🐾🦁, história 📜, empresas 💼📈).
   2) 2 ou 3 parágrafos curtos (1 a 2 frases cada) que deixam curioso sem contar o final nem as reviravoltas; no máximo 1 emoji por parágrafo.
@@ -1852,7 +1924,7 @@ RESPONDA SOMENTE com JSON válido, sem markdown, neste formato:
 "titulos":[{"titulo":"…","porque":"…"}],
 "descricao":"…",
 "tags":["…"],
-"capitulos":[{"t":"0:00","titulo":"…"}]${ctx.thumb ? ',\n"thumb":{"nota":0,"comentario":"…"}' : ''}}
+"capitulos":[{"t":"0:00","titulo":"…"}]${ctx.thumb ? ',\n"thumb":{"nota":0,"comentario":"…"}' : ''}${ctx.ficha ? ',\n"ficha":{"nota":0,"resumo":"1 frase","itens":[{"k":"titulo|thumb|nunca|tom|tema","ok":true,"detalhe":"o que você conferiu, citando o trecho"}]}' : ''}}
 No máximo 12 problemas, os mais importantes primeiro.`;
 }
 function parseJSON(t){
@@ -1893,6 +1965,7 @@ async function run(){
   busy = true; abort = new AbortController(); const signal = abort.signal;
   const ctx = { title: $('fTitle').value.trim(), canal: $('fCanal').value.trim(), nicho: $('fNicho').value.trim(), lang: $('fLang').value, cred: $('fCred').value.trim() };
   if (ctx.canal) { const c = canalByName(ctx.canal) || upsertCanal({id: slug(ctx.canal), nome: ctx.canal, conectado: false}); ctx.canalId = c.id; selCanal = c.id; }
+  const fs = DEMO ? null : fichaSel(); if (fs) { ctx.ficha = fichaCtx(fs); ctx.daFila = ctx.ficha.fila.some(t => t.trim().toLowerCase() === ctx.title.toLowerCase()); }
   drawSteps(); show('prog'); $('progTitle').textContent = ctx.title; pgStart();
   let cur = 'medir';
   try {
@@ -1924,11 +1997,27 @@ function buildLaudo(d, ctx, model, min){
   const m = ctx.m;
   if (m.lufs != null && (m.lufs < -20 || m.lufs > -9)) probs.push({t:'0:00', criterio:'som', gravidade: m.lufs < -24 ? 'alta':'media', problema:`Volume integrado de ${m.lufs.toFixed(1)} LUFS (medido por código).`, correcao: m.lufs < -20 ? 'Subir o volume geral para perto de -14 LUFS.' : 'Baixar o volume geral para perto de -14 LUFS e evitar distorção.'});
   if (m.blackSec >= 3) probs.push({t:'0:00', criterio:'imagem', gravidade:'media', problema:`${m.blackSec} segundos de tela preta somados no vídeo (medido por código).`, correcao:'Conferir se a tela preta é proposital; se não, cobrir com imagem.'});
-  const score = Math.round(CRIT.reduce((a,c) => a + notas[c.k]*c.w, 0) / 100);
-  return { id: Date.now().toString(36), quando: new Date().toISOString(), titulo: ctx.title, canal: ctx.canal, nicho: ctx.nicho, lang: ctx.lang, modelo: model, min, score, aprovado: score >= min, notas, porque: d.porque || {}, resumo: d.resumo || '', problemas: probs, bons: d.pontos_fortes || [], sintetico: d.aviso_sintetico || null, titulos: (d.titulos||[]).slice(0,3), descricao: d.descricao || '', tags: (d.tags||[]).slice(0,15), capitulos: d.capitulos || [], thumb: d.thumb || null, thumbImg: null, med: m, video: vFile ? vFile.name : '', canalId: ctx.canalId || null, capa: ctx.m.capa || null };
+  let fiel = null;
+  if (ctx.ficha) {
+    const fd = d.ficha || {}; const nv = Number(fd.nota);
+    const ks = ['titulo','thumb','nunca','tom','tema'];
+    const itens = ks.map(k => { const it = (Array.isArray(fd.itens) ? fd.itens : []).find(x => x && String(x.k).split('|')[0] === k) || {}; return { k, ok: k === 'thumb' && !ctx.thumb ? null : it.ok === true ? true : it.ok === false ? false : null, detalhe: k === 'thumb' && !ctx.thumb ? 'Sem thumbnail para conferir.' : String(it.detalhe || '') }; });
+    fiel = { nota: isFinite(nv) && fd.nota != null ? Math.max(0, Math.min(100, Math.round(nv))) : null, resumo: String(fd.resumo || ''), itens, ficha: { id: ctx.ficha.id, nome: ctx.ficha.nome, arroba: ctx.ficha.arroba } };
+    if (fiel.nota == null) { const av = itens.filter(i => i.ok != null); fiel.nota = av.length ? Math.round(100 * av.filter(i => i.ok).length / av.length) : null; }
+  }
+  const W = fiel && fiel.nota != null ? FICHA_W : 0;
+  const score = Math.round((CRIT.reduce((a,c) => a + notas[c.k]*c.w, 0) + (W ? fiel.nota * W : 0)) / (100 + W));
+  return { fiel, daFila: !!ctx.daFila, id: Date.now().toString(36), quando: new Date().toISOString(), titulo: ctx.title, canal: ctx.canal, nicho: ctx.nicho, lang: ctx.lang, modelo: model, min, score, aprovado: score >= min, notas, porque: d.porque || {}, resumo: d.resumo || '', problemas: probs, bons: d.pontos_fortes || [], sintetico: d.aviso_sintetico || null, titulos: (d.titulos||[]).slice(0,3), descricao: d.descricao || '', tags: (d.tags||[]).slice(0,15), capitulos: d.capitulos || [], thumb: d.thumb || null, thumbImg: null, med: m, video: vFile ? vFile.name : '', canalId: ctx.canalId || null, capa: ctx.m.capa || null };
 }
 
 let curVideoUrl = null, curVideoName = null, curLaudo = null;
+const FIEL_N = {titulo:'Título segue a fórmula', thumb:'Thumb segue a regra', nunca:'Nada da lista "nunca"', tom:'Tom e público da ficha', tema:'Tema dentro da ficha'};
+function renderFiel(L){
+  const F = L.fiel; $('lFiel').hidden = !F; if (!F) { $('lFiel').innerHTML = ''; return; }
+  const pas = F.itens.filter(i => i.ok === true).length, av = F.itens.filter(i => i.ok != null).length;
+  $('lFiel').innerHTML = `<h3>Fiel à ficha do canal</h3><p class="muted" style="margin:0;font-size:14px">Ficha "${esc(F.ficha.nome)}"${F.ficha.arroba ? ' (@' + esc(arrobaN(F.ficha.arroba)) + ')' : ''} do Umbra Core · passou ${pas} de ${av}${F.nota != null ? ' · nota ' + F.nota : ''}</p>` +
+    F.itens.map(i => `<div class="fi ${i.ok === true ? 'ok' : i.ok === false ? 'no' : 'na'}"><i>${i.ok === true ? '✓' : i.ok === false ? '✕' : '–'}</i><b style="font-weight:500">${esc(FIEL_N[i.k] || i.k)}</b><small>${esc(i.detalhe || (i.ok == null ? 'Não deu para conferir.' : ''))}</small></div>`).join('');
+}
 function renderLaudo(L){
   curLaudo = L;
   if (L.score == null) return renderSemNota(L);
@@ -1946,7 +2035,10 @@ function renderLaudo(L){
   $('lChips').innerHTML = chips.map(([t,b]) => `<span class="chip ${b?'bad':''}">${esc(t)}</span>`).join('');
   const hasVid = curVideoUrl && curVideoName === L.video;
   $('lVideo').hidden = !hasVid; $('lNoVid').hidden = !!hasVid; if (hasVid && $('lVideo').src !== curVideoUrl) $('lVideo').src = curVideoUrl;
-  $('lCrit').innerHTML = '<h3>Nota por critério</h3>' + CRIT.map(c => { const v = L.notas[c.k]; return `<div class="cr ${v<50?'bad':v<70?'low':''}"><span>${esc(c.n)}</span><span class="vl">${v} <small>peso ${c.w}</small></span><div class="bar"><i style="width:${v}%"></i></div><span class="why">${esc(L.porque[c.k] || c.d)}</span></div>`; }).join('');
+  const crs = CRIT.map(c => ({n:c.n, w:c.w, v:L.notas[c.k], why:L.porque[c.k] || c.d}));
+  if (L.fiel && L.fiel.nota != null) crs.push({n:'Fiel à ficha', w:FICHA_W, v:L.fiel.nota, why:L.fiel.resumo || 'Fórmula de título, thumb, lista do que nunca fazer, tom e temas'});
+  $('lCrit').innerHTML = '<h3>Nota por critério</h3>' + crs.map(c => `<div class="cr ${c.v<50?'bad':c.v<70?'low':''}"><span>${esc(c.n)}</span><span class="vl">${c.v} <small>peso ${c.w}</small></span><div class="bar"><i style="width:${c.v}%"></i></div><span class="why">${esc(c.why)}</span></div>`).join('');
+  renderFiel(L);
   const nome = Object.fromEntries(CRIT.map(c => [c.k, c.n]));
   const ord = {alta:0, media:1, baixa:2};
   const pr = [...L.problemas].sort((a,b) => (ord[a.gravidade]??1) - (ord[b.gravidade]??1));
@@ -1954,7 +2046,7 @@ function renderLaudo(L){
   $('lGood').innerHTML = (L.bons||[]).map(b => `<li>${esc(b)}</li>`).join('') || '<li class="muted" style="list-style:none">—</li>';
   // embalagem
   const tl = t => `<span class="len">${[...t].length} caracteres</span>`;
-  $('eTitles').innerHTML = `<div class="tt orig"><span class="tx">${esc(L.titulo)}</span><button class="btn sm cp" type="button" data-cp="${esc(L.titulo)}">Copiar</button><span class="why">Título da modelagem · ${tl(L.titulo)}</span></div>` + L.titulos.map(t => `<div class="tt"><span class="tx">${esc(t.titulo)}</span><button class="btn sm cp" type="button" data-cp="${esc(t.titulo)}">Copiar</button><span class="why">${esc(t.porque)} · ${tl(t.titulo||'')}</span></div>`).join('');
+  $('eTitles').innerHTML = `<div class="tt orig"><span class="tx">${esc(L.titulo)}</span><button class="btn sm cp" type="button" data-cp="${esc(L.titulo)}">Copiar</button><span class="why">${L.daFila ? 'Da fila do Core: ponto de partida' : 'Título da modelagem'} · ${tl(L.titulo)}</span></div>` + L.titulos.map(t => `<div class="tt"><span class="tx">${esc(t.titulo)}</span><button class="btn sm cp" type="button" data-cp="${esc(t.titulo)}">Copiar</button><span class="why">${esc(t.porque)} · ${tl(t.titulo||'')}</span></div>`).join('');
   if (!L.descricao.includes('⏱️ Capítulos') && /(^|\n)0:00 /.test(L.descricao)) L.descricao = L.descricao.replace(/(^|\n)0:00 /, '$1⏱️ Capítulos\n0:00 ');
   $('eDesc').value = L.descricao;
   const temCap = (L.capitulos||[]).length >= 3;
