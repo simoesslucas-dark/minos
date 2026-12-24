@@ -1382,8 +1382,14 @@ function renderPub(L){
   $('pubVidTx').textContent = pubVidF ? `Usando ${pubVidF.name}` : L.pacote ? `Escolha ${L.video || 'o vídeo'} nos seus downloads.` : L.video ? `Escolha o arquivo ${L.video} de novo (o vídeo não fica guardado).` : 'Escolha o arquivo do vídeo.';
   $('pubThTx').textContent = pubThF ? `Usando ${pubThF.name}` : L.pacote && L.thumbArq ? `Escolha ${L.thumbArq} nos seus downloads.` : 'Opcional: se não escolher, o YouTube usa um quadro do vídeo.';
   $('pubAnima').hidden = !L.pacote;
-  if (L.pacote) $('pubAnima').innerHTML = `<h3>Veio da Anima, já preenchido</h3><p class="muted" style="margin:0">Canal, títulos, descrição${L.shorts?.length ? ' e Shorts' : ''} chegaram no pacote ${esc(L.pacote.id)}. Falta só escolher o vídeo e a thumbnail que a Anima baixou${L.video ? ` (<b>${esc(L.video)}</b>${L.thumbArq ? ` e <b>${esc(L.thumbArq)}</b>` : ''})` : ''}.${L.score == null ? ' O Minos ainda não deu nota: pode publicar direto ou julgar antes na aba Veredito.' : ''}</p>`;
+  if (L.pacote) $('pubAnima').innerHTML = `<h3>Veio da Anima, já preenchido</h3><p class="muted" style="margin:0">Canal, títulos, descrição${L.shorts?.length ? ' e Shorts' : ''} chegaram no pacote ${esc(L.pacote.id)}. Falta só escolher o vídeo e a thumbnail que a Anima baixou${L.video ? ` (<b>${esc(L.video)}</b>${L.thumbArq ? ` e <b>${esc(L.thumbArq)}</b>` : ''})` : ''}.${L.score == null ? ' O Minos ainda não deu nota: pode publicar direto ou julgar antes na aba Veredito.' : ''}</p>${pkNotas(L)}`;
   renderShorts(L);
+  if (renderPub._id !== L.id) { // sugestões do pacote valem ao abrir o laudo; depois a pessoa manda
+    renderPub._id = L.id;
+    const fut = L.publicarEm && new Date(L.publicarEm).getTime() > Date.now() + 15*60e3;
+    if (fut) { const d = new Date(L.publicarEm), z = n => String(n).padStart(2,'0'); $('pubWhen').value = `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; document.querySelector('input[name=pubQ][value=agendar]').checked = true; }
+    if (L.paraCriancas != null) document.querySelector(`input[name=pubKids][value=${L.paraCriancas ? 'sim' : 'nao'}]`).checked = true;
+  }
   $('pubWhen').value = $('pubWhen').value || amanha18();
   $('pubSint').checked = !!L.sintetico?.precisa;
   $('pubStudio').href = c && /^UC/.test(c.id) ? `https://studio.youtube.com/channel/${c.id}/videos/upload?d=ud` : 'https://studio.youtube.com';
@@ -1423,7 +1429,7 @@ $('pubGo').addEventListener('click', async () => {
   try {
     pubMsg('Abrindo o login do Google: escolha a conta do canal ' + c.nome + '…');
     const H = await ytAuth(c);
-    const meta = { snippet: { title: titulo, description: desc, tags, categoryId: '24', defaultLanguage: L.lang || 'pt-BR', defaultAudioLanguage: L.lang || 'pt-BR' },
+    const meta = { snippet: { title: titulo, description: desc, tags, categoryId: L.categoria || '24', defaultLanguage: L.lang || 'pt-BR', defaultAudioLanguage: L.lang || 'pt-BR' },
       status: { privacyStatus: modo === 'public' ? 'public' : modo === 'unlisted' ? 'unlisted' : 'private', selfDeclaredMadeForKids: paraCriancas(), containsSyntheticMedia: $('pubSint').checked, ...(publishAt ? {publishAt} : {}) } };
     pubMsg('Preparando o envio…');
     $('pubBar').hidden = false; $('pubBarI').style.width = '0';
@@ -1663,7 +1669,7 @@ $('shGo').addEventListener('click', async () => {
       const [sh, f] = fila[k];
       if ([...sh.titulo].length > 100) throw new Error(`O título da Parte ${sh.n} passa de 100 caracteres`);
       const publishAt = t0 ? new Date(t0.getTime() + k*864e5).toISOString() : null;
-      const meta = { snippet: { title: sh.titulo || `${L.titulo} (Parte ${sh.n})`, description: shDesc(L, sh), tags: ['shorts', ...L.tags.slice(0, 8)], categoryId: '24', defaultLanguage: L.lang || 'pt-BR', defaultAudioLanguage: L.lang || 'pt-BR' },
+      const meta = { snippet: { title: sh.titulo || `${L.titulo} (Parte ${sh.n})`, description: shDesc(L, sh), tags: ['shorts', ...L.tags.slice(0, 8)], categoryId: L.categoria || '24', defaultLanguage: L.lang || 'pt-BR', defaultAudioLanguage: L.lang || 'pt-BR' },
         status: { privacyStatus: 'private', selfDeclaredMadeForKids: paraCriancas(), containsSyntheticMedia: $('pubSint').checked, ...(publishAt ? {publishAt} : {}) } };
       const vid = await ytSend(H, f, meta, p => { $('shBarI').style.width = ((k + p/100) / fila.length * 100) + '%'; msg(`Enviando a Parte ${sh.n} (${k+1} de ${fila.length})… ${p.toFixed(0)}%`); });
       Object.assign(sh, { videoId: vid.id, publishAt, quando: new Date().toISOString(), status: vid.status || null });
@@ -1685,6 +1691,8 @@ $('shCancel').addEventListener('click', cancelar);
 
 /* pacote Umbra vindo da Anima (#umbra=) */
 const normNome = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+// tags do YouTube: sem #, até 100 caracteres cada, no total menos de 500 (o YouTube conta as aspas das tags com espaço)
+const pkTags = a => { const out = []; let tot = 0; for (const t0 of (Array.isArray(a) ? a : typeof a === 'string' ? a.split(',') : [])) { const t = String(t0 ?? '').replace(/^#+/, '').replace(/[<>"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 100); if (!t || out.some(x => x.toLowerCase() === t.toLowerCase())) continue; const n = t.length + (t.includes(' ') ? 2 : 0) + (out.length ? 1 : 0); if (tot + n > 480 || out.length >= 15) break; out.push(t); tot += n; } return out; };
 function lerPacote(){
   const m = location.hash.match(/^#umbra=([A-Za-z0-9_-]+)/); if (!m) return false;
   history.replaceState(null, '', location.pathname + location.search);
@@ -1692,24 +1700,41 @@ function lerPacote(){
   try { const b = m[1].replace(/-/g, '+').replace(/_/g, '/'); pk = JSON.parse(decodeURIComponent(escape(atob(b + '='.repeat((4 - b.length % 4) % 4))))); }
   catch(e) { toast('Não consegui ler o pacote da Anima: o link veio cortado'); return false; }
   const P = pk && pk.producao;
-  if (!pk || pk.versao !== 1 || !P || !P.titulo || !pk.id) { toast('O pacote da Anima veio incompleto (falta o título)'); return false; }
+  const ver = Number(pk && (pk.v ?? pk.versao));
+  if (pk && ver !== 1 && ver !== 2) { toast('Este pacote é de uma versão nova da Anima: atualize a página do Minos'); return false; }
+  if (!pk || !P || !P.titulo || !pk.id) { toast('O pacote da Anima veio incompleto (falta o título)'); return false; }
   if (DEMO) { DEMO = false; $('demoBar').hidden = true; selCanal = 'todos'; }
   const cn = pk.canal || {};
-  let c = getCanais().find(x => normNome(x.nome) === normNome(cn.nome) || normNome(x.nome) === normNome(cn.id) || normNome(x.handle) === normNome(cn.id));
-  if (!c) c = upsertCanal({ id: 'umbra-' + (String(cn.id || 'canal').replace(/[^a-z0-9-]/gi, '') || 'canal'), nome: String(cn.nome || cn.id || 'Canal da Anima').slice(0, 80), conectado: false });
+  const arr = arrobaN(cn.arroba);
+  let c = (arr && getCanais().find(x => arrobaN(x.handle) === arr)) || getCanais().find(x => normNome(x.nome) === normNome(cn.nome) || normNome(x.nome) === normNome(cn.id) || normNome(x.handle) === normNome(cn.id));
+  if (!c) c = upsertCanal({ id: 'umbra-' + (String(cn.id || 'canal').replace(/[^a-z0-9-]/gi, '') || 'canal'), nome: String(cn.nome || cn.id || 'Canal da Anima').slice(0, 80), handle: arr ? '@' + arr : '', conectado: false });
   const tits = [...new Set([P.titulo, ...(Array.isArray(P.titulos) ? P.titulos : [])].map(t => String(t || '').trim()).filter(Boolean))];
-  const arq = Array.isArray(P.arquivos) ? P.arquivos.map(String) : [];
+  // v1: lista [vídeo, thumb]; v2: { video, thumb, legendas, shorts_zip }
+  const A = P.arquivos && !Array.isArray(P.arquivos) && typeof P.arquivos === 'object' ? P.arquivos : null;
+  const arq = A ? [String(A.video || ''), String(A.thumb || '')] : Array.isArray(P.arquivos) ? P.arquivos.map(String) : [];
+  const legendas = A && Array.isArray(A.legendas) ? A.legendas.map(String).filter(Boolean).slice(0, 10) : [];
+  const shortsZip = A && A.shorts_zip ? String(A.shorts_zip) : '';
+  const dur = typeof P.duracao === 'number' && isFinite(P.duracao) ? mmss(P.duracao) : String(P.duracao || '');
+  const tagsIn = pkTags(P.tags);
+  const caps = Array.isArray(P.capitulos) ? P.capitulos.filter(x => x && x.titulo != null && toSec(x.t) != null).map(x => ({ t: String(x.t), titulo: String(x.titulo).slice(0, 80) })).slice(0, 30) : [];
+  const lang = String(P.idioma || cn.lingua || 'pt-BR').slice(0, 10);
+  const categoria = /^\d{1,3}$/.test(String(P.categoria ?? '')) ? String(P.categoria) : '';
+  const sint = typeof P.conteudo_sintetico === 'boolean' ? { precisa: P.conteudo_sintetico, motivo: 'informado pela Anima' } : null;
+  const kids = typeof P.para_criancas === 'boolean' ? P.para_criancas : null;
+  const quando = P.publicar_em && !isNaN(new Date(P.publicar_em)) ? new Date(P.publicar_em).toISOString() : null;
   const shortsIn = Array.isArray(P.shorts) ? P.shorts.map((x, i) => ({ n: +x.n || i + 1, titulo: String(x.titulo || '').slice(0, 100), dur: +x.dur || null }))
     : Array.from({length: Math.min(Math.max(+P.shorts || 0, 0), 30)}, (_, i) => ({ n: i + 1, titulo: `${String(P.titulo).slice(0, 86)} (Parte ${i + 1})` }));
   const all = store.get('laudos', []);
   const i = all.findIndex(x => x.pacote && x.pacote.id === pk.id);
   const old = i >= 0 ? all[i] : null;
   const shorts = shortsIn.map(sh => { const o = old?.shorts?.find(x => x.n === sh.n && x.videoId); return o || sh; });
-  const pacote = { id: String(pk.id), versao: 1, canal: cn, alvo: pk.alvo || null, producao: { estado: P.estado || 'pronto', duracao: P.duracao || '', arquivos: arq, anima_projeto: P.anima_projeto || null }, julgamento: old?.pacote?.julgamento || null, historico: (Array.isArray(pk.historico) ? pk.historico : []).slice(-15) };
-  const base = { id: old ? old.id : 'u' + Date.now().toString(36), quando: new Date().toISOString(), titulo: tits[0], canal: c.nome, canalId: c.id, nicho: cn.nicho || '', lang: cn.lingua || 'pt-BR', modelo: 'Anima', min: cfg().min ?? 70,
-    score: null, aprovado: true, notas: {}, porque: {}, resumo: '', problemas: [], bons: [], sintetico: null, titulos: tits.slice(1).map(t => ({ titulo: t, porque: 'opção da Anima' })), descricao: String(P.descricao || ''), tags: [], capitulos: [], thumb: null, med: {},
-    video: arq[0] || '', thumbArq: arq[1] || '', capa: null, pubTitulo: tits[0], pacote, shorts };
-  const L = old && old.score != null ? Object.assign({}, old, { titulos: base.titulos, descricao: base.descricao, pacote, shorts, video: base.video, thumbArq: base.thumbArq, pubTitulo: base.pubTitulo }) : Object.assign(base, old ? { pub: old.pub } : {});
+  const pacote = { id: String(pk.id), versao: ver, origem: pk.origem || 'anima', canal: cn, alvo: pk.alvo || null, producao: { estado: P.estado || 'pronto', duracao: dur, arquivos: arq, legendas, shorts_zip: shortsZip, anima_projeto: P.anima_projeto || null, modo: P.modo || null, custo_usd: typeof P.custo_usd === 'number' ? P.custo_usd : null, thumb_texto: P.thumb_texto || (typeof P.thumb === 'string' && !/\.(jpe?g|png|webp)$/i.test(P.thumb) ? P.thumb : null) }, modelagem: pk.modelagem && typeof pk.modelagem === 'object' ? pk.modelagem : null, julgamento: old?.pacote?.julgamento || null, historico: (Array.isArray(pk.historico) ? pk.historico : []).slice(-15) };
+  const base = { id: old ? old.id : 'u' + Date.now().toString(36), quando: new Date().toISOString(), titulo: tits[0], canal: c.nome, canalId: c.id, nicho: cn.nicho || '', lang, modelo: 'Anima', min: cfg().min ?? 70,
+    score: null, aprovado: true, notas: {}, porque: {}, resumo: '', problemas: [], bons: [], sintetico: sint, titulos: tits.slice(1).map(t => ({ titulo: t, porque: 'opção da Anima' })), descricao: String(P.descricao || ''), tags: tagsIn, capitulos: caps, thumb: null, med: {},
+    video: arq[0] || '', thumbArq: arq[1] || '', capa: null, pubTitulo: tits[0], pacote, shorts, categoria, paraCriancas: kids, publicarEm: quando };
+  const novos = { titulos: base.titulos, descricao: base.descricao, pacote, shorts, video: base.video, thumbArq: base.thumbArq, pubTitulo: base.pubTitulo, lang, categoria, paraCriancas: kids, publicarEm: quando };
+  if (tagsIn.length) novos.tags = tagsIn; if (caps.length) { novos.capitulos = caps; novos.capOn = undefined; } if (sint) novos.sintetico = sint;
+  const L = old && old.score != null ? Object.assign({}, old, novos) : Object.assign(base, old ? { pub: old.pub } : {});
   if (old?.pub) L.pacote.julgamento = old.pacote?.julgamento || L.pacote.julgamento;
   histUmbra(L, 'recebeu da Anima');
   if (old) all[i] = L; else all.unshift(L);
@@ -1720,6 +1745,19 @@ function lerPacote(){
   return true;
 }
 window.addEventListener('hashchange', lerPacote);
+function pkNotas(L){
+  const P = L.pacote?.producao || {}; const it = [];
+  if (L.tags?.length) it.push(`${L.tags.length} tags`);
+  if (L.capitulos?.length >= 3) it.push(`${L.capitulos.length} capítulos`);
+  if (L.sintetico) it.push(L.sintetico.precisa ? 'aviso de conteúdo sintético marcado' : 'sem aviso de conteúdo sintético');
+  if (L.paraCriancas != null) it.push(L.paraCriancas ? 'sugestão: feito para crianças' : 'não é para crianças');
+  if (L.publicarEm) it.push('horário sugerido ' + fmtDH(L.publicarEm));
+  if (L.categoria && L.categoria !== '24') it.push('categoria ' + L.categoria);
+  let h = it.length ? `<p class="muted" style="margin:8px 0 0;font-size:14px">Também veio: ${esc(it.join(' · '))}. Confira abaixo antes de enviar.</p>` : '';
+  if (P.shorts_zip) h += `<p class="muted" style="margin:6px 0 0;font-size:14px">Shorts: pode escolher o <b>${esc(P.shorts_zip)}</b> inteiro na seção de Shorts.</p>`;
+  if (P.legendas?.length) h += `<p class="muted" style="margin:6px 0 0;font-size:14px">Legendas (${esc(P.legendas.join(', '))}): o Minos ainda não envia legendas. Depois do envio, suba no Studio em Legendas.</p>`;
+  return h;
+}
 function renderSemNota(L){
   $('lScore').textContent = '–'; $('ringLbl').setAttribute('aria-label', 'Ainda sem nota');
   $('arc').style.strokeDashoffset = 326.7;
@@ -1736,7 +1774,11 @@ function renderSemNota(L){
   $('lProbs').innerHTML = '<p class="muted">Aparece depois do julgamento.</p>'; $('lGood').innerHTML = '<li class="muted" style="list-style:none">—</li>';
   const tl = t => `<span class="len">${[...t].length} caracteres</span>`;
   $('eTitles').innerHTML = [{titulo: L.titulo, porque: an ? 'escolhido na Anima' : 'seu título'}, ...L.titulos].map((t, k) => `<div class="tt${k ? '' : ' orig'}"><span class="tx">${esc(t.titulo)}</span><button class="btn sm cp" type="button" data-cp="${esc(t.titulo)}">Copiar</button><span class="why">${esc(t.porque)} · ${tl(t.titulo)}</span></div>`).join('');
-  $('eDesc').value = L.descricao; $('eCapL').hidden = true;
+  if (!L.descricao.includes(CAPH) && /(^|\n)0:00 /.test(L.descricao)) L.descricao = L.descricao.replace(/(^|\n)0:00 /, '$1' + CAPH + '\n0:00 ');
+  $('eDesc').value = L.descricao;
+  const temCap = (L.capitulos||[]).length >= 3;
+  $('eCapL').hidden = !temCap; $('eCap').checked = temCap && capBloco(L.descricao) !== null;
+  if (temCap && L.capOn === undefined) { $('eCap').checked = true; setCap(true); }
   $('eTags').innerHTML = L.tags?.length ? L.tags.map(t => `<span class="chip">${esc(t)}</span>`).join(' ') : `<span class="muted">${an ? 'A Anima não manda tags.' : 'Sem tags.'} Julgue o vídeo se quiser as tags sugeridas.</span>`;
   $('eThumbCard').hidden = true;
   renderPub(L);
@@ -1745,7 +1787,7 @@ function renderSemNota(L){
 $('lCrit').addEventListener('click', e => {
   if (e.target.closest('[data-lt2]')) { setLt('pub'); return; }
   if (e.target.id !== 'lJulgar' || !curLaudo) return;
-  const L = curLaudo; show('novo'); $('fTitle').value = L.titulo; $('fCanal').value = L.canal || ''; if (L.nicho) $('fNicho').value = L.nicho; autoFicha(); if (L.fiel && getFichas().some(f => String(f.id) === L.fiel.ficha.id)) { $('fFicha').value = L.fiel.ficha.id; fichaManual = true; renderQueue(); } refreshForm(); toast('Escolha o arquivo ' + (L.video || 'do vídeo') + ' para julgar');
+  const L = curLaudo; show('novo'); $('fTitle').value = L.titulo; $('fCanal').value = L.canal || ''; if (L.nicho) $('fNicho').value = L.nicho; autoFicha(); const fid = L.fiel?.ficha?.id || (L.pacote?.canal?.id != null ? String(L.pacote.canal.id) : ''); if (fid && getFichas().some(f => String(f.id) === fid)) { $('fFicha').value = fid; fichaManual = true; renderQueue(); } refreshForm(); toast('Escolha o arquivo ' + (L.video || 'do vídeo') + ' para julgar');
 });
 
 /* passos */
